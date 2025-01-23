@@ -1,0 +1,11 @@
+--- src/ata.c
++++ src/ata.c
+@@ -141,6 +141,8 @@ static enum e_gettemp ata_get_temperature(struct disk *dsk) {
+ 
+   /* temperature */
+   field = ata_search_temperature(values, dsk->db_entry->attribute_id);
++  if(!field && dsk->db_entry->attribute_id2 != 0)
++    field = ata_search_temperature(values, dsk->db_entry->attribute_id2);
+ 
+   if(field)
+     dsk->value = *(field+3);

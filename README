@@ -1,0 +1,32 @@
+==================================================================
+KSensors (https://sourceforge.net/projects/ksensors5/
+author  Giuseppe Della Bianca <giusdbg@gmail.com>
+==================================================================
+
+General Information
+---------------------
+
+ksensors is a lmsensors and hddtemp frontend, you must install lm_sensors and hddtemp .
+By manually configuring the loading of the ' drivetemp ' kernel module, lmsensors is able
+to detect the temperature of the disks (and you can avoid using hddtemp).
+
+
+# INFO
+
+ksensors5 supports kde and qt, starting from kde 5 and qt 5 versions
+(fork of ksensors and several customizations).
+
+ksensors5 (qt/kde 5)
+- Release v19.
+- Official versionRelease ( git repository ).
+
+ksensors4 (qt/kde 4)
+- Release v2.
+
+ksensors3 (qt/kde 3)
+- Resources need to be installed.
+- The installation settings need to be full reviewed.
+- In the autostart .desktop file, to Exec= manually add --autostart .
+
+Report bugs, test, etc., are welcome;
+Requests are welcome, but it is not guaranteed when and if they will be processed.

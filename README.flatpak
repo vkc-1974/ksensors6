@@ -1,0 +1,155 @@
+==================================================================
+KSensors (https://sourceforge.net/projects/ksensors5/
+author  Giuseppe Della Bianca <giusdbg@gmail.com>
+==================================================================
+
+# INTRODUCTION
+
+# ksensors5 supports from kde5 and qt5.
+
+# Please note that putting an application like ksensors5 that needs to access system information
+# into a flatpak is very complicated and difficult.
+# Please, if you encounter any problems, try to debug and be available to do so upon request.
+
+
+
+
+# FLATPAK PACKAGE INSTALLATION
+
+# make sure flathub is installed
+
+flatpak remotes
+
+# result
+
+Name    Options
+flathub system
+
+# if necessary install flathub with
+
+flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+
+# unpack the ksensors source
+
+tar -jxvf ksensors5-xxx.tar.bz2
+
+cd ksensors5-xxx
+
+# install the flatpak package
+# (attention, only installation as user is supported)
+
+flatpak install --user flatpak/ksensors5.flatpak
+
+# install and configure lm_sensors and hddtemp package from system's package manager
+
+# uninstall
+
+flatpak uninstall --user org.kde.ksensors5
+
+
+
+
+# BASIC DEBUGGING
+
+# run app from console
+
+flatpak run --user org.kde.ksensors5
+
+# open a console in the app
+
+flatpak run --user --command=sh org.kde.ksensors5
+
+launch commands from the app console, for example
+
+/app/sbin/ksensors5
+
+/app/bin/ksensors5 DEBUG
+
+# result
+
+ - SETUP: parameters detected
+progName: ksensors5
+progFile: /app/sbin/ksensors5
+options: DEBUG
+confFile: ksensors5rc
+confHomePath: /home/gdb/.config
+confHomeFile: /home/gdb/.config/ksensors5rc
+confAppFile: /home/gdb/.var/app/org.kde.ksensors5/config/ksensors5rc
+txtDate: 2024-05-28_22:51:11
+shareHomePath: /home/gdb/.local/share
+desktopFile: /home/gdb/.local/share/flatpak/app/org.kde.ksensors5/current/active/export/share/applications/org.kde.ksensors5.desktop
+
+/app/bin/ksensors5 "SETUP DEBUG"
+
+#result
+ - SETUP: parameters detected
+progName: ksensors5
+progFile: /app/sbin/ksensors5
+options: SETUP DEBUG
+confFile: ksensors5rc
+confHomePath: /home/gdb/.config
+confHomeFile: /home/gdb/.config/ksensors5rc
+confAppFile: /home/gdb/.var/app/org.kde.ksensors5/config/ksensors5rc
+txtDate: 2024-05-28_22:53:13
+shareHomePath: /home/gdb/.local/share
+desktopFile: /home/gdb/.local/share/flatpak/app/org.kde.ksensors5/current/active/export/share/applications/org.kde.ksensors5.desktop
+ - SETUP: save ksensors5 config
+mv /home/gdb/.config/ksensors5rc /home/gdb/.config/ksensors5rc-2024-05-28_22:53:13
+ - SETUP: setup ksensors5 config
+ln -s -f /home/gdb/.var/app/org.kde.ksensors5/config/ksensors5rc /home/gdb/.config/ksensors5rc
+ - SETUP: setup ksensors5 autostart
+mkdir -p /home/gdb/.config/autostart
+cp -L /home/gdb/.local/share/flatpak/app/org.kde.ksensors5/current/active/export/share/applications/org.kde.ksensors5.desktop /home/gdb/.config/autostart
+
+
+
+
+# CREATING THE FLATPAK PACKAGE
+
+# install package from system's package manager
+
+# - qt5-qtbase-devel qt5-qtx11extras-devel
+# - kf5-kcoreaddons-devel kf5-kwidgetsaddons-devel kf5-kdbusaddons-devel kf5-ki18n-devel
+# - kf5-kxmlgui-devel kf5-kwindowsystem-devel kf5-knotifications-devel
+# - phonon-qt5-devel lm_sensors-devel
+# - hddtemp
+# - cmake-data
+
+# make sure flathub is installed
+
+flatpak remotes
+
+# result
+
+Name    Options
+flathub system
+
+# if necessary install flathub with
+
+flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+
+# unpack the ksensors source
+
+tar -jxvf ksensors-xxx.tar.bz2
+
+cd ksensors-xxx
+
+# remove cmake cache
+
+rm -rf CMakeFiles CMakeCache.txt .cmake build locale
+
+# remove flatpak cache
+
+rm -rf flatpak/build flatpak/export .flatpak-builder
+
+# compiling the flatpak package
+
+flatpak-builder flatpak/build ksensors5.yaml --force-clean
+
+# export compiling the flatpak package
+
+flatpak build-export flatpak/export flatpak/build
+
+# create the flatpak package
+
+flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo flatpak/export flatpak/ksensors5.flatpak org.kde.ksensors5

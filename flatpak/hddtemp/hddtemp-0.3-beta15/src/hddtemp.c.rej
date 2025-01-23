@@ -1,0 +1,10 @@
+--- src/hddtemp.c
++++ src/hddtemp.c
+@@ -528,6 +528,7 @@ int main(int argc, char* argv[]) {
+         dsk->db_entry->regexp       = "";
+         dsk->db_entry->description  = "";
+         dsk->db_entry->attribute_id = DEFAULT_ATTRIBUTE_ID;
++        dsk->db_entry->attribute_id2 = DEFAULT_ATTRIBUTE_ID2;
+         dsk->db_entry->unit         = 'C';
+         dsk->db_entry->next         = NULL;
+       }

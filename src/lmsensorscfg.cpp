@@ -1,0 +1,477 @@
+/***************************************************************************
+                          lmsensorscfg.cpp  -  description
+                             -------------------
+    begin                : Mon Aug 13 2001
+    copyright            : (C) 2001 by 
+    email                : 
+ ***************************************************************************/
+
+/***************************************************************************
+ *                                                                         *
+ *   This program is free software; you can redistribute it and/or modify  *
+ *   it under the terms of the GNU General Public License as published by  *
+ *   the Free Software Foundation; either version 2 of the License, or     *
+ *   (at your option) any later version.                                   *
+ *                                                                         *
+ ***************************************************************************/
+
+#include "lmsensorscfg.h"
+
+#include "lmsensorsalarms.h"
+#include "lmsensorpanel.h"
+#include "lmsensordockpanel.h"
+#include "lmsensorswidget.h"
+
+#include <qcolor.h>
+// #include <qlistbox.h>
+#include <qlineedit.h>
+#include <qcheckbox.h>
+#include <qgroupbox.h>
+#include <qradiobutton.h>
+#include <qpushbutton.h>
+// #include <qobjcoll.h>
+#include <qtabwidget.h>
+#include <qcombobox.h>
+#include <qspinbox.h>
+#include <qlayout.h>
+#include <qlabel.h>
+#include <qdebug.h>
+
+#include <kcolorbutton.h>
+#include <klocalizedstring.h>
+#include <kaboutapplicationdialog.h>
+
+// LMSensorsCfg::LMSensorsCfg ( QFrame *page, SensorsList *lsensors,QWidget *parent, const char *name) : LMSensorsCfgDesign ( lsensors, parent,name /* ,Qt::WDestructiveClose */)
+
+LMSensorsCfg::LMSensorsCfg ( KPageDialog *kpdKSensorsCfgIn, ksensorsMain *kmMainIn, SensorsList *sensorsListIn, const char *name ) : LMSensorsCfgDesign ( sensorsListIn, kpdKSensorsCfgIn, name /*, Qt::WDestructiveClose */ )
+{
+    QFrame *page;
+    QVBoxLayout *lay;
+    QString qsHeader;
+    QIcon qiItem;
+    KPageWidgetItem *kpwiPage;
+
+    disabSetHeader = false;
+
+    kpdKSensorsCfg = kpdKSensorsCfgIn;
+    kmMain = kmMainIn;
+    sensorsList = sensorsListIn;
+
+ curSensor= 0;
+
+    page = new QFrame();
+    lay = new QVBoxLayout( page );
+
+    qsHeader = "Header";
+    qiItem = QIcon();
+    if ( sensorsList->getClass() == Sensor::lmSensor )
+    {
+      qsHeader = QString( i18n( "Sensors " ) ) + sensorsList->getLongName() + " (" + sensorsList->getSubName()  + ")";
+      qiItem = QIcon ( findIcon( "motherboard.png" ) );
+    }
+    else if ( sensorsList->getClass() == Sensor::hdSensor )
+    {
+        qsHeader = sensorsList->getDescription();
+        qiItem = QIcon ( findIcon("harddisk.png") );
+    }
+    else if ( sensorsList->getClass() == Sensor::sysSensor )
+    {
+        qsHeader = sensorsList->getDescription();
+        qiItem = QIcon ( findIcon ( "computers.png" ) );
+    }
+
+    kpwiPage = kpdKSensorsCfg->addPage ( page, sensorsList->getDescription() );
+    kpwiPage->setHeader ( qsHeader );
+    kpwiPage->setIcon( qiItem );
+
+    lay->addWidget( this );
+
+    connect( kpdKSensorsCfgIn->button( QDialogButtonBox::Apply ), SIGNAL( clicked( bool ) ), this, SLOT( slotApplyChanges() ) );
+
+
+ palPanelCfg= new PaletteCfg( boxPanelPalette );
+ boxPanelPalette->setAlignment( Qt::Vertical );
+// boxPanelPalette->layout()->setSpacing( 6 );
+// boxPanelPalette->layout()->setMargin( 12 );
+/* QGridLayout *boxPanelPaletteLayout = new QGridLayout( this );
+ boxPanelPaletteLayout->setAlignment( Qt::AlignTop );
+ boxPanelPaletteLayout->addWidget( palPanelCfg, 0, 0 ); */
+
+ 
+ connect( MainTab        ,SIGNAL(currentChanged(int)), this, SLOT(slotMainTabPageChanged(int)));
+ connect( listSensors    ,SIGNAL(currentRowChanged(int)),this,SLOT(slotCurrentSensorChanged(int)) );
+ //connect( buttonApply    ,SIGNAL(clicked()),this,SLOT(slotApplyChanges()));
+ connect( buttonTest     ,SIGNAL(clicked()),this,SLOT(slotTestAlarm()));
+ connect( editMinValue   ,SIGNAL(activated(int)),this,SLOT(slotComboMinMaxSelected(int)));
+ connect( editMaxValue   ,SIGNAL(activated(int)),this,SLOT(slotComboMinMaxSelected(int)));
+ 
+ readSensorsList();
+}
+
+LMSensorsCfg::~LMSensorsCfg()
+{
+}
+
+void LMSensorsCfg::readSensorsList()
+{
+ const QObjectList *list= sensorsList->getSensors();
+ if(list) {
+   listSensors->clear();
+   QPixmap pm;
+   
+   for ( QObjectList::ConstIterator it = list->begin(); it != list->end(); ++it ) 
+   {
+     LMSensor *sensor = (LMSensor *)(*it);
+ 
+     if ( sensor )
+     {
+
+     switch(sensor->getType()) {
+       case LMSensor::lmTemp   : pm= QPixmap( findIcon ("thermometer18x18.png") ); break;
+       case LMSensor::lmFan    : pm= QPixmap( findIcon ("cooler18x18.png") );      break;
+       case LMSensor::lmVoltage: pm= QPixmap( findIcon ("battery18x18.png") );     break;
+       
+       default:
+         
+         break;
+     }
+     
+     QListWidgetItem *item = new QListWidgetItem( pm, sensor->getDescription(), listSensors, QListWidgetItem::UserType);
+     Q_UNUSED(item);
+          
+     }
+     else
+       break;
+     
+   }
+
+   disabSetHeader = true;
+   listSensors->setCurrentRow( 0 );
+   disabSetHeader = false;
+ }
+}
+
+
+void LMSensorsCfg::readSensorInfo(int index)
+{
+    QString qsHeader;
+    KPageWidgetItem *kpwiKSensorsCfg;
+
+ if(index<0) return;
+
+ Sensor *oldSensor= curSensor;
+
+ curSensor= sensorsList->getSensor(index);
+
+ if(!curSensor) return;
+
+ if( oldSensor==0 || curSensor->getType()!=oldSensor->getType() || curSensor->getClass()!=oldSensor->getClass() )
+   switch(curSensor->getType()) {
+     case LMSensor::lmTemp   : GroupBoxDes->setTitle(i18n("Temperature"));
+                               pixmapSensor->setPixmap( QPixmap( findIcon(
+                                                                  curSensor->getClass()==Sensor::lmSensor ?
+                                                                  "thermometer.png":"harddisk.png"
+                                                                ) ) );
+                               break;
+     case LMSensor::lmFan    : GroupBoxDes->setTitle(i18n("Fan"));
+                               pixmapSensor->setPixmap( QPixmap( findIcon("cooler.png") ) );
+                               break;
+     case LMSensor::lmVoltage: GroupBoxDes->setTitle(i18n("Voltage"));
+                               pixmapSensor->setPixmap( QPixmap( findIcon("battery.png") ) );
+                               break;
+                               
+     default:
+       
+       break;
+   }
+
+
+    kpwiKSensorsCfg = kpdKSensorsCfg->currentPage();
+
+    if ( kpwiKSensorsCfg )
+    {
+        qsHeader = kpwiKSensorsCfg->header();
+
+        if ( curSensor->getClass() == Sensor::lmSensor )
+        {
+          qsHeader = i18n( "Sensors ") + " " +  curSensor->getLongName() /* + "." + curSensor->getDescription() */ ;
+          qsHeader.append( " (" + sensorsList->getSubName() + ")" );
+        }
+        else if ( curSensor->getClass() == Sensor::hdSensor )
+        {
+            qsHeader = i18n( "Hard Disks" ) + " " + curSensor->getLongName() + " " + curSensor->getDescription();
+        }
+        else if ( curSensor->getClass() == Sensor::sysSensor )
+        {
+            qsHeader = i18n( "System Information" ) + " " + curSensor->getDescription();
+        }
+
+        if ( !disabSetHeader )
+            kpwiKSensorsCfg->setHeader( qsHeader );
+    }
+
+
+ editDescription ->setText(curSensor->getDescription());
+
+ struct Sensor::stValMask vMask, vMaskV;
+ QString str;
+
+ vMask.init();
+ vMask.prec = (curSensor->getType() == LMSensor::lmVoltage ? 2 : 0 );
+ vMask.formType = 'f';
+ 
+ vMaskV = curSensor->getPrintMask( true );
+ 
+ str = QString( "%1%2%3" ).arg( vMaskV.preTxt ).arg ( curSensor->getValue(), vMaskV.width, vMaskV.formType, vMaskV.prec, ' ' ).arg ( vMaskV.postTxt );
+ editValue->setText(str);
+
+ str = QString( "%1%2%3" ).arg( vMask.preTxt ).arg ( curSensor->getValueIdeal(), vMask.width, vMask.formType, vMask.prec, ' ' ).arg ( vMask.postTxt );
+ editIdealValue->setText(str);
+
+ str = QString( "%1%2%3" ).arg( vMask.preTxt ).arg ( curSensor->getValueMin() , vMask.width, vMask.formType, vMask.prec, ' ' ).arg ( vMask.postTxt );
+ editMinValue->setEditText(str);
+
+ str = QString( "%1%2%3" ).arg( vMask.preTxt ).arg ( curSensor->getValueMax(), vMask.width, vMask.formType, vMask.prec, ' ' ).arg ( vMask.postTxt );
+ editMaxValue->setEditText(str);
+
+ editSum->setText(QString::number(curSensor->getCompensation()));
+ editMul->setText(QString::number(curSensor->getMultiplicator()));
+
+ //checkShowInDock->setEnabled( curSensor->getType()==LMSensor::lmTemp );
+ //GroupBoxColorDock->setEnabled( curSensor->getType()==LMSensor::lmTemp );
+
+ CheckAllSensors->setChecked(false);
+
+ 
+//  setGroupConf ( curSensor->objectName() );
+    setSensorDevGroupConf ( curSensor->getShortName(), curSensor->getLongName(), curSensor->getSubName() );
+    colorAlarm->setColor ( getEntryConf ( "colorAlarm", QColor(), ksensorsSetting::AutoDefault ) );
+    colorNormal->setColor ( getEntryConf ( "colorNormal", QColor(), ksensorsSetting::AutoDefault ) );
+    checkShow->setChecked ( getEntryConf ( "show", false, ksensorsSetting::AutoDefault ) );
+    checkShowInDock->setChecked ( checkShowInDock->isEnabled() && getEntryConf ( "showInDock", false, ksensorsSetting::AutoDefault ) );  
+
+    editLaunch->setText( getEntryConf ( "AlarmCommand", QString(), ksensorsSetting::AutoDefault ) );
+    editPlay  ->setText( getEntryConf ( "AlarmSound", QString(), ksensorsSetting::AutoDefault ) );
+  
+ switch( getEntryConf ( "Alarm", -1, ksensorsSetting::AutoDefault ) )
+ {
+   case ksensorsSetting::acNothing : radioAlarm1->setChecked(true); break;
+   case ksensorsSetting::acSound   : radioAlarm2->setChecked(true); break;
+   case ksensorsSetting::acCommand : radioAlarm3->setChecked(true); break;
+ }
+ palPanelCfg->readPalette( curSensor->getShortName(), curSensor->getLongName(), curSensor->getSubName() );
+
+}
+
+
+void LMSensorsCfg::readPreferencesInfo()
+{
+    if ( qgbRadioTemp )
+    {
+        switch(sensorsList->getTempScale()) {
+        case LMSensor::dgCelsius   :  RadioC->setChecked(true); break;
+        case LMSensor::dgFahrenheit:  RadioF->setChecked(true); break;
+        case LMSensor::dgKelvin    :  RadioK->setChecked(true); break;
+        default: 
+
+        break;
+    }
+ }
+ SpinUpdateTime->setValue( sensorsList->getConfUpdateInterval() );
+}
+
+
+void LMSensorsCfg::applySensorChanges()
+{
+ if(!curSensor) return;
+
+ const QString sName( curSensor->getLongName() );
+ // Apply sensor configuration
+ curSensor->setDescription(editDescription->text());
+ curSensor->setCompensation(editSum->text().toDouble());
+ curSensor->setMultiplicator(editMul->text().toDouble());
+ curSensor->setValueIdeal(editIdealValue->text().toDouble());
+ curSensor->setValueMax(editMaxValue->currentText().toDouble());
+ curSensor->setValueMin(editMinValue->currentText().toDouble());
+ curSensor->setMonitorized(
+                            checkShow->isChecked()       ||
+                            checkShowInDock->isChecked() ||
+                            !radioAlarm1->isChecked()
+                          );
+
+//  setGroupConf ( sName );
+    setSensorDevGroupConf ( curSensor->getShortName(), curSensor->getLongName(), curSensor->getSubName() );
+    setEntryConf ( "ShortName",  curSensor->getShortName() );
+    setEntryConf ( "SubName",  curSensor->getSubName() );    
+ // Apply show in main window configuration
+    setEntryConf ("show", checkShow->isChecked() );
+ // Apply dock configuration 
+    setEntryConf ( "showInDock", checkShowInDock->isChecked() );
+    setEntryConf ( "colorNormal", colorNormal->color() );
+    setEntryConf ( "colorAlarm", colorAlarm->color() );
+
+ 
+ //
+ palPanelCfg->savePalette();
+ //
+ // Apply alarms configuration
+    if( CheckAllSensors->isChecked() )
+    {
+        const QObjectList *list= sensorsList->getSensors();
+
+        for ( QObjectList::ConstIterator it = list->begin(); it != list->end(); ++it ) 
+        {
+            Sensor *sensor = (Sensor *)(*it);
+
+            if ( sensor )
+            {
+                applySensorAlarmConfig(sensor);
+
+                sensor->writeConfig();
+                kmMain->updateSensorsPanelsDocks ( sensor->getLongName() );
+            }
+            else
+                break;
+        }
+    }
+    else 
+    {
+        applySensorAlarmConfig(curSensor);
+
+        curSensor->writeConfig();
+        kmMain->updateSensorsPanelsDocks ( curSensor->getLongName() );
+    }
+
+ // This line must always be at the end of the method
+ QListWidgetItem *item = listSensors->currentItem();
+ item->setText( editDescription->text() );
+  
+}
+
+
+void LMSensorsCfg::applySensorAlarmConfig(Sensor *sensor)
+{
+ const QString &name= sensor->getLongName();
+ 
+//    setGroupConf ( name );
+    setSensorDevGroupConf ( sensor->getShortName(), sensor->getLongName(), sensor->getSubName() );
+ 
+    setEntryConf ( "AlarmCommand", editLaunch->text() );
+    setEntryConf ( "AlarmSound", editPlay->text() );
+
+ int code= ksensorsSetting::acNothing;
+ if(radioAlarm1->isChecked()) code= ksensorsSetting::acNothing;
+ else if(radioAlarm2->isChecked()) code= ksensorsSetting::acSound;
+ else    if(radioAlarm3->isChecked()) code= ksensorsSetting::acCommand;
+ 
+    setEntryConf ( "Alarm", code );
+   
+//  qDebug() << "\033[91m" << "qDebug(): LMSensorsCfg::applySensorAlarmConfig() " << name <<"\033[0m";
+  
+}
+
+
+void LMSensorsCfg::applyPreferencesChanges()
+{
+    double updateInterval;
+
+    if ( qgbRadioTemp )
+    {
+        LMSensor::TempScale scale= LMSensor::dgCelsius;
+        if(RadioK->isChecked()) scale= LMSensor::dgKelvin;
+        else if(RadioF->isChecked()) scale= LMSensor::dgFahrenheit;
+
+        sensorsList->setTempScale(scale);
+    }
+
+    updateInterval = ( sensorsList->getClass() == Sensor::SensorClass::hdSensor ? 2.0 : -1.0 );
+
+    sensorsList->setConfUpdateInterval( SpinUpdateTime->value() );
+    sensorsList->writeConfig();
+    setSensorDevGroupConf ( sensorsList->getShortName(), sensorsList->getLongName(), sensorsList->getSubName() );
+    sensorsList->setSensorUpdateInterval( getSettingUpdateInterval ( "UpdateInterval", updateInterval, true ) );
+    
+    kmMain->updateSensorsPanelsDocks ( sensorsList->getLongName() );
+}
+
+
+void LMSensorsCfg::slotCurrentSensorChanged(int currentRow)
+{
+   readSensorInfo(currentRow);
+}
+
+void LMSensorsCfg::slotApplyChanges()
+{
+  if (!isVisible())
+	  return;
+
+    switch(MainTab->currentIndex())
+    {
+    case 0:
+        applySensorChanges();
+
+        break;
+    case 1:
+        applyPreferencesChanges();
+
+        break;
+    }    
+}
+
+void LMSensorsCfg::slotAccept()
+{
+ slotApplyChanges();
+ close();
+}
+
+void LMSensorsCfg::slotTestAlarm()
+{
+  if( radioAlarm2->isChecked() ) {
+    LMSensorsAlarms::playSound( editPlay->text() );
+  } else
+  if( radioAlarm3->isChecked() ) {
+    LMSensorsAlarms::runSensorCommand( "TEST","100", editLaunch->text() );
+  }
+}
+
+void LMSensorsCfg::slotMainTabPageChanged(int index)
+{
+  Q_UNUSED(index);
+  
+  switch(MainTab->currentIndex())
+  {
+    case 0: readSensorInfo(listSensors->currentRow());  break;
+    case 1: readPreferencesInfo();                       break;
+  }
+}
+
+void LMSensorsCfg::slotComboMinMaxSelected(int index)
+{
+ QComboBox *combo  = (QComboBox*)sender();
+ QString       str = combo->itemText(index);
+ double     percent= str.left(str.length()-1).toDouble();
+ double     value  = editIdealValue->text().toDouble();
+
+ if(value<0) percent= -percent;
+ value= value + value * percent / 100;
+
+  struct Sensor::stValMask vMask;
+  
+  vMask.init();
+  vMask.prec = ( curSensor->getType()==LMSensor::lmVoltage ? 2 : 0 );
+  vMask.formType = 'f';
+
+  str = QString( "%1%2%3" ).arg( vMask.preTxt ).arg ( value, vMask.width, vMask.formType, vMask.prec, ' ' ).arg ( vMask.postTxt );  
+
+ combo->setEditText(str);
+}
+
+void LMSensorsCfg::showEvent ( QShowEvent *event )
+{
+  Q_UNUSED(event);
+  
+  int index = MainTab->currentIndex();
+  
+  if ( index >= 0 )
+    slotMainTabPageChanged ( index );
+}

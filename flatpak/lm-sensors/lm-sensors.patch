@@ -1,0 +1,19 @@
+--- lm-sensors-3-6-0/lib/sysfs.c	2024-05-12 15:07:56.443136766 +0200
++++ lm-sensors-3-6-0/lib/sysfs.c 2024-05-12 14:27:46.778218233 +0200
+@@ -42,6 +42,7 @@
+ 
+ #define ATTR_MAX	128
+ #define SYSFS_MAGIC	0x62656572
++#define TMPFS_MAGIC     0x01021994
+ 
+ /*
+  * Read an attribute from sysfs
+@@ -609,7 +610,7 @@
+ 
+ 	snprintf(sensors_sysfs_mount, NAME_MAX, "%s", "/sys");
+ 	if (statfs(sensors_sysfs_mount, &statfsbuf) < 0
+-	 || statfsbuf.f_type != SYSFS_MAGIC)
++	 || (statfsbuf.f_type != SYSFS_MAGIC && statfsbuf.f_type != TMPFS_MAGIC))
+ 		return 0;
+ 
+ 	return 1;

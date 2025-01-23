@@ -1,0 +1,69 @@
+==================================================================
+KSensors (https://sourceforge.net/projects/ksensors5/
+author  Giuseppe Della Bianca <giusdbg@gmail.com>
+==================================================================
+
+# INTRODUCTION
+
+# ksensors5 supports from kde5 and qt5.
+
+
+
+
+CONFIGURE, COMPILING, INSTALL
+
+# install and configure lm_sensors and hddtemp package from system's package manager
+
+# install package from system's package manager
+
+# - qt5-qtbase-devel qt5-qtx11extras-devel
+# - kf5-kcoreaddons-devel kf5-kwidgetsaddons-devel kf5-kdbusaddons-devel kf5-ki18n-devel
+# - kf5-kxmlgui-devel kf5-kwindowsystem-devel kf5-knotifications-devel
+# - phonon-qt5-devel lm_sensors-devel
+# - hddtemp
+# - cmake-data
+
+# unpack the ksensors source
+
+tar -jxvf ksensors5-xxx.tar.bz2
+
+cd ksensors5-xxx
+
+# remove cmake cache
+
+rm -rf CMakeFiles CMakeCache.txt .cmake build locale
+
+# cmake configure
+
+cmake ./
+
+# multiple compilation (16 simultaneous compilations)
+
+make -j 16
+
+# install
+
+make install
+
+# uninstall
+
+make uninstall
+
+
+
+
+# DEBUG CONFIGURE, COMPILING VERBOSE COMPILING, ...
+
+# remove cache
+rm -rf CMakeFiles CMakeCache.txt .cmake build locale
+
+# debug cmake configure
+
+cmake -S ./ -B build --trace-source=CMakeLists.txt --trace-expand
+
+# verbose compile
+
+make VERBOSE=1
+
+# program run
+src/ksensors5
