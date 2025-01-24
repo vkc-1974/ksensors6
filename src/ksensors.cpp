@@ -4,6 +4,7 @@
 
 #include "ksensors.h"
 
+#include "sensor.h"
 #include <qlabel.h>
 #include <qapplication.h>
 
@@ -14,15 +15,15 @@
 
 ksensors::ksensors()
     : KMainWindow(), KXMLGUIClient()
-{
+{    
     const KAboutData kadAboutData = KAboutData::applicationData();
-    
-    setCaption ( kadAboutData.displayName() );
-    
-    // set the shell's ui resource file
-    setXMLFile("ksensors5ui.rc");
 
-    new QLabel( "Hello World", this /* , "hello label" */ );
+    setCaption ( kadAboutData.displayName() );
+
+    // set the shell's ui resource file
+    setXMLFile( qsFL1( "ksensors5ui.rc") );
+
+    new QLabel( qsFL1( "Hello World" ), this /* , "hello label" */ );
 }
 
 ksensors::~ksensors()

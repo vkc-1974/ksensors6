@@ -28,7 +28,7 @@
 // Public methods
 //****************************************************************************
 
-LMSensorsChip::LMSensorsChip(const sensors_chip_name *chip, QObject *parent, const char * name)
+LMSensorsChip::LMSensorsChip(const sensors_chip_name *chip, QObject *parent,  const QString &name)
                                   : SensorsList(parent,name)
 {
     chip_name = chip;
@@ -65,7 +65,7 @@ QString LMSensorsChip::getDevShortName( const sensors_chip_name *chipname )
 {
     QString devShortName;
 
-    devShortName = chipname->prefix;
+    devShortName = qsFL1( chipname->prefix );
 
     return devShortName;
 }
@@ -83,7 +83,7 @@ QString LMSensorsChip::getDevSubName( const sensors_chip_name *chipname )
 {
     QString devSubName;
 
-    devSubName = chipname->path;
+    devSubName = qsFL1( chipname->path );
 
     return devSubName;
 }
@@ -98,7 +98,7 @@ QString LMSensorsChip::getDevDesc( const sensors_chip_name *chipname )
      if ( sensors_snprintf_chip_name(buffer, 256, chipname) < 0 )
         buffer[256] = '\0';
 
-    devDesc = buffer;
+    devDesc = qsFL1( buffer );
 
     return devDesc;
 }

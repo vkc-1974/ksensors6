@@ -30,9 +30,11 @@
 
 #include "lmsensorsalarms.h"
 
-Phonon::MediaObject *LMSensorsAlarms::media = 0;
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
+Phonon::MediaObject *LMSensorsAlarms::media = nullptr;
+#endif
 
-LMSensorsAlarms::LMSensorsAlarms(sensorDevsGroups *sensors, QObject *parent, const char *name)
+LMSensorsAlarms::LMSensorsAlarms(sensorDevsGroups *sensors, QObject *parent, const QString &name )
                                 : QObject(/* parent,name */)
 {
    Q_UNUSED(parent);
@@ -40,11 +42,13 @@ LMSensorsAlarms::LMSensorsAlarms(sensorDevsGroups *sensors, QObject *parent, con
    
    idTimer = 0;
  sensorCount= 0;
- soundPlay  = "";
+ soundPlay.clear();
  connect( sensors, SIGNAL(valueChanged(Sensor *)) , this, SLOT(setValueChanged(Sensor *)) );
- 
+
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
    media = new Phonon::MediaObject( this );   
    Phonon::createPath( media, new Phonon::AudioOutput( Phonon::MusicCategory, this ));
+#endif
 }
 
 LMSensorsAlarms::~LMSensorsAlarms()
@@ -56,8 +60,8 @@ LMSensorsAlarms::~LMSensorsAlarms()
 
 void LMSensorsAlarms::runSensorCommand( const QString &name, const QString &value, const QString &cmd)
 {
-  setenv("SENSOR_NAME" , name.toLatin1(), 1);
-  setenv("SENSOR_VALUE", value.toLatin1(), 1);
+  setenv("SENSOR_NAME" , name.toLatin1().data(), 1);
+  setenv("SENSOR_VALUE", value.toLatin1().data(), 1);
   runCommand( cmd );
 }
 
@@ -73,12 +77,14 @@ void LMSensorsAlarms::playSound( const QString &sound )
 {
    const KAboutData kadAboutData = KAboutData::applicationData();
    
-   QString qsSoundFile = QStandardPaths::locate( QStandardPaths::GenericDataLocation, kadAboutData.componentName() + "/sounds/" + sound );
+   QString qsSoundFile = QStandardPaths::locate( QStandardPaths::GenericDataLocation, kadAboutData.componentName() + qsFL1( "/sounds/" ) + sound );
    
 //   qDebug() << "\033[91m" << "qDebug(): LMSensorsAlarms::playSound " << sound << qsSoundFile <<"\033[0m";
-   
+
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
     media->setCurrentSource( QUrl::fromLocalFile ( qsSoundFile ) );
     media->play();
+#endif
 }
 
 //###########################################################################################
@@ -91,12 +97,12 @@ void LMSensorsAlarms::setValueChanged(Sensor *sensor)
  if(sensor->getAlarm()) {
     if(!sensor->getAlarmPrevious()) 
     {       
-       switch ( getEntryConf ( "Alarm", -1, ksensorsSetting::AutoDefault ) )
+       switch ( getEntryConf ( qsFL1( "Alarm" ), -1, ksensorsSetting::AutoDefault ) )
        {
         case acSound:
 
            sensorCount++;
-           soundPlay= getEntryConf  ("AlarmSound", QString(), ksensorsSetting::AutoDefault );
+           soundPlay= getEntryConf  (qsFL1( "AlarmSound" ), QString(), ksensorsSetting::AutoDefault );
            if(sensorCount==1) 
            {
               if ( !idTimer )
@@ -110,14 +116,14 @@ void LMSensorsAlarms::setValueChanged(Sensor *sensor)
            runSensorCommand(
                               sensor->getDescription(),
                               QString::number(sensor->getValue()),
-                              getEntryConf  ("AlarmCommand", QString(), ksensorsSetting::AutoDefault )
+                              getEntryConf  ( qsFL1( "AlarmCommand" ), QString(), ksensorsSetting::AutoDefault )
                             );
            break;
        }
     }
  } else {
     if(sensor->getAlarmPrevious()) {
-       if( getEntryConf ( "Alarm", -1, ksensorsSetting::AutoDefault ) ==acSound ) {
+       if( getEntryConf ( qsFL1( "Alarm" ), -1, ksensorsSetting::AutoDefault ) ==acSound ) {
           if(--sensorCount==0)  
           {
              if ( idTimer )
@@ -133,6 +139,8 @@ void LMSensorsAlarms::setValueChanged(Sensor *sensor)
 
 void LMSensorsAlarms::timerEvent( QTimerEvent * )
 {
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
     media->setCurrentSource( QUrl::fromLocalFile (soundPlay) );
     media->play();
+#endif
 }

@@ -34,7 +34,7 @@
 class CpuPanel : public Panel  {
 Q_OBJECT
 public:
-	CpuPanel(QWidget *parent=0, const QString &name = "");
+	CpuPanel(QWidget *parent = nullptr, const QString &name = QString() );
 	~CpuPanel();
 
 protected:

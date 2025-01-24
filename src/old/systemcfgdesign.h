@@ -63,7 +63,7 @@ protected:
     QSpacerItem* Spacer18;
     QHBoxLayout* GroupBox7Layout;
 
-protected slots:
+protected Q_SLOTS:
     virtual void languageChange();
 
     void slotUpdateTimeSliderValue( int value );

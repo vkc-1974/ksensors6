@@ -35,17 +35,17 @@
 static QColor color2( 200, 0, 0);
 static QColor color3( 128,32,0 );
 
-LMSensorDockPanel::LMSensorDockPanel(Sensor *newSensor, ksensorsMain *lmsdKSensors, const QString &name) : KStatusNotifierItem ( name, /* newSensor */ 0 ) /* : KSystemTrayIcon() */
+LMSensorDockPanel::LMSensorDockPanel(Sensor *newSensor, ksensorsMain *lmsdKSensors, const QString &name) : KStatusNotifierItem ( name, /* newSensor */ nullptr ) /* : KSystemTrayIcon() */
 {
   setObjectName ( name );
   
-  qpIcon = 0;
-  barMeter = 0;
+  qpIcon = nullptr;
+  barMeter = nullptr;
 
-  kmContext = 0;
-  qaMinimizeRestore = 0;
+  kmContext = nullptr;
+  qaMinimizeRestore = nullptr;
   
- strValue   = "";
+  strValue.clear();
  
   const KAboutData kadAboutData = KAboutData::applicationData();
   
@@ -58,11 +58,11 @@ LMSensorDockPanel::LMSensorDockPanel(Sensor *newSensor, ksensorsMain *lmsdKSenso
 
 //  setToolTipIconByName( kadAboutData.displayName() );    
   if (newSensor)
-    setTitle( kadAboutData.displayName() + " - " + newSensor->getDescription() + " (" + newSensor->getLongName() + ")" );
+    setTitle( kadAboutData.displayName() + qsFL1( " - " ) + newSensor->getDescription() + qsFL1( " (" ) + newSensor->getLongName() + qsFL1( ")" ) );
   else
   {
     setToolTipTitle( kadAboutData.displayName() );
-    setToolTipSubTitle( "Left clik for open windows panels." + QLatin1String("<br>") + "Right clik for Configure and Save Configuration and other.");
+    setToolTipSubTitle( qsFL1( "Left clik for open/close windows panels." ) + QLatin1String("<br>") + qsFL1( "Right clik for Configure and Save Configuration and other." ) );
   }
   
   setStatus( KStatusNotifierItem::Active );
@@ -81,7 +81,7 @@ LMSensorDockPanel::LMSensorDockPanel(Sensor *newSensor, ksensorsMain *lmsdKSenso
  } 
  else 
  {
-    sensor= 0;
+    sensor= nullptr;
  }
  
  
@@ -100,7 +100,7 @@ void LMSensorDockPanel::setToolTipValue ( QString value )
 {
   const KAboutData kadAboutData = KAboutData::applicationData();
   
-  setToolTipTitle( kadAboutData.displayName() + " - " + sensor->getDescription() + " (" + sensor->getLongName() + ")" );
+  setToolTipTitle( kadAboutData.displayName() + qsFL1( " - " ) + sensor->getDescription() + qsFL1( " (" ) + sensor->getLongName() + qsFL1( ")" ) );
   setToolTipSubTitle( value );
 }
 
@@ -119,7 +119,7 @@ void LMSensorDockPanel::setValue( /* double value, double value1, double value2,
 
   struct Sensor::stValMask vMaskV;
   
-  strToolTip = "";
+  strToolTip.clear();
   
   if ( sensor ) 
   {     
@@ -128,25 +128,25 @@ void LMSensorDockPanel::setValue( /* double value, double value1, double value2,
     switch( sensor->getType() ) 
     {
     case Sensor::lmTemp:
-      strValue = QString( "%1" ).arg ( value, 2, 'f', 0, ' ' );
+      strValue = qsFL1( "%1" ).arg ( value, 2, 'f', 0, QChar::fromLatin1( ' ' ) );
       
-      strToolTip = QString( "TEMP %1%2%3" ).arg( vMaskV.preTxt ).arg ( value, vMaskV.width, vMaskV.formType, vMaskV.prec, ' ' ).arg ( vMaskV.postTxt );
+      strToolTip = qsFL1( "TEMP %1%2%3" ).arg( vMaskV.preTxt ).arg ( value, vMaskV.width, vMaskV.formType, vMaskV.prec, QChar::fromLatin1( ' ' ) ).arg ( vMaskV.postTxt );
                   
       break;
     case Sensor::lmFan:
-      strValue = QString( "%1" ).arg ( value / 1000, 1, 'f', 1, ' ' );      
+      strValue = qsFL1( "%1" ).arg ( value / 1000, 1, 'f', 1, QChar::fromLatin1( ' ' ) );      
 
-      strToolTip = QString( "SPEED %1%2%3" ).arg( vMaskV.preTxt ).arg ( value, vMaskV.width, vMaskV.formType, vMaskV.prec, ' ' ).arg ( vMaskV.postTxt );
+      strToolTip = qsFL1( "SPEED %1%2%3" ).arg( vMaskV.preTxt ).arg ( value, vMaskV.width, vMaskV.formType, vMaskV.prec, QChar::fromLatin1 ( ' ' ) ).arg ( vMaskV.postTxt );
       
       break;
     case Sensor::lmVoltage:
-      strValue = QString( "%1" ).arg ( value, 2, 'f', 1, ' ' );
+      strValue = qsFL1( "%1" ).arg ( value, 2, 'f', 1, QChar::fromLatin1( ' ' ) );
       
-      strToolTip = QString( "VOLT %1%2%3" ).arg( vMaskV.preTxt ).arg ( value, vMaskV.width, vMaskV.formType, vMaskV.prec, ' ' ).arg ( vMaskV.postTxt );
+      strToolTip = qsFL1( "VOLT %1%2%3" ).arg( vMaskV.preTxt ).arg ( value, vMaskV.width, vMaskV.formType, vMaskV.prec, QChar::fromLatin1( ' ' ) ).arg ( vMaskV.postTxt );
       
       break;
     case Sensor::sysCpuInfo:
-      strValue = QString( "%1" ).arg ( value );
+      strValue = qsFL1( "%1" ).arg ( value );
 
       if ( barMeter )
       {
@@ -154,13 +154,13 @@ void LMSensorDockPanel::setValue( /* double value, double value1, double value2,
         barMeter->setValueMax( value, true );
       }
       
-      strToolTip = QString( "CPU %1" ).arg ( descr1 );
-      strToolTip += QLatin1String("<br>")+ QString( "SPEED %1" ).arg ( value , 5, 'f', 0, ' ' );
-      strToolTip += QLatin1String("<br>")+ QString( "BOGOMIPS %1" ).arg ( descr2 );
+      strToolTip = qsFL1( "CPU %1" ).arg ( descr1 );
+      strToolTip += QLatin1String("<br>")+ qsFL1( "SPEED %1" ).arg ( value , 5, 'f', 0, QChar::fromLatin1( ' ' ) );
+      strToolTip += QLatin1String("<br>")+ qsFL1( "BOGOMIPS %1" ).arg ( descr2 );
       
       break;
     case Sensor::sysCpuLoad:
-      strValue = QString( "%1" ).arg ( value, 2, 'f', 0, ' ' );
+      strValue = qsFL1( "%1" ).arg ( value, 2, 'f', 0, QChar::fromLatin1( ' ' ) );
 
       if ( barMeter )
       {
@@ -170,15 +170,15 @@ void LMSensorDockPanel::setValue( /* double value, double value1, double value2,
         barMeter->setValue( 3, value4 );
       }
 
-      strToolTip = QString( "IDLE%1" ).arg ( value4, 5, 'f', 1, ' ' );
-      strToolTip += QLatin1String("<br>")+ QString( "SYS %1" ).arg ( value3 , 5, 'f', 1, ' ' );
-      strToolTip += QLatin1String("<br>")+ QString( "NICE%1" ).arg ( value2 , 5, 'f', 1, ' ' );
-      strToolTip += QLatin1String("<br>")+ QString( "USER%1" ).arg ( value1 , 5, 'f', 1, ' ' );
+      strToolTip = qsFL1( "IDLE%1" ).arg ( value4, 5, 'f', 1, QChar::fromLatin1 ( ' ' ) );
+      strToolTip += QLatin1String("<br>")+ qsFL1( "SYS %1" ).arg ( value3 , 5, 'f', 1, QChar::fromLatin1( ' ' ) );
+      strToolTip += QLatin1String("<br>")+ qsFL1( "NICE%1" ).arg ( value2 , 5, 'f', 1, QChar::fromLatin1( ' ' ) );
+      strToolTip += QLatin1String("<br>")+ qsFL1( "USER%1" ).arg ( value1 , 5, 'f', 1, QChar::fromLatin1( ' ' ) );
 
       break;
    case Sensor::sysRamUsed:
    case Sensor::sysSwapUsed:
-      strValue = QString( "%1" ).arg ( value );
+      strValue = qsFL1( "%1" ).arg ( value );
 
       if ( barMeter )
       {
@@ -186,14 +186,14 @@ void LMSensorDockPanel::setValue( /* double value, double value1, double value2,
         barMeter->setValueMax( value1, false );
       }
 
-      strToolTip = QString( "AVAILABLE %1 M" ).arg ( value1, 8, 'f', 0, ' ' );
-      strToolTip += QLatin1String("<br>")+ QString( "USED %1 M" ).arg ( value , 8, 'f', 0, ' ' );
+      strToolTip = qsFL1( "AVAILABLE %1 M" ).arg ( value1, 8, 'f', 0, QChar::fromLatin1( ' ' ) );
+      strToolTip += QLatin1String("<br>")+ qsFL1( "USED %1 M" ).arg ( value , 8, 'f', 0, QChar::fromLatin1( ' ' ) );
 
       break;
    case Sensor::sysUpTime:
       strValue = valDescr;
 
-      strToolTip = QString( "UPTIME %1 HH:MM" ).arg ( valDescr );
+      strToolTip = qsFL1( "UPTIME %1 HH:MM" ).arg ( valDescr );
       
      break;
    }
@@ -201,7 +201,7 @@ void LMSensorDockPanel::setValue( /* double value, double value1, double value2,
    if ( ! strToolTip.isEmpty() )
       setToolTipValue ( strToolTip );
    
-   paintEvent(0);
+   paintEvent( nullptr );
  }
 }
 
@@ -240,12 +240,12 @@ void LMSensorDockPanel::slotUpdateConfig()
   if ( qpIcon )
   {
     delete qpIcon;
-    qpIcon = 0;
+    qpIcon = nullptr;
   }
   if ( barMeter )
   {
     delete barMeter;
-    barMeter = 0;
+    barMeter = nullptr;
   }
 
   switch( sensor->getType() )
@@ -300,8 +300,8 @@ void LMSensorDockPanel::slotUpdateConfig()
 
 //  setGroupConf ( objectName() );
     setSensorDevGroupConf ( sensor->getShortName(), sensor->getLongName(), sensor->getSubName() );
-    colorAlarm = getEntryConf ( "colorAlarm", QColor(), ksensorsSetting::AutoDefault );    
-    colorNormal = getEntryConf ( "colorNormal", QColor(), ksensorsSetting::AutoDefault );
+    colorAlarm = getEntryConf ( qsFL1( "colorAlarm" ), QColor(), ksensorsSetting::AutoDefault );    
+    colorNormal = getEntryConf ( qsFL1( "colorNormal" ), QColor(), ksensorsSetting::AutoDefault );
  
  setValue( /* sensor->getValue(), 0.0, 0.0, 0.0, 0.0  */ );
 }
@@ -362,11 +362,15 @@ void LMSensorDockPanel::paintEvent ( QPaintEvent *e )
 
 void LMSensorDockPanel::trayIconActivated( bool active, const QPoint &pos )
 {
-  Q_UNUSED(active);
+    Q_UNUSED(active);
+
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))  
+    QMouseEvent e ( QEvent::MouseButtonRelease, pos, Qt::LeftButton, Qt::LeftButton, Qt::NoModifier );
+#else  
+    QMouseEvent e ( QEvent::MouseButtonRelease, pos.toPointF(), pos.toPointF(), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier );
+#endif
   
-  QMouseEvent e ( QEvent::MouseButtonRelease, pos, Qt::LeftButton, Qt::LeftButton, Qt::NoModifier );
-  
-  emit mouseEvent(&e);
+    Q_EMIT mouseEvent(&e);
 
 //  qDebug() << "LMSensorDockPanel::activated()";
 }

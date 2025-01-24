@@ -39,7 +39,7 @@ public:
   inline unsigned int getStdoutDataLen()	{ return buffer.length(); }
   inline void clearData()			{ buffer.truncate(0); fErrors= false; };
 
-protected slots:
+protected Q_SLOTS:
   
  void slotReceivedStdout();
  void slotReceivedStderr();

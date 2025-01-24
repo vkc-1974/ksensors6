@@ -28,10 +28,10 @@ class SYSSensorsList : public SensorsList
 Q_OBJECT
 public:
 
-  SYSSensorsList(QObject *parent, const char * name);
+  SYSSensorsList(QObject *parent, const QString &name );
   ~SYSSensorsList();
 
-public slots:
+public Q_SLOTS:
 
   void updateSensors ( bool enabUpdate ) override;
 

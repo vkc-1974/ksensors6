@@ -32,13 +32,13 @@ class PaletteCfg : public PaletteCfgDesign, public ksensorsSetting
 {
 Q_OBJECT
 public:
-  PaletteCfg( QWidget *parent=0, const char *name=0 );
+  PaletteCfg( QWidget *parent = nullptr, const QString &name = QString() );
 	~PaletteCfg();
 
   void readPalette( const QString sensorShortName, const QString sensorLongName, const QString sensorSubName );
   void savePalette();
 
-protected slots:
+protected Q_SLOTS:
 
   void slotComboSelected(int index);
   void slotColorChanged(const QColor &newColor);

@@ -18,6 +18,8 @@
 #include <qdebug.h>
 
 #include <string.h>
+
+#include "sensor.h"
 #include "processexec.h"
 
 ProcessExec::ProcessExec(): KProcess()
@@ -62,7 +64,7 @@ void ProcessExec::slotReceivedStdout()
 {
 //  setReadChannel(KProcess::StandardOutput);
   
-  buffer.append ( readAllStandardOutput() );
+  buffer.append ( qsFL1( readAllStandardOutput() ) );
   
 //  qDebug() << "\033[91m" << "qDebug(): ProcessExec::slotReceivedStdout()" << buffer << "\033[0m";
 }
@@ -73,7 +75,7 @@ void ProcessExec::slotReceivedStderr()
   
 //  setReadChannel(KProcess::StandardError);
   
-  buffer.append ( readAllStandardError() );
+  buffer.append ( qsFL1( readAllStandardError() ) );
   
 //  qDebug() << "\033[91m" << "qDebug(): ProcessExec::slotReceivedStderr()" << buffer << "\033[0m";
   

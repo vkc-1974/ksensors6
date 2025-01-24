@@ -22,10 +22,10 @@
 
 #include <qobject.h>
 #include <qstring.h>
-
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
 #include <phonon/audiooutput.h>
 #include <phonon/mediaobject.h>
-
+#endif
 #include "ksensorssetting.h"
 
 #include "sensordevsgroups.h"
@@ -38,12 +38,12 @@ class LMSensorsAlarms : public QObject, public ksensorsSetting
 {
 Q_OBJECT
 public:
-	LMSensorsAlarms(sensorDevsGroups *sensors, QObject *parent=0, const char *name=0);
+	LMSensorsAlarms(sensorDevsGroups *sensors, QObject *parent = nullptr, const QString &name = QString());
 	~LMSensorsAlarms();
 
   static void    runSensorCommand( const QString &name, const QString &value, const QString &cmd );
   static void    playSound( const QString &sound );
-public slots:
+public Q_SLOTS:
 
   void setValueChanged(Sensor *);
 
@@ -51,7 +51,9 @@ private:
 
   int     sensorCount;
   QString soundPlay;
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
   static Phonon::MediaObject *media;
+#endif
   int idTimer;
 
   static void runCommand( const QString &str );

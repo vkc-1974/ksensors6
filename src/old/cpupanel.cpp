@@ -40,11 +40,11 @@ CpuPanel::CpuPanel(QWidget *parent, const QString &name ) : Panel( /* parent */ 
 
  sBogomips= "0";
  getCpuInfoValue("bogomips",sBogomips);
- sBogomips = QString( "%1 BMPS" ).arg( sBogomips.toDouble(), 0, 'f', 0, ' ' );
+ sBogomips = qsFL1( "%1 BMPS" ).arg( sBogomips.toDouble(), 0, 'f', 0, QChar::fromLatin1 ( ' ' ) );
  
  QString sSpeed= "0";
  getCpuInfoValue("cpu MHz",sSpeed);
- sSpeed = QString( "%1" ).arg( sSpeed.toDouble(), 0, 'f', 0, ' ');
+ sSpeed = qsFL1( "%1" ).arg( sSpeed.toDouble(), 0, 'f', 0, QChar::fromLatin1 ( ' ' ));
  
  speed= new QLCDNumber(this);
  speed->setGeometry(6,20,52,26);
@@ -53,12 +53,12 @@ CpuPanel::CpuPanel(QWidget *parent, const QString &name ) : Panel( /* parent */ 
  speed->setFrameShape(QFrame::NoFrame);
  speed->display(sSpeed);
  QPalette cg= speed->palette();
- cg.setColor( QPalette::Foreground, QColor( 255, 0, 0) );
+ cg.setColor( QPalette::WindowText, QColor( 255, 0, 0) );
  cg.setColor( QPalette::Light, QColor( 255, 0, 0) );
  cg.setColor( QPalette::Midlight, QColor( 231, 232, 246) );
  cg.setColor( QPalette::Dark, QColor( 104, 105, 118) );
  cg.setColor( QPalette::Mid, QColor( 139, 140, 158) );
- cg.setColor( QPalette::Background, palette().color ( QPalette::Active, QPalette::Background ));
+ cg.setColor( QPalette::Window, palette().color ( QPalette::Active, QPalette::Window ));
 
  speed->setPalette(cg);
  speed->installEventFilter(this);
@@ -74,10 +74,10 @@ CpuPanel::~CpuPanel()
 void CpuPanel::updateInfo()
 {
  getCpuInfoValue("bogomips",sBogomips);
- sBogomips = QString( "%1 BMPS" ).arg ( sBogomips.toDouble(), 0, 'f', 0, ' ' );
+ sBogomips = qsFL1( "%1 BMPS" ).arg ( sBogomips.toDouble(), 0, 'f', 0, QChar::fromLatin1 ( ' ' ) );
 
  getCpuInfoValue("cpu MHz",sSpeed);
- sSpeed = QString( "%1" ).arg( sSpeed.toDouble(), 0, 'f', 0, ' ');
+ sSpeed = qsFL1( "%1" ).arg( sSpeed.toDouble(), 0, 'f', 0, QChar::fromLatin1 ( ' ' ));
  
  speed->setDigitCount(sSpeed.length());
  speed->display(sSpeed);
@@ -102,7 +102,7 @@ void CpuPanel::paletteChange( const QPalette &oldPalette)
    
 QPalette cg= speed->palette();
 
- cg.setColor( QPalette::Background, palette().color ( QPalette::Active, QPalette::Background ) );
+ cg.setColor( QPalette::Window, palette().color ( QPalette::Active, QPalette::Window ) );
  
  speed->setPalette(cg);
 }

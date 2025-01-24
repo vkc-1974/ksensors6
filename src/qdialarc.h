@@ -29,7 +29,7 @@
 class QDialArc : public QWidget  {
    Q_OBJECT
 public: 
-	QDialArc(QWidget *parent=0, const char *name=0);
+	QDialArc(QWidget *parent = nullptr, const QString &name = QString() );
 	~QDialArc();
 
   void setValue            (double value);

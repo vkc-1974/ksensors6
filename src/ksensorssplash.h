@@ -1,7 +1,7 @@
 /***************************************************************************
                           ksensorssplash.h  -  description
                              -------------------
-    begin                : sáb abr 20 2002
+    begin                : 09/06/2024
     Copyright	Giuseppe Della Bianca<giusdbg@gmail.com>
 
     original author	 : Miguel Novas
@@ -32,7 +32,7 @@ class KSensorsSplash : public QWidget  {
  Q_OBJECT
 public:
 
-  KSensorsSplash(QWidget *parent=0, const char *name=0 );
+  KSensorsSplash(QWidget *parent = nullptr, const QString &name = QString() );
 	~KSensorsSplash();
 
 protected:

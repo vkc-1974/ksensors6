@@ -70,12 +70,12 @@ public:
 
         void init()
         {
-            sensorName = "";
+            sensorName.clear();
             updateIntervalList.clear();
         }
     };
 
-	ksensorsMain(QObject *parent=0, const QString &name = "");
+	ksensorsMain(QObject *parent = nullptr, const QString &name = QString() );
 	~ksensorsMain();
 
   void init();
@@ -83,12 +83,12 @@ public:
 
   sensorDevsGroups *getSensorDGList();
   
-public slots:
+public Q_SLOTS:
   void saveConfig ( bool enabSync );	
 
     void updateSensorsPanelsDocks( const QString &name );
 
-protected slots:
+protected Q_SLOTS:
 
   void mouseEventReceived(QMouseEvent *e);
   void minimizeRestoreWidget();

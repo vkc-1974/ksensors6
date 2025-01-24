@@ -1,17 +1,21 @@
 ==================================================================
-KSensors (https://sourceforge.net/projects/ksensors5/
-author  Giuseppe Della Bianca <giusdbg@gmail.com>
+KSensors5 https://sourceforge.net/projects/ksensors5/
+author    Giuseppe Della Bianca <giusdbg@gmail.com>
 ==================================================================
 
 # INTRODUCTION
 
-# ksensors5 supports from kde5 and qt5.
+Please read README file.
+
+
 
 # Please note that putting an application like ksensors5 that needs to access system information
 # into a flatpak is very complicated and difficult.
 # Please, if you encounter any problems, try to debug and be available to do so upon request.
 
 
+
+# install and configure lm_sensors and hddtemp packages from system's package manager
 
 
 # FLATPAK PACKAGE INSTALLATION
@@ -29,23 +33,31 @@ flathub system
 
 flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
 
-# unpack the ksensors source
+# unpack the ksensors5 source
 
 tar -jxvf ksensors5-xxx.tar.bz2
 
 cd ksensors5-xxx
 
-# install the flatpak package
+
+# install the ksensor5 flatpak package
 # (attention, only installation as user is supported)
 
-flatpak install --user flatpak/ksensors5.flatpak
+# for qt 5 and kde 5
 
-# install and configure lm_sensors and hddtemp package from system's package manager
+flatpak install --user flatpak/ksensors5_5.flatpak
+
+
+# for qt 6 and kde 6
+# (it is still partly under development.)
+
+flatpak install --user flatpak/ksensors5_6.flatpak
+
+
 
 # uninstall
 
 flatpak uninstall --user org.kde.ksensors5
-
 
 
 
@@ -103,17 +115,12 @@ cp -L /home/gdb/.local/share/flatpak/app/org.kde.ksensors5/current/active/export
 
 
 
-
 # CREATING THE FLATPAK PACKAGE
 
-# install package from system's package manager
+# install this packages from system's package manager
 
-# - qt5-qtbase-devel qt5-qtx11extras-devel
-# - kf5-kcoreaddons-devel kf5-kwidgetsaddons-devel kf5-kdbusaddons-devel kf5-ki18n-devel
-# - kf5-kxmlgui-devel kf5-kwindowsystem-devel kf5-knotifications-devel
-# - phonon-qt5-devel lm_sensors-devel
-# - hddtemp
-# - cmake-data
+# see the package list in the same section of README.source
+
 
 # make sure flathub is installed
 
@@ -128,7 +135,20 @@ flathub system
 
 flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
 
-# unpack the ksensors source
+
+# install org.kde.Platform org.kde.Sdk flapak
+
+flatpak install org.kde.Platform org.kde.Sdk
+
+# choose system
+
+# choose the 5.15-24.08 version to compile for kde 5, the 6.8 version for compile for kde 6.
+# (to use a different version use the option --runtime-version=VERSION of flatpak-builder command in the step that uses it.)
+
+#confirm
+
+
+# unpack the ksensors5 source
 
 tar -jxvf ksensors-xxx.tar.bz2
 
@@ -142,14 +162,25 @@ rm -rf CMakeFiles CMakeCache.txt .cmake build locale
 
 rm -rf flatpak/build flatpak/export .flatpak-builder
 
-# compiling the flatpak package
 
-flatpak-builder flatpak/build ksensors5.yaml --force-clean
+# compiling the flatpak package for qt 5 and kde 5
+
+flatpak-builder flatpak/build ksensors5_5.yaml --force-clean
+
+# compiling the flatpak package for qt 6 and kde 6
+
+flatpak-builder flatpak/build ksensors5_6.yaml --force-clean
+
 
 # export compiling the flatpak package
 
 flatpak build-export flatpak/export flatpak/build
 
-# create the flatpak package
 
-flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo flatpak/export flatpak/ksensors5.flatpak org.kde.ksensors5
+# create the flatpak package for qt 5 and kde 5
+
+flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo flatpak/export flatpak/ksensors5_5.flatpak org.kde.ksensors5
+
+# create the flatpak package for qt 6 and kde 6
+
+flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo flatpak/export flatpak/ksensors5_6.flatpak org.kde.ksensors5

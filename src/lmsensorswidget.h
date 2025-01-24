@@ -40,7 +40,7 @@ class LMSensorsWidget : public QWidget, public ksensorsSetting
    Q_OBJECT
 public:
 
-	LMSensorsWidget(sensorDevsGroups *lsensors,QWidget *parent=0, const char *name=0);
+	LMSensorsWidget(sensorDevsGroups *lsensors,QWidget *parent = nullptr, const QString &name = QString() );
 	~LMSensorsWidget();
 
     void updateWidget( const QString &name );
@@ -50,16 +50,16 @@ public:
 /* public:
   QTimer qtResize;
   
-public slots:    
+public Q_SLOTS:    
   void resizeDone();
     
 protected:
   bool event(QEvent *event) override; */
   
   
-protected slots:
+protected Q_SLOTS:
 
-signals:
+Q_SIGNALS:
 
    void rightMouseClicked(QMouseEvent *);
 
@@ -76,7 +76,7 @@ private:
   QPixmap qpmBackGround;
   QPalette qpLMSensorsWidget;
 
-  void loadPalette(Panel *panel=0);
+  void loadPalette(Panel *panel = nullptr);
 //  void setBackgroundPixmap ( const QPixmap &qpmBackGround );
   void loadDisplayConfig(Panel *display);
   void saveDisplayConfig(Panel *display);
@@ -90,7 +90,7 @@ private:
   void updatePanels();
   void loadGeneralOptions( bool enabForce );
 
-private slots:
+private Q_SLOTS:
 
   void childEvent(QChildEvent *) override;
   void childEventReceived(QEvent *);

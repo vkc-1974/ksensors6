@@ -20,7 +20,9 @@
 #include "sensor.h"
 
 #include <qapplication.h>
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
 #include <qdesktopwidget.h>
+#endif
 #include <qstandardpaths.h>
 #include <qdebug.h>
 
@@ -28,7 +30,7 @@
 #include "ksensorssplash.h"
 
 
-KSensorsSplash::KSensorsSplash(QWidget *parent, const char *name ) :
+KSensorsSplash::KSensorsSplash(QWidget *parent, const QString &name ) :
     QWidget(parent /* ,name, WStyle_NoBorder | WStyle_Customize | WDestructiveClose | WStyle_StaysOnTop */ )
 {
    Q_UNUSED(name);
@@ -37,16 +39,18 @@ KSensorsSplash::KSensorsSplash(QWidget *parent, const char *name ) :
  
    idTimer = 0;
    
-   pm.load( findIcon("ksensorssplash.png") );
+   pm.load( findIcon( "ksensorssplash.png" ) );
    
    QPalette pal = palette();
    pal.setBrush(QPalette::Window, QBrush( pm ));
    setPalette(pal); 
-   
+
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
    setGeometry( QApplication::desktop()->width ()/2-pm.width()/2,
                 QApplication::desktop()->height()/2-pm.height()/2,
                 pm.width(),pm.height()
                );
+#endif
    show();
    if ( !idTimer )
       idTimer = startTimer( 4000 );

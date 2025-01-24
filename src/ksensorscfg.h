@@ -49,10 +49,10 @@ class KSensorsCfg : public KPageDialog
 {
 Q_OBJECT
 public:
-	KSensorsCfg( ksensorsMain *kmMainIn, const char *name=0);
+	KSensorsCfg( ksensorsMain *kmMainIn, const QString &name = QString() );
 	~KSensorsCfg();
 
-/*protected slots:
+/*protected Q_SLOTS:
 
   void slotSelectionChanged();
 */

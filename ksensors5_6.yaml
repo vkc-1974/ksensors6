@@ -1,7 +1,7 @@
 id: org.kde.ksensors5
 runtime: org.kde.Platform
 default-branch: master
-runtime-version: 5.15-23.08
+runtime-version: 6.8
 sdk: org.kde.Sdk
 command: ksensors5
 rename-icon: ksensors5
@@ -54,6 +54,8 @@ modules:
         path: ./flatpak/hddtemp/hddtemp-0.3-beta15
   - name: ksensors5
     buildsystem: cmake
+    config-opts:
+      - -DKS_QTVERSION=6
     make-args:
       - VERBOSE=1
     post-install:
@@ -66,45 +68,3 @@ modules:
         path: ./
 cleanup-commands:
   - eu-unstrip /app/sbin/ksensors5 /app/lib/debug/sbin/ksensors5.debug -o /app/sbin/ksensors5_debug
-
-#tags:
-#   - graphics
-#   - kde
-#   - sensors
-#finish-args:
-#  - --require-version=0.11.4
-#  - --device=all
-#  - --socket=wayland
-#  - --socket=fallback-x11
-#  - --socket=system-bus
-#  - --talk-name=org.freedesktop.Flatpak
-#  - --filesystem=host
-#  - --filesystem=xdg-run/pipewire-0
-#  - --filesystem=xdg-config/kdeglobals:ro
-#  - --share=network
-# - name: ksensors5
-#   buildsystem: cmake
-#   build-commands:
-#     - find ./ -name ksensors5
-#     - file ./src/ksensors5
-#     - ls /app
-#     - cp ./src/ksensors5 /app/sbin/ksensors5_debug
-#    config-opts:
-#      - -DCMAKE_BUILD_TYPE=debug
-#    make-args:
-#      - CFLAGS=-O2
-#   post-install:
-#     - touch /app/bin/file.cleanup
-#     - mkdir -p /app/share/misc/
-#     - cp ../flatpak/hddtemp/hddtemp.db /app/share/misc/
-#   builddir: true
-#   sources:
-#     - type: dir
-#       path: ../
-#   permissions:
-#     - path: /dev/sd*
-#       mode: access user
-#cleanup-commands:
-#  - pwd
-#  - printenv
-#  - file /home/gdb/Scrivania/devel/ksensors/ksensors5/src/ksensors5

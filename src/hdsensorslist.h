@@ -29,14 +29,14 @@
 class HDSensorsList : public SensorsList  {
 Q_OBJECT
 public:
-	HDSensorsList(QObject *parent, const char * name);
+	HDSensorsList( QObject *parent, const QString &name = QString() );
 	~HDSensorsList();
 
-public slots:
+public Q_SLOTS:
 
   void updateSensors( bool enabUpdate ) override;
 
-protected slots:
+protected Q_SLOTS:
 
   void slotProcessExited( int exitCode, QProcess::ExitStatus exitStatus, bool enabUpdate );
 

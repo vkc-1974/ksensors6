@@ -37,16 +37,16 @@ class LMSensorPanel : public Panel  {
    Q_OBJECT
 public: 
 
-	LMSensorPanel(Sensor *newSensor, QWidget *parent=0, const QString &name = "");
+	LMSensorPanel(Sensor *newSensor, QWidget *parent = nullptr, const QString &name = QString() );
 	~LMSensorPanel();
 
-public slots:
+public Q_SLOTS:
 
   void setValue( /* double value, double value1, double value2, double value3, double value4 */ );
 
   void slotUpdateConfig();
 
-signals:
+Q_SIGNALS:
 
   void panelDockConfigChanged();
 

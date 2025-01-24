@@ -1,5 +1,5 @@
 *~
-/bin/
+bin/
 
 .cmake/
 CMakeCache.txt
@@ -9,6 +9,7 @@ compile_commands.json
 CTestTestfile.cmake
 ecm_uninstall.cmake
 install_manifest.txt
+/.qt
 
 Makefile
 prefix.sh
@@ -16,13 +17,14 @@ prefix.sh
 moc_*
 *_automoc*
 *.gmo
+/locale
 /doc/*/*cache\.*
 
 *kdev4*
 
 /flatpak/build/
 /flatpak/export/
-/flatpak/ksensors5.flatpak
+/flatpak/ksensors5*.flatpak
 .flatpak-builder/
 
 !/flatpak/hddtemp/**

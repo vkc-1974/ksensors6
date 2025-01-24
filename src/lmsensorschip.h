@@ -35,10 +35,10 @@ Q_OBJECT
 
 public:
 
-	LMSensorsChip(const sensors_chip_name *chip=0, QObject *parent=0, const char *name=0);
+	LMSensorsChip(const sensors_chip_name *chip = nullptr, QObject *parent = nullptr, const QString &name = QString() );
 	~LMSensorsChip();
 
-public slots:
+public Q_SLOTS:
 
  void updateSensors( bool enabUpdate ) override;
 

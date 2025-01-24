@@ -21,11 +21,11 @@
 #include <qpalette.h>
 
 
-QLCDString::QLCDString( QWidget *parent, const char *name ): QWidget( parent /* , name */ )
+QLCDString::QLCDString( QWidget *parent, const QString &name ): QWidget( parent /* , name */ )
 {
   Q_UNUSED(name);
 
- digitStr= "";
+ digitStr.clear();
  options= QLcd::alignCenter;
 
  QPalette g= palette();

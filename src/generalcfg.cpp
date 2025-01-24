@@ -26,7 +26,7 @@
 #include "ksensorsmain.h"
 #include "klocalizedstring.h"
 
-GeneralCfg::GeneralCfg( ksensorsMain *kmMainIn, QWidget *parent, const char *name) : GeneralCfgDesign(parent,name)
+GeneralCfg::GeneralCfg( ksensorsMain *kmMainIn, QWidget *parent, const QString &name) : GeneralCfgDesign(parent,name)
 {
     kmMain = kmMainIn;
 
@@ -56,25 +56,25 @@ void GeneralCfg::applyGeneralChanges()
   palPanelCfg->savePalette();
    
     panelSizeText = qcbPanelSize->currentText();  
-    panelSizeText.replace ( QRegularExpression( " x .*" ), "");
+    panelSizeText.replace ( QRegularExpression( qsFL1( " x .*" ) ), qsFL1( "" ) );
     if ( panelSizeText.toInt() <= 0 )
-        panelSizeText = "64";
+        panelSizeText = qsFL1( "64" );
     
-    setGroupConf ( "ShowWidget" );  
-    setEntryConf ( "PanelsSize", panelSizeText.toInt() );
-    setEntryConf ( "panelSolid", qcbPanelSolid->isChecked() );
-    setEntryConf ( "panelOpacityValue", qdsbPanelOpacityValue->value() );
-    setEntryConf ( "windowsSolid", qcbWindowsSolid->isChecked() );
-    setEntryConf ( "windowsOpacityValue", qdsbWindowsOpacityValue->value() );
+    setGroupConf ( qsFL1( "ShowWidget" ) );  
+    setEntryConf ( qsFL1( "PanelsSize" ), panelSizeText.toInt() );
+    setEntryConf ( qsFL1( "panelSolid" ), qcbPanelSolid->isChecked() );
+    setEntryConf ( qsFL1( "panelOpacityValue" ), qdsbPanelOpacityValue->value() );
+    setEntryConf ( qsFL1( "windowsSolid" ), qcbWindowsSolid->isChecked() );
+    setEntryConf ( qsFL1( "windowsOpacityValue" ), qdsbWindowsOpacityValue->value() );
   
-    setGroupConf ( "General" );
-    setEntryConf ( "AutoStart", CheckBoxAutoStart->isChecked() );
+    setGroupConf ( qsFL1( "General" ) );
+    setEntryConf ( qsFL1( "AutoStart" ), CheckBoxAutoStart->isChecked() );
 }
 
 void GeneralCfg::applyPreferencesChanges()
 {    
-    setGroupConf ( "General" );
-    setEntryConf ( "UpdateInterval", qdsbUpdTime->value(), 0, ksensorsSetting::DeleteDefault );
+    setGroupConf ( qsFL1( "General" ) );
+    setEntryConf ( qsFL1( "UpdateInterval" ), qdsbUpdTime->value(), 0, ksensorsSetting::DeleteDefault );
 }
 
 void GeneralCfg::readGeneralInfo()
@@ -82,38 +82,38 @@ void GeneralCfg::readGeneralInfo()
     int panelSize; 
     QString panelSizeText;
 
-    palPanelCfg->readPalette( "", "", "" );
+    palPanelCfg->readPalette( qsFL1( "" ), qsFL1( "" ), qsFL1( "" ) );
 
-    setGroupConf ( "ShowWidget" );
-    panelSize = getEntryConf ( "PanelsSize", -1, ksensorsSetting::AutoDefault );
+    setGroupConf ( qsFL1( "ShowWidget" ) );
+    panelSize = getEntryConf ( qsFL1( "PanelsSize" ), -1, ksensorsSetting::AutoDefault );
 
-    panelSizeText = "";
-    panelSizeText.append ( QString::number( panelSize ) ).append ( " x " ).append ( QString::number ( panelSize ) );
+    panelSizeText.clear();;
+    panelSizeText.append ( QString::number( panelSize ) ).append ( qsFL1( " x " ) ).append ( QString::number ( panelSize ) );
      
-    qcbPanelSize->setCurrentText( tr2i18n ( panelSizeText.toLatin1() ) );
+    qcbPanelSize->setCurrentText( tr2i18n ( panelSizeText.toLatin1().data() ) );
 
-    bool panelSolid = getEntryConf ( "panelSolid", false, ksensorsSetting::AutoDefault );
+    bool panelSolid = getEntryConf ( qsFL1( "panelSolid" ), false, ksensorsSetting::AutoDefault );
     qcbPanelSolid->setChecked( panelSolid );
 
-    double panelOpacityValue = getEntryConf ( "panelOpacityValue", -1.0, ksensorsSetting::AutoDefault );
+    double panelOpacityValue = getEntryConf ( qsFL1( "panelOpacityValue" ), -1.0, ksensorsSetting::AutoDefault );
     qdsbPanelOpacityValue->setValue( panelOpacityValue );
 
-    bool windowsSolid = getEntryConf ( "windowsSolid", false, ksensorsSetting::AutoDefault );
+    bool windowsSolid = getEntryConf ( qsFL1( "windowsSolid" ), false, ksensorsSetting::AutoDefault );
     qcbWindowsSolid->setChecked( windowsSolid );
 
-    double windowsOpacityValue = getEntryConf ( "windowsOpacityValue", -1.0, ksensorsSetting::AutoDefault );
+    double windowsOpacityValue = getEntryConf ( qsFL1( "windowsOpacityValue" ), -1.0, ksensorsSetting::AutoDefault );
     qdsbWindowsOpacityValue->setValue( windowsOpacityValue );
 
 
-    setGroupConf ( "General" );
-    CheckBoxAutoStart->setChecked( getEntryConf ( "AutoStart", false, ksensorsSetting::AutoDefault ) );
-    qdsbUpdTime->setValue ( getSettingUpdateInterval ( "UpdateInterval", -1.0, true ) );    
+    setGroupConf ( qsFL1( "General" ) );
+    CheckBoxAutoStart->setChecked( getEntryConf ( qsFL1( "AutoStart" ), false, ksensorsSetting::AutoDefault ) );
+    qdsbUpdTime->setValue ( getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, true ) );    
 }
 
 void GeneralCfg::readPreferencesInfo()
 {
-    setGroupConf ( "General" );
-    qdsbUpdTime->setValue ( getSettingUpdateInterval ( "UpdateInterval", -1.0, true ) );
+    setGroupConf ( qsFL1( "General" ) );
+    qdsbUpdTime->setValue ( getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, true ) );
 }
 
 void GeneralCfg::slotMainTabPageChanged( int index )
@@ -150,7 +150,7 @@ void GeneralCfg::slotApplyChanges()
       break;
     }
     
-    kmMain->updateSensorsPanelsDocks ( "General" );
+    kmMain->updateSensorsPanelsDocks ( qsFL1( "General" ) );
 }
 
 void GeneralCfg::showEvent ( QShowEvent *event )

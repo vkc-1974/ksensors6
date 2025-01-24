@@ -16,6 +16,7 @@
 
 #include <klocalizedstring.h>
 
+#include "sensor.h"
 #include "generalcfgdesign.h"
 
 #include <qvariant.h>
@@ -35,13 +36,13 @@
  *  Constructs a GeneralCfgDesign as a child of 'parent', with the
  *  name 'name' and widget flags set to 'f'.
  */
-GeneralCfgDesign::GeneralCfgDesign( QWidget* parent, const char* name, Qt::WindowFlags fl )
+GeneralCfgDesign::GeneralCfgDesign( QWidget* parent, const QString &name, Qt::WindowFlags fl )
     : QWidget( parent /*, name */, fl )
 {
     QGridLayout *qglAppea, *qglPref, *qglUpdTime;
     QVBoxLayout *qvblPanelSize;
     
-    if ( !name )
+    if ( name.isEmpty() )
 	setObjectName( "GeneralCfgDesign" );
 
     GeneralCfgDesignLayout = new QGridLayout( this ); 
@@ -67,8 +68,10 @@ GeneralCfgDesign::GeneralCfgDesign( QWidget* parent, const char* name, Qt::Windo
     qcbPanelSize = new QComboBox( ButtonGroup5 );
     qvblPanelSize->addWidget( qcbPanelSize );
     
-    QStringList qslPanelSize = QStringList() << "1" << "2" << "3" << "4" << "5" << "6" << "7" << "8" << "9" << "10" 
-                << "11" << "12" << "13" << "14" << "15";    
+    QStringList qslPanelSize = QStringList() << qsFL1( "1" ) << qsFL1( "2" ) << qsFL1( "3" ) << qsFL1( "4" ) << qsFL1( "5" )
+    << qsFL1( "6" ) << qsFL1( "7" ) << qsFL1( "8" ) << qsFL1( "9" ) << qsFL1( "10" )
+    << qsFL1( "11" ) << qsFL1( "12" ) << qsFL1( "13" ) << qsFL1( "14" ) << qsFL1( "15" );
+
     qcbPanelSize->insertItems( 0, qslPanelSize );
     qcbPanelSize->setGeometry( QRect(160, 50, 87, 32) );
 
@@ -145,7 +148,7 @@ GeneralCfgDesign::GeneralCfgDesign( QWidget* parent, const char* name, Qt::Windo
     Spacer28 = new QSpacerItem( 20, 20, QSizePolicy::Minimum, QSizePolicy::Expanding );        
     qglAppea->addItem( Spacer28, 3, 0 );
     
-    qtwMain->addTab( qwAppea, QString("") );
+    qtwMain->addTab( qwAppea, QString() );
         
     qgbUpdTime = new QGroupBox( qwPref );
     qgbUpdTime->setAlignment( Qt::Vertical );
@@ -154,7 +157,7 @@ GeneralCfgDesign::GeneralCfgDesign( QWidget* parent, const char* name, Qt::Windo
     qglUpdTime->setAlignment( Qt::AlignTop );
 
     qdsbUpdTime = new QDoubleSpinBox( qgbUpdTime );
-    qdsbUpdTime->setSuffix ( "s" );
+    qdsbUpdTime->setSuffix ( qsFL1( "s" ) );
     qdsbUpdTime->setDecimals( 1 );
     qdsbUpdTime->setSingleStep( 0.5 );
     qdsbUpdTime->setMinimum( 0.5 );
@@ -173,7 +176,7 @@ GeneralCfgDesign::GeneralCfgDesign( QWidget* parent, const char* name, Qt::Windo
     qglUpdTime->addWidget( qsUpdTime, 0, 1 );
 
     qglPref->addWidget( qgbUpdTime, 1, 0 );
-    qtwMain->addTab( qwPref, QString("") );
+    qtwMain->addTab( qwPref, QString() );
 
     GeneralCfgDesignLayout->addWidget( qtwMain, 0, 0 );
     
@@ -207,7 +210,7 @@ void GeneralCfgDesign::languageChange()
         
     ButtonGroup5->setTitle( tr2i18n( "Panels appearance" ) );
 
-    qlpanelSize->setText ( "Panels size" );
+    qlpanelSize->setText ( qsFL1( "Panels size" ) );
     qcbPanelSize->setItemText( 0, tr2i18n ( "160 x 160" ) );
     qcbPanelSize->setItemText( 1, tr2i18n ( "152 x 152" ) );
     qcbPanelSize->setItemText( 2, tr2i18n ( "144 x 144" ) );
@@ -225,18 +228,18 @@ void GeneralCfgDesign::languageChange()
     qcbPanelSize->setItemText( 14, tr2i18n ( "48 x 48" ) );
     qcbPanelSize->setCurrentText ( tr2i18n ( "64 x 64" ) );
 
-    qcbPanelSolid->setText( "Solid" );
-    qlPanelOpacityLabel->setText( "Opacity" );
-    qdsbPanelOpacityValue->setSuffix( "%" );
+    qcbPanelSolid->setText( qsFL1( "Solid" ) );
+    qlPanelOpacityLabel->setText( qsFL1( "Opacity" ) );
+    qdsbPanelOpacityValue->setSuffix( qsFL1( "%" ) );
 
-    qcbWindowsSolid->setText( "Windows Solid" );
-    qlWindowsOpacityLabel->setText( "Windows Opacity" );
-    qdsbWindowsOpacityValue->setSuffix( "%" );
+    qcbWindowsSolid->setText( qsFL1( "Windows Solid" ) );
+    qlWindowsOpacityLabel->setText( qsFL1( "Windows Opacity" ) );
+    qdsbWindowsOpacityValue->setSuffix( qsFL1( "%" ) );
 
 
     boxGeneralPalette->setTitle( tr2i18n( "Colors" ) );
     GroupBox2->setTitle( tr2i18n( "Startup" ) );
-    CheckBoxAutoStart->setText( tr2i18n( "Autostart " + kadAboutData.displayName().toLatin1() + " on KDE startup" ) );
+    CheckBoxAutoStart->setText( tr2i18n( ( qsFL1( "Autostart " ) + kadAboutData.displayName() + qsFL1( " on KDE startup" ) ).toLatin1().data() ) );
     
     qtwMain->setTabText( qtwMain->indexOf( qwAppea ), tr2i18n( "Appearance" ) );
     qtwMain->setTabText( qtwMain->indexOf( qwPref ), tr2i18n( "Preferences" ) );

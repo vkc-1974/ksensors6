@@ -26,7 +26,7 @@ class AboutCfgDesign : public QWidget
     Q_OBJECT
 
 public:
-    AboutCfgDesign( QWidget* parent = 0, const char* name = 0, Qt::WindowFlags fl = Qt::Widget );
+    AboutCfgDesign( QWidget* parent = nullptr, const QString &name = QString(), Qt::WindowFlags fl = Qt::Widget );
     ~AboutCfgDesign();
 
     QFrame* Frame3;
@@ -44,7 +44,7 @@ protected:
     QHBoxLayout* Frame5Layout;
     QSpacerItem* Spacer1;
 
-protected slots:
+protected Q_SLOTS:
     virtual void languageChange();
 
 private:

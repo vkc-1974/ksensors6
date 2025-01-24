@@ -42,7 +42,7 @@ public:
                 alignJustify= 0x0003
              };
 
-  QLCDString( QWidget *parent=0, const char *name=0 );
+  QLCDString( QWidget *parent = nullptr, const QString &name = QString() );
 	~QLCDString();
 
   void display( const QString &str );

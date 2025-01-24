@@ -191,21 +191,21 @@ bool LMSensor::init(const sensors_feature **data, int *nr1, int *nr2)
       return false;
   }
 
-  str = QString( "%1.%2" ).arg( chip_name->prefix ).arg( main_name );
+  str = qsFL1( "%1.%2" ).arg(  qsFL1( chip_name->prefix ) ).arg(  qsFL1( main_name ) );
   setObjectName( str );
 
   label = sensors_get_label(chip_name, feature_data);
   if (label)
-    setDescription(QString(label));
+    setDescription( qsFL1( label) );
   else
     setDescription( str );
 
 #endif /* libsensors3 / libsensors4 code */
 
-    setObjectName( LMSensorsChip::getDevLongName ( chip_name ) + "." + main_name );
+    setObjectName( LMSensorsChip::getDevLongName ( chip_name ) + qsFL1( "." ) + qsFL1( main_name ) );
 
-    setShortName ( LMSensorsChip::getDevShortName ( chip_name ) + "." + main_name );
-    setLongName ( LMSensorsChip::getDevLongName ( chip_name ) + "." + main_name );
+    setShortName ( LMSensorsChip::getDevShortName ( chip_name ) + qsFL1( "." ) + qsFL1( main_name ) );
+    setLongName ( LMSensorsChip::getDevLongName ( chip_name ) + qsFL1( "." ) + qsFL1( main_name ) );
     setSubName ( LMSensorsChip::getDevSubName ( chip_name ) );
 
   

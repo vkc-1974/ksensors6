@@ -103,16 +103,16 @@ void CpuTimePanel::updateInfo()
  if (ptotal==0) ptotal=1;
 
  QString str;
- str = QString( "USER%1" ).arg ( (float)puser / ptotal * 100, 5, 'f', 1, ' ' );
+ str = qsFL1( "USER%1" ).arg ( (float)puser / ptotal * 100, 5, 'f', 1, QChar::fromLatin1 ( ' ' ) );
  lcd1->display(str);
  
- str = QString( "NICE%1" ).arg ( (float)pnice / ptotal * 100, 5, 'f', 1, ' ' );
+ str = qsFL1( "NICE%1" ).arg ( (float)pnice / ptotal * 100, 5, 'f', 1, QChar::fromLatin1 ( ' ' ) );
  lcd2->display(str);
  
- str = QString( "SYS %1" ).arg ( (float)psystem / ptotal * 100, 5, 'f', 1, ' ' );
+ str = qsFL1( "SYS %1" ).arg ( (float)psystem / ptotal * 100, 5, 'f', 1, QChar::fromLatin1 ( ' ' ) );
  lcd3->display(str);
  
- str = QString( "IDLE%1" ).arg ( (float)pidle / ptotal * 100, 5, 'f', 1, ' ' );
+ str = qsFL1( "IDLE%1" ).arg ( (float)pidle / ptotal * 100, 5, 'f', 1, QChar::fromLatin1 ( ' ' ) );
  lcd4->display(str);
 
  barMeter->setValue(0,(double)puser);

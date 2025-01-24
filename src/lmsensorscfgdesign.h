@@ -43,7 +43,7 @@ class LMSensorsCfgDesign : public QWidget
     Q_OBJECT
 
 public:
-    LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent = 0, const char* name = 0, Qt::WindowFlags fl = Qt::Widget );
+    LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent = nullptr, const QString &name = QString(), Qt::WindowFlags fl = Qt::Widget );
     ~LMSensorsCfgDesign();
 
     QTabWidget* MainTab;
@@ -130,7 +130,7 @@ protected:
     QVBoxLayout* ButtonGroup5Layout;
     QGridLayout* groupBox79Layout;
 
-protected slots:
+protected Q_SLOTS:
     virtual void languageChange();
 
     void slotUpdateTimeSliderValue( int value );

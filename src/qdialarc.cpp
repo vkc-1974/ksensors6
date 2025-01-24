@@ -27,7 +27,7 @@
 #define valToQDegrees(n)      (int)(((n)-valMin)*angleLen/(valMax-valMin)+angleStart+0.5)
 
 
-QDialArc::QDialArc(QWidget *parent, const char *name ) : QWidget(parent /* ,name */)
+QDialArc::QDialArc(QWidget *parent, const QString &name ) : QWidget(parent /* ,name */)
 {
   Q_UNUSED(name);
   

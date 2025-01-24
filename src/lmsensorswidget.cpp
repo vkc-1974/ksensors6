@@ -33,7 +33,7 @@
  *  Public methods                                                         *
  ***************************************************************************/
 
-LMSensorsWidget::LMSensorsWidget(sensorDevsGroups *lsensors,QWidget *parent, const char *name )
+LMSensorsWidget::LMSensorsWidget(sensorDevsGroups *lsensors,QWidget *parent, const QString &name )
                                 :  QWidget( parent, Qt::WindowStaysOnTopHint /* ,name */)
 
 {
@@ -43,7 +43,7 @@ LMSensorsWidget::LMSensorsWidget(sensorDevsGroups *lsensors,QWidget *parent, con
 //  setWindowFlags( Qt::Widget );
   setAttribute( Qt::WA_DeleteOnClose );  
 
-  sysPanels = 0;
+  sysPanels = nullptr;
   
  panelsSize= 64;
  setMinimumSize(0,0);
@@ -52,7 +52,7 @@ LMSensorsWidget::LMSensorsWidget(sensorDevsGroups *lsensors,QWidget *parent, con
  //
  sensors= lsensors;
  //
- childDraging = 0;
+ childDraging = nullptr;
  //
  const KAboutData kadAboutData = KAboutData::applicationData();
  
@@ -67,8 +67,8 @@ LMSensorsWidget::LMSensorsWidget(sensorDevsGroups *lsensors,QWidget *parent, con
     setBaseSize( 64, 64);
  //
  
- setGroupConf ( "ShowWidget" ); 
- QRect rect = getEntryConf ( "geometry", QRect(), ksensorsSetting::AutoDefault );
+ setGroupConf ( qsFL1( "ShowWidget" ) ); 
+ QRect rect = getEntryConf ( qsFL1( "geometry" ) , QRect(), ksensorsSetting::AutoDefault );
 
  move( rect.topLeft() );
  resize( rect.size() );
@@ -98,7 +98,7 @@ LMSensorsWidget::~LMSensorsWidget()
 
 void LMSensorsWidget::updateWidget (const QString &name)
 {
-    if ( !name.isEmpty() && name != "General" )
+    if ( !name.isEmpty() && name != qsFL1( "General" ) )
     {
         Panel *panel= findChild<Panel *>(name);
         Sensor *sensor= sensors->getSensor(name);
@@ -108,7 +108,7 @@ void LMSensorsWidget::updateWidget (const QString &name)
 //          setGroupConf ( name );
             setSensorDevGroupConf ( sensor->getShortName(), sensor->getLongName(), sensor->getSubName() );
 
-          if ( getEntryConf ( "show", false, ksensorsSetting::AutoDefault ) != (bool)panel ) {
+          if ( getEntryConf ( qsFL1( "show" ) , false, ksensorsSetting::AutoDefault ) != (bool)panel ) {
           if(panel) { delete panel; }
           else      (void)new LMSensorPanel( sensor, this, sensor->getLongName() );
         }
@@ -124,7 +124,7 @@ void LMSensorsWidget::updateWidget (const QString &name)
     }
 }
 
-// ******************* Protected slots ******************************
+// ******************* Protected Q_SLOTS ******************************
 
 
 /* bool LMSensorsWidget::event(QEvent *event)
@@ -191,7 +191,7 @@ QMouseEvent *m = (QMouseEvent*)e;
 
   case QEvent::MouseButtonRelease:
 
-      if( m->button()==Qt::RightButton ) emit rightMouseClicked(m);
+      if( m->button()==Qt::RightButton ) Q_EMIT rightMouseClicked(m);
       break;
   default:
     
@@ -202,11 +202,15 @@ QMouseEvent *m = (QMouseEvent*)e;
 
 void LMSensorsWidget::startDragChild(QMouseEvent *m, QWidget *w)
 {
-	if(childDraging==0)
+	if(childDraging == nullptr )
 	{
 		childDraging= w;    
 		grabMouse(Qt::SizeAllCursor);
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
 		origMousePt = w->mapFromGlobal(m->globalPos());
+#else
+                origMousePt = w->mapFromGlobal(m->globalPosition().toPoint());
+#endif
 		//w->move( m->globalPos()-mapToGlobal(QPoint(0,0))-origMousePt);
 		w->raise();
 		w->update();
@@ -226,7 +230,7 @@ int y= childDraging->y();
                      ((y+childDraging->height()/2) / panelsSize) * panelsSize
                    );
  saveDisplayConfig((Panel *)childDraging);
- childDraging= 0;
+ childDraging= nullptr;
 }
 
 void LMSensorsWidget::mouseMoveEvent ( QMouseEvent *m )
@@ -243,7 +247,7 @@ void LMSensorsWidget::mouseReleaseEvent ( QMouseEvent *m )
 {
  if(childDraging && m->button()==Qt::LeftButton)  endDragChild();
  else
-   if(m->button()==Qt::RightButton) emit rightMouseClicked(m);
+   if(m->button()==Qt::RightButton) Q_EMIT rightMouseClicked(m);
 }
 
 // ********************** Panels creation ************************
@@ -297,7 +301,7 @@ uint mx,my,x,y,a[32];
 
 void LMSensorsWidget::loadDisplayConfig(Panel *display)
 {
- if(display==0) return;
+ if( display == nullptr ) return;
 
  loadPalette(display);
 
@@ -307,7 +311,7 @@ void LMSensorsWidget::loadDisplayConfig(Panel *display)
     Sensor *sensor= sensors->getSensor( display->objectName() );
 //  setGroupConf ( display->objectName() );
     setSensorDevGroupConf ( sensor->getShortName(), sensor->getLongName(), sensor->getSubName() );
-    p = getEntryConf ( "showPos", QPoint(), ksensorsSetting::AutoDefault );
+    p = getEntryConf ( qsFL1( "showPos" ) , QPoint(), ksensorsSetting::AutoDefault );
  
  fNoCfg= (p.x()<0 || p.y()<0);
  if(fNoCfg) findUnusedPosition(&p.rx(),&p.ry());
@@ -325,9 +329,9 @@ void LMSensorsWidget::loadDisplayConfig(Panel *display)
 void LMSensorsWidget::saveDisplayConfig(Panel *display)
 {
  setGroupConf ( display->objectName() );
- setEntryConf ( "show",true);
+ setEntryConf ( qsFL1( "show" ) ,true);
  QPoint p= display->pos()/panelsSize;
- setEntryConf ( "showPos",p);
+ setEntryConf ( qsFL1( "showPos" ) ,p);
 }
 
 
@@ -356,7 +360,7 @@ void LMSensorsWidget::createSensorPanels()
             {
 //              setGroupConf ( sensor->objectName() );
                 setSensorDevGroupConf ( sensor->getShortName(), sensor->getLongName(), sensor->getSubName() );
-             if ( getEntryConf ( "show", false, ksensorsSetting::AutoDefault ) )
+             if ( getEntryConf ( qsFL1( "show" ) , false, ksensorsSetting::AutoDefault ) )
                 (void) new LMSensorPanel(sensor, this, sensor->getLongName() );
               
             }
@@ -379,8 +383,8 @@ void LMSensorsWidget::updatePanels()
     bool enabSize;
     int newSize;
   
-    setGroupConf ( "ShowWidget" );
-    newSize = getEntryConf ( "PanelsSize", -1, ksensorsSetting::AutoDefault );
+    setGroupConf ( qsFL1( "ShowWidget" )  );
+    newSize = getEntryConf ( qsFL1( "PanelsSize" ) , -1, ksensorsSetting::AutoDefault );
 
   const QObjectList *panels= &children();
 
@@ -435,8 +439,8 @@ void LMSensorsWidget::saveGeometry()
     geometry.setY( 0 );
   }
 
-  setGroupConf ( "ShowWidget" );
-  setEntryConf ( "geometry", geometry );
+  setGroupConf ( qsFL1( "ShowWidget" )  );
+  setEntryConf ( qsFL1( "geometry" ) , geometry );
 
 //  void LMSensorsWidget::cfgWriteGeometry( QRect geometry )
 
@@ -447,9 +451,9 @@ void LMSensorsWidget::loadGeneralOptions( bool enabForce )
   bool newWindowsSolid;
   double windowsOpacityValue;
   
-  setGroupConf ( "ShowWidget" );
-  newWindowsSolid = getEntryConf ( "windowsSolid", false, ksensorsSetting::AutoDefault );
-  windowsOpacityValue = getEntryConf ( "windowsOpacityValue", -1.0, ksensorsSetting::AutoDefault );
+  setGroupConf ( qsFL1( "ShowWidget" )  );
+  newWindowsSolid = getEntryConf ( qsFL1( "windowsSolid" ) , false, ksensorsSetting::AutoDefault );
+  windowsOpacityValue = getEntryConf ( qsFL1( "windowsOpacityValue" ) , -1.0, ksensorsSetting::AutoDefault );
 
   if ( newWindowsSolid != windowsSolid  || enabForce )
   {
@@ -484,7 +488,7 @@ void LMSensorsWidget::loadPalette(Panel *panel)
   } 
   else 
   {
-    getPalette(pal,0,true);
+    getPalette(pal, QString(), true);
     qpLMSensorsWidget = pal;
     setPalette(pal);
     pal.setBrush( backgroundRole(), QBrush( qpmBackGround ));    

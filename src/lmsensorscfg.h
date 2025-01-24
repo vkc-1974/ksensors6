@@ -39,10 +39,10 @@ class LMSensorsCfg : public LMSensorsCfgDesign, public ksensorsSetting
 {
 Q_OBJECT
 public:
-	LMSensorsCfg( KPageDialog *kpdKSensorsCfgIn, ksensorsMain *kmMainIn, SensorsList *sensorsListIn, const char *name=0 );
+	LMSensorsCfg( KPageDialog *kpdKSensorsCfgIn, ksensorsMain *kmMainIn, SensorsList *sensorsListIn, const QString &name = QString() );
 	~LMSensorsCfg();
 
-protected slots:
+protected Q_SLOTS:
 
   void slotAccept();
 
@@ -52,7 +52,7 @@ protected slots:
   void slotMainTabPageChanged(int index);
   void slotComboMinMaxSelected(int index);
 
-public slots:
+public Q_SLOTS:
   void slotApplyChanges();
 
 protected:

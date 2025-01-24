@@ -39,7 +39,7 @@ class GeneralCfgDesign : public QWidget
     Q_OBJECT
 
 public:
-    GeneralCfgDesign( QWidget* parent = 0, const char* name = 0, Qt::WindowFlags fl = Qt::Widget );
+    GeneralCfgDesign( QWidget* parent = nullptr, const QString &name = QString(), Qt::WindowFlags fl = Qt::Widget );
     ~GeneralCfgDesign();
 
     QTabWidget *qtwMain;    
@@ -82,7 +82,7 @@ protected:
     QGroupBox* qgbWindowsOpacity;
     QHBoxLayout* qhblWindowsOpacity;
 
-protected slots:
+protected Q_SLOTS:
     virtual void languageChange();
     
     void slotPanelSolidToggled ( bool checked );

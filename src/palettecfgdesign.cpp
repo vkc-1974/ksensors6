@@ -24,10 +24,10 @@
  *  Constructs a PaletteCfgDesign as a child of 'parent', with the
  *  name 'name' and widget flags set to 'f'.
  */
-PaletteCfgDesign::PaletteCfgDesign( QWidget* parent, const char* name, Qt::WindowFlags fl )
+PaletteCfgDesign::PaletteCfgDesign( QWidget* parent, const QString &name, Qt::WindowFlags fl )
     : QWidget( parent /*, name */ , fl )
 {
-    if ( !name )
+    if ( name.isEmpty() )
 	setObjectName( "PaletteCfgDesign" );
     
     parent->setSizePolicy( QSizePolicy::Expanding, QSizePolicy::Expanding );
@@ -40,7 +40,7 @@ PaletteCfgDesign::PaletteCfgDesign( QWidget* parent, const char* name, Qt::Windo
     framePanel->setMaximumSize( QSize( 64, 64 ) );
     QPalette pal;
 
-    pal.setColor( QPalette::Active, QPalette::Foreground, Qt::black );
+    pal.setColor( QPalette::Active, QPalette::WindowText, Qt::black );
     pal.setColor( QPalette::Active, QPalette::Button, QColor( 228, 228, 228) );
     pal.setColor( QPalette::Active, QPalette::Light, Qt::white );
     pal.setColor( QPalette::Active, QPalette::Midlight, QColor( 241, 241, 241) );
@@ -50,14 +50,14 @@ PaletteCfgDesign::PaletteCfgDesign( QWidget* parent, const char* name, Qt::Windo
     pal.setColor( QPalette::Active, QPalette::BrightText, Qt::white );
     pal.setColor( QPalette::Active, QPalette::ButtonText, Qt::black );
     pal.setColor( QPalette::Active, QPalette::Base, Qt::white );
-    pal.setColor( QPalette::Active, QPalette::Background, Qt::white );
+    pal.setColor( QPalette::Active, QPalette::Window, Qt::white );
     pal.setColor( QPalette::Active, QPalette::Shadow, Qt::black );
     pal.setColor( QPalette::Active, QPalette::Highlight, QColor( 10, 95, 137) );
     pal.setColor( QPalette::Active, QPalette::HighlightedText, Qt::white );
     pal.setColor( QPalette::Active, QPalette::Link, Qt::black );
     pal.setColor( QPalette::Active, QPalette::LinkVisited, Qt::black );
 
-    pal.setColor( QPalette::Inactive, QPalette::Foreground, Qt::black );
+    pal.setColor( QPalette::Inactive, QPalette::WindowText, Qt::black );
     pal.setColor( QPalette::Inactive, QPalette::Button, QColor( 228, 228, 228) );
     pal.setColor( QPalette::Inactive, QPalette::Light, Qt::white );
     pal.setColor( QPalette::Inactive, QPalette::Midlight, Qt::white );
@@ -67,14 +67,14 @@ PaletteCfgDesign::PaletteCfgDesign( QWidget* parent, const char* name, Qt::Windo
     pal.setColor( QPalette::Inactive, QPalette::BrightText, Qt::white );
     pal.setColor( QPalette::Inactive, QPalette::ButtonText, Qt::black );
     pal.setColor( QPalette::Inactive, QPalette::Base, Qt::white );
-    pal.setColor( QPalette::Inactive, QPalette::Background, Qt::white );
+    pal.setColor( QPalette::Inactive, QPalette::Window, Qt::white );
     pal.setColor( QPalette::Inactive, QPalette::Shadow, Qt::black );
     pal.setColor( QPalette::Inactive, QPalette::Highlight, QColor( 10, 95, 137) );
     pal.setColor( QPalette::Inactive, QPalette::HighlightedText, Qt::white );
     pal.setColor( QPalette::Inactive, QPalette::Link, Qt::black );
     pal.setColor( QPalette::Inactive, QPalette::LinkVisited, Qt::black );
 
-    pal.setColor( QPalette::Disabled, QPalette::Foreground, QColor( 128, 128, 128) );
+    pal.setColor( QPalette::Disabled, QPalette::WindowText, QColor( 128, 128, 128) );
     pal.setColor( QPalette::Disabled, QPalette::Button, QColor( 228, 228, 228) );
     pal.setColor( QPalette::Disabled, QPalette::Light, Qt::white );
     pal.setColor( QPalette::Disabled, QPalette::Midlight, Qt::white );
@@ -84,7 +84,7 @@ PaletteCfgDesign::PaletteCfgDesign( QWidget* parent, const char* name, Qt::Windo
     pal.setColor( QPalette::Disabled, QPalette::BrightText, Qt::white );
     pal.setColor( QPalette::Disabled, QPalette::ButtonText, QColor( 128, 128, 128) );
     pal.setColor( QPalette::Disabled, QPalette::Base, Qt::white );
-    pal.setColor( QPalette::Disabled, QPalette::Background, Qt::white );
+    pal.setColor( QPalette::Disabled, QPalette::Window, Qt::white );
     pal.setColor( QPalette::Disabled, QPalette::Shadow, Qt::black );
     pal.setColor( QPalette::Disabled, QPalette::Highlight, QColor( 10, 95, 137) );
     pal.setColor( QPalette::Disabled, QPalette::HighlightedText, Qt::white );

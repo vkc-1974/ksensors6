@@ -39,7 +39,7 @@
 #include "lmsensorscfg.h"
 #include "aboutcfgdesign.h"
 
-KSensorsCfg::KSensorsCfg( ksensorsMain *kmMainIn, const char *name)
+KSensorsCfg::KSensorsCfg( ksensorsMain *kmMainIn, const QString &name)
 : KPageDialog(/* IconList, name, Apply|Close, Close */)
 {
    Q_UNUSED(name);

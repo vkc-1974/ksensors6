@@ -24,17 +24,19 @@
 
 
 
-Sensor::Sensor(SensorsList *parent,const char *name): QObject( /* parent */ /* ,name */)
+Sensor::Sensor(SensorsList *parent, const QString &name): QObject( /* parent */ /* ,name */)
 {
   setObjectName ( name );
   
   valSensors.init();
-  valDescr = descr1 = descr2 = "";
+  valDescr.clear();
+  descr1.clear(); 
+  descr2.clear();
 
   valPrevious = compensation = valMax = valMin = valIdeal = 0.0;
   multiplicator = 1.0;
   
-  description  = "";
+  description.clear();
   monitorize   = false;
   
   setParent( parent );
@@ -114,7 +116,7 @@ struct Sensor::stValMask Sensor::getSensorPrintMask(int sensorType, bool addSufi
     valMask.width = 0;
     valMask.prec = 0;
     valMask.formType = 'f';
-    valMask.postTxt = "";
+    valMask.postTxt = qsFL1( "" );
     
  if(addSufix) {
     switch(sensorType) 
@@ -123,15 +125,15 @@ struct Sensor::stValMask Sensor::getSensorPrintMask(int sensorType, bool addSufi
          switch(temp) 
          {
            case dgCelsius:
-              valMask.postTxt = " C";
+              valMask.postTxt = qsFL1( " C" );
              
               break;
            case dgFahrenheit:
-              valMask.postTxt = " F";
+              valMask.postTxt = qsFL1( " F" );
              
               break;
            case dgKelvin:
-              valMask.postTxt = " K";
+              valMask.postTxt = qsFL1( " K" );
            
               break;
         default:             
@@ -139,12 +141,12 @@ struct Sensor::stValMask Sensor::getSensorPrintMask(int sensorType, bool addSufi
          }
          break;
       case Sensor::lmFan:
-         valMask.postTxt = " rpm";
+         valMask.postTxt = qsFL1( " rpm" );
         
          break;
       case Sensor::lmVoltage:
          valMask.prec = 2;
-         valMask.postTxt = "V";
+         valMask.postTxt = qsFL1( "V" );
          
          break;
       default:
@@ -209,7 +211,7 @@ void Sensor::setValue ( struct T_ValData &valData )
    valSensors.val3 = valData.val3;
    valSensors.val4 = valData.val4;
    
-   emit valueChanged( /* celsiusTo(val), val1, val2, val3, val4 */ );
+   Q_EMIT valueChanged( /* celsiusTo(val), val1, val2, val3, val4 */ );
  }
 }
 
@@ -219,13 +221,13 @@ void Sensor::writeConfig()
 {
 //  setGroupConf ( objectName() );
     setSensorDevGroupConf ( getShortName(), getLongName(), getSubName() );
-    setEntryConf ( "description"     ,description);
-    setEntryConf ( "valueIdeal"      ,valIdeal);
-    setEntryConf ( "valueMax"        ,valMax);
-    setEntryConf ( "valueMin"        ,valMin);
-    setEntryConf ( "compensation"    ,compensation);
-    setEntryConf ( "multiplicator"   ,multiplicator);
-    setEntryConf ( "monitorize"      ,monitorize);
+    setEntryConf ( qsFL1 ( "description" )     ,description);
+    setEntryConf ( qsFL1 ( "valueIdeal" )      ,valIdeal);
+    setEntryConf ( qsFL1 ( "valueMax" )        ,valMax);
+    setEntryConf ( qsFL1 ( "valueMin" )        ,valMin);
+    setEntryConf ( qsFL1 ( "compensation" )    ,compensation);
+    setEntryConf ( qsFL1 ( "multiplicator" )   ,multiplicator);
+    setEntryConf ( qsFL1 ( "monitorize" )      ,monitorize);
 }
 
 void Sensor::readConfig()
@@ -233,13 +235,13 @@ void Sensor::readConfig()
 //  setGroupConf ( objectName() );
     setSensorDevGroupConf ( getShortName(), getLongName(), getSubName() );
 
-    valMax = getEntryConf ( "valueMax", valMax, ksensorsSetting::Default );
-    valMin = getEntryConf ( "valueMin", valMin, ksensorsSetting::Default );
-    compensation = getEntryConf ( "compensation" ,compensation, ksensorsSetting::Default );
-    multiplicator= getEntryConf ( "multiplicator", multiplicator, ksensorsSetting::Default );
-    description = getEntryConf ( "description", description, ksensorsSetting::Default );
-    valIdeal = getEntryConf ( "valueIdeal", valIdeal, ksensorsSetting::Default );
-    setMonitorized ( getEntryConf ( "monitorize", monitorize, ksensorsSetting::Default ) );
+    valMax = getEntryConf ( qsFL1 ( "valueMax" ), valMax, ksensorsSetting::Default );
+    valMin = getEntryConf ( qsFL1 ( "valueMin" ), valMin, ksensorsSetting::Default );
+    compensation = getEntryConf ( qsFL1 ( "compensation" ) ,compensation, ksensorsSetting::Default );
+    multiplicator= getEntryConf ( qsFL1 ( "multiplicator" ), multiplicator, ksensorsSetting::Default );
+    description = getEntryConf ( qsFL1 ( "description" ), description, ksensorsSetting::Default );
+    valIdeal = getEntryConf ( qsFL1 ( "valueIdeal" ), valIdeal, ksensorsSetting::Default );
+    setMonitorized ( getEntryConf ( qsFL1 ( "monitorize" ), monitorize, ksensorsSetting::Default ) );
 }
 
 double Sensor::toCelsius(double val, TempScale scale)

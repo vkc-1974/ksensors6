@@ -48,8 +48,8 @@ public:
                    int w, int h,
                    const QString &strIn,
                    int   options=0,
-                   const QColor *color=0,
-                   const QColor *colorShadow=0);
+                   const QColor *color = nullptr,
+                   const QColor *colorShadow = nullptr );
 
   static void draw(QPainter *p,int x,int y,int w,int h, char c);
 

@@ -45,11 +45,11 @@ public:
    int  cfgReadUpdateInterval();
    void cfgWriteUpdateInterval(int interval);
 
-public slots:
+public Q_SLOTS:
 
    void configChanged( const QString &name );
 
-protected slots:
+protected Q_SLOTS:
 
    void infoPanelDestroyed();
 

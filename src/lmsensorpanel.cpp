@@ -23,7 +23,7 @@
 static QColor color2( 200, 0, 0);
 static QColor color3( 128,32,0 );
 
-LMSensorPanel::LMSensorPanel(Sensor *newSensor, QWidget *parent, const QString &name ) : Panel( /* parent */ 0,name)
+LMSensorPanel::LMSensorPanel(Sensor *newSensor, QWidget *parent, const QString &name ) : Panel( /* parent */ nullptr, name)
 {  
   idTimer = 0;
   
@@ -71,11 +71,11 @@ void LMSensorPanel::slotUpdateConfig()
      switch( sensor->getTempScale() )
      {
      case Sensor::dgKelvin:
-        vMask.postTxt = "K";
+        vMask.postTxt = qsFL1( "K" );
 
         break;
       default:
-        vMask.postTxt = "^";
+        vMask.postTxt = qsFL1( "^" );
 
         break;
      }
@@ -89,7 +89,7 @@ void LMSensorPanel::slotUpdateConfig()
        arc->setColorRanges(Qt::red,Qt::green,Qt::green);
      }
      
-     vMask.postTxt = " RPM";
+     vMask.postTxt = qsFL1( " RPM" );
      
      break;
 
@@ -105,7 +105,7 @@ void LMSensorPanel::slotUpdateConfig()
      }
      
      vMask.prec = 2;
-     vMask.postTxt = " v";
+     vMask.postTxt = qsFL1( " v" );
 
      break;
    case Sensor::sysCpuInfo:
@@ -135,7 +135,7 @@ void LMSensorPanel::slotUpdateConfig()
   if ( lcdDes )
     lcdDes->display(sensor->getDescription());
 
-  setToolTip( sensor->getDescription() + " (" + sensor->getLongName() + ")" );
+  setToolTip( sensor->getDescription() + qsFL1( " (" ) + sensor->getLongName() + qsFL1( ")" ) );
 }
 
 
@@ -153,26 +153,29 @@ void LMSensorPanel::setValue( /* double value, double value1, double value2, dou
   QString descr1 = sensor->getDescr1();
   QString descr2 = sensor->getDescr2();
 
-  str = str1 = str2 = str3 = "";
+  str.clear();
+  str1.clear(); 
+  str2.clear(); 
+  str3.clear();
 
   switch ( sensor->getType() )
   {
   case Sensor::sysCpuInfo:
-    str1 = QString( "%1" ).arg ( value, 0, 'f', 0, ' ' );
+    str1 = qsFL1( "%1" ).arg ( value, 0, 'f', 0, QChar::fromLatin1 ( ' ' ) );
     str2 = descr1;
     str3 = descr2;
 
     break;
   case Sensor::sysCpuLoad:
-    str1 = QString( "USER%1" ).arg ( value1, 5, 'f', 1, ' ' );
-    str2 = QString( "NICE%1" ).arg ( value2, 5, 'f', 1, ' ' );
-    str3 = QString( "SYS %1" ).arg ( value3, 5, 'f', 1, ' ' );
+    str1 = qsFL1( "USER%1" ).arg ( value1, 5, 'f', 1, QChar::fromLatin1 ( ' ' ) );
+    str2 = qsFL1( "NICE%1" ).arg ( value2, 5, 'f', 1, QChar::fromLatin1 ( ' ' ) );
+    str3 = qsFL1( "SYS %1" ).arg ( value3, 5, 'f', 1, QChar::fromLatin1 ( ' ' ) );
 
     break;
   case Sensor::sysRamUsed:
   case Sensor::sysSwapUsed:
-    str1 = QString( "%1M" ).arg ( value, 0, 'f', 0, ' ' );
-    str2 = QString( ( sensor->getType() == Sensor::sysSwapUsed ? "SWP %1M" : "RAM %1M" ) ).arg ( valueMax );
+    str1 = qsFL1( "%1M" ).arg ( value, 0, 'f', 0, QChar::fromLatin1 ( ' ' ) );
+    str2 = qsFL1( ( sensor->getType() == Sensor::sysSwapUsed ? "SWP %1M" : "RAM %1M" ) ).arg ( valueMax );
 
     break;
   case Sensor::sysUpTime:
@@ -180,7 +183,7 @@ void LMSensorPanel::setValue( /* double value, double value1, double value2, dou
 
     break;
   default:
-    str = QString( "%1%2%3" ).arg( vMask.preTxt ).arg ( value, vMask.width, vMask.formType, vMask.prec, ' ' ).arg ( vMask.postTxt );
+    str = qsFL1( "%1%2%3" ).arg( vMask.preTxt ).arg ( value, vMask.width, vMask.formType, vMask.prec, QChar::fromLatin1 ( ' ' ) ).arg ( vMask.postTxt );
 
     break;
   }
@@ -222,7 +225,7 @@ void LMSensorPanel::setValue( /* double value, double value1, double value2, dou
     lcdVal3->display( str3 );
   if ( lcdVal4 )
   {    
-    str = QString( "IDLE%1" ).arg ( value4, 5, 'f', 1, ' ' );
+    str = qsFL1( "IDLE%1" ).arg ( value4, 5, 'f', 1, QChar::fromLatin1 ( ' ' ) );
     lcdVal4->display(str);
   }
   if ( lcdDes1 )
@@ -266,7 +269,7 @@ void LMSensorPanel::setValue( /* double value, double value1, double value2, dou
 
 void LMSensorPanel::createTitleWidget()
 {
-  lcdDes = lcdDes1 = lcdDes2 = 0;
+  lcdDes = lcdDes1 = lcdDes2 = nullptr;
 
   switch( sensor->getType() )
   {
@@ -297,8 +300,8 @@ void LMSensorPanel::createTitleWidget()
 
 void LMSensorPanel::createGraphicWidget()
 {
-  arc = 0;
-  barMeter = 0;
+  arc = nullptr;
+  barMeter = nullptr;
   
   switch( sensor->getType() )
   {
@@ -340,7 +343,7 @@ void LMSensorPanel::createGraphicWidget()
 
 void LMSensorPanel::createValueWidget()
 {
-  lcdVal = lcdVal1 = lcdVal2 = lcdVal3 = lcdVal4 = 0;
+  lcdVal = lcdVal1 = lcdVal2 = lcdVal3 = lcdVal4 = nullptr;
   
   switch(sensor->getType())
   {

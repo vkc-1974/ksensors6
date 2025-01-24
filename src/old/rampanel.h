@@ -33,7 +33,7 @@ public:
 
   enum RamType { memRAM, memSWAP };
 
-	RamPanel(QWidget *parent=0, const QString &name = "", RamType type= memRAM);
+	RamPanel(QWidget *parent = 0, const QString &name = "", RamType type= memRAM);
 	~RamPanel();
 
 protected:

@@ -74,7 +74,7 @@ void RamPanel::updateInfo()
     arc->setValueRanges(0,newMemTotal);
     QString str;
     
-    str = QString( ( ramType == memSWAP ? "SWP %1M" : "RAM %1M" ) ).arg ( newMemTotal );
+    str = qsFL1( ( ramType == memSWAP ? "SWP %1M" : "RAM %1M" ) ).arg ( newMemTotal );
 
     lcd2->display(str);
     memTotal= newMemTotal;
@@ -83,7 +83,7 @@ void RamPanel::updateInfo()
  if(memUsed!=newMemUsed)  {
     QString str;
     
-    str = QString( "%1M" ).arg ( newMemUsed );    
+    str = qsFL1( "%1M" ).arg ( newMemUsed );    
     
     lcd1->display(str);
     arc->setValue(newMemUsed);

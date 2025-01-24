@@ -52,7 +52,7 @@ void UpTimePanel::updateInfo()
  int minutes= (uptime % (60*60)) / 60;
 
  QString str;
- str = QString( "%1:%2" ).arg( hours, 2, 10, QChar( '0' )).arg( minutes, 2, 10, QChar( '0' ) );
+ str = qsFL1( "%1:%2" ).arg( hours, 2, 10, QChar( '0' )).arg( minutes, 2, 10, QChar( '0' ) );
  lcd->display(str);
  update();
 }

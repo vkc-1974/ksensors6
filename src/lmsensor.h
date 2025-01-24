@@ -27,7 +27,6 @@
 #include <sensors/sensors.h>
 #include "sensor.h"
 
-
 class LMSensorsList;
 
 /**
@@ -41,10 +40,10 @@ class LMSensor : public Sensor  {
 
 public:
 
-  LMSensor(SensorsList *parent=0);
+  LMSensor( SensorsList *parent = nullptr );
 	~LMSensor();
 
-public slots:
+public Q_SLOTS:
 
   void updateValue ( bool enabUpdate );
 

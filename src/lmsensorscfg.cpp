@@ -43,7 +43,7 @@
 
 // LMSensorsCfg::LMSensorsCfg ( QFrame *page, SensorsList *lsensors,QWidget *parent, const char *name) : LMSensorsCfgDesign ( lsensors, parent,name /* ,Qt::WDestructiveClose */)
 
-LMSensorsCfg::LMSensorsCfg ( KPageDialog *kpdKSensorsCfgIn, ksensorsMain *kmMainIn, SensorsList *sensorsListIn, const char *name ) : LMSensorsCfgDesign ( sensorsListIn, kpdKSensorsCfgIn, name /*, Qt::WDestructiveClose */ )
+LMSensorsCfg::LMSensorsCfg ( KPageDialog *kpdKSensorsCfgIn, ksensorsMain *kmMainIn, SensorsList *sensorsListIn, const QString &name ) : LMSensorsCfgDesign ( sensorsListIn, kpdKSensorsCfgIn, name /*, Qt::WDestructiveClose */ )
 {
     QFrame *page;
     QVBoxLayout *lay;
@@ -57,16 +57,16 @@ LMSensorsCfg::LMSensorsCfg ( KPageDialog *kpdKSensorsCfgIn, ksensorsMain *kmMain
     kmMain = kmMainIn;
     sensorsList = sensorsListIn;
 
- curSensor= 0;
+ curSensor = nullptr ;
 
     page = new QFrame();
     lay = new QVBoxLayout( page );
 
-    qsHeader = "Header";
+    qsHeader = qsFL1( "Header" );
     qiItem = QIcon();
     if ( sensorsList->getClass() == Sensor::lmSensor )
     {
-      qsHeader = QString( i18n( "Sensors " ) ) + sensorsList->getLongName() + " (" + sensorsList->getSubName()  + ")";
+      qsHeader = i18n( "Sensors " ) + sensorsList->getLongName() + qsFL1( " (" ) + sensorsList->getSubName() + qsFL1( ")" );
       qiItem = QIcon ( findIcon( "motherboard.png" ) );
     }
     else if ( sensorsList->getClass() == Sensor::hdSensor )
@@ -165,7 +165,7 @@ void LMSensorsCfg::readSensorInfo(int index)
 
  if(!curSensor) return;
 
- if( oldSensor==0 || curSensor->getType()!=oldSensor->getType() || curSensor->getClass()!=oldSensor->getClass() )
+ if( oldSensor == nullptr || curSensor->getType()!=oldSensor->getType() || curSensor->getClass()!=oldSensor->getClass() )
    switch(curSensor->getType()) {
      case LMSensor::lmTemp   : GroupBoxDes->setTitle(i18n("Temperature"));
                                pixmapSensor->setPixmap( QPixmap( findIcon(
@@ -194,16 +194,16 @@ void LMSensorsCfg::readSensorInfo(int index)
 
         if ( curSensor->getClass() == Sensor::lmSensor )
         {
-          qsHeader = i18n( "Sensors ") + " " +  curSensor->getLongName() /* + "." + curSensor->getDescription() */ ;
-          qsHeader.append( " (" + sensorsList->getSubName() + ")" );
+          qsHeader = i18n( "Sensors ") + qsFL1( " " ) +  curSensor->getLongName() /* + "." + curSensor->getDescription() */ ;
+          qsHeader.append( qsFL1( " (" ) + sensorsList->getSubName() + qsFL1( ")" ) );
         }
         else if ( curSensor->getClass() == Sensor::hdSensor )
         {
-            qsHeader = i18n( "Hard Disks" ) + " " + curSensor->getLongName() + " " + curSensor->getDescription();
+            qsHeader = i18n( "Hard Disks" ) + qsFL1( " " ) + curSensor->getLongName() + qsFL1( " " ) + curSensor->getDescription();
         }
         else if ( curSensor->getClass() == Sensor::sysSensor )
         {
-            qsHeader = i18n( "System Information" ) + " " + curSensor->getDescription();
+            qsHeader = i18n( "System Information" ) + qsFL1( " " ) + curSensor->getDescription();
         }
 
         if ( !disabSetHeader )
@@ -222,16 +222,16 @@ void LMSensorsCfg::readSensorInfo(int index)
  
  vMaskV = curSensor->getPrintMask( true );
  
- str = QString( "%1%2%3" ).arg( vMaskV.preTxt ).arg ( curSensor->getValue(), vMaskV.width, vMaskV.formType, vMaskV.prec, ' ' ).arg ( vMaskV.postTxt );
+ str = qsFL1( "%1%2%3" ).arg( vMaskV.preTxt ).arg ( curSensor->getValue(), vMaskV.width, vMaskV.formType, vMaskV.prec, QChar::fromLatin1( ' ' ) ).arg ( vMaskV.postTxt );
  editValue->setText(str);
 
- str = QString( "%1%2%3" ).arg( vMask.preTxt ).arg ( curSensor->getValueIdeal(), vMask.width, vMask.formType, vMask.prec, ' ' ).arg ( vMask.postTxt );
+ str = qsFL1( "%1%2%3" ).arg( vMask.preTxt ).arg ( curSensor->getValueIdeal(), vMask.width, vMask.formType, vMask.prec, QChar::fromLatin1( ' ' ) ).arg ( vMask.postTxt );
  editIdealValue->setText(str);
 
- str = QString( "%1%2%3" ).arg( vMask.preTxt ).arg ( curSensor->getValueMin() , vMask.width, vMask.formType, vMask.prec, ' ' ).arg ( vMask.postTxt );
+ str = qsFL1( "%1%2%3" ).arg( vMask.preTxt ).arg ( curSensor->getValueMin() , vMask.width, vMask.formType, vMask.prec, QChar::fromLatin1( ' ' ) ).arg ( vMask.postTxt );
  editMinValue->setEditText(str);
 
- str = QString( "%1%2%3" ).arg( vMask.preTxt ).arg ( curSensor->getValueMax(), vMask.width, vMask.formType, vMask.prec, ' ' ).arg ( vMask.postTxt );
+ str = qsFL1( "%1%2%3" ).arg( vMask.preTxt ).arg ( curSensor->getValueMax(), vMask.width, vMask.formType, vMask.prec, QChar::fromLatin1( ' ' ) ).arg ( vMask.postTxt );
  editMaxValue->setEditText(str);
 
  editSum->setText(QString::number(curSensor->getCompensation()));
@@ -245,15 +245,15 @@ void LMSensorsCfg::readSensorInfo(int index)
  
 //  setGroupConf ( curSensor->objectName() );
     setSensorDevGroupConf ( curSensor->getShortName(), curSensor->getLongName(), curSensor->getSubName() );
-    colorAlarm->setColor ( getEntryConf ( "colorAlarm", QColor(), ksensorsSetting::AutoDefault ) );
-    colorNormal->setColor ( getEntryConf ( "colorNormal", QColor(), ksensorsSetting::AutoDefault ) );
-    checkShow->setChecked ( getEntryConf ( "show", false, ksensorsSetting::AutoDefault ) );
-    checkShowInDock->setChecked ( checkShowInDock->isEnabled() && getEntryConf ( "showInDock", false, ksensorsSetting::AutoDefault ) );  
+    colorAlarm->setColor ( getEntryConf ( qsFL1( "colorAlarm" ), QColor(), ksensorsSetting::AutoDefault ) );
+    colorNormal->setColor ( getEntryConf ( qsFL1( "colorNormal" ), QColor(), ksensorsSetting::AutoDefault ) );
+    checkShow->setChecked ( getEntryConf ( qsFL1( "show" ), false, ksensorsSetting::AutoDefault ) );
+    checkShowInDock->setChecked ( checkShowInDock->isEnabled() && getEntryConf ( qsFL1( "showInDock" ), false, ksensorsSetting::AutoDefault ) );  
 
-    editLaunch->setText( getEntryConf ( "AlarmCommand", QString(), ksensorsSetting::AutoDefault ) );
-    editPlay  ->setText( getEntryConf ( "AlarmSound", QString(), ksensorsSetting::AutoDefault ) );
+    editLaunch->setText( getEntryConf ( qsFL1( "AlarmCommand" ), QString(), ksensorsSetting::AutoDefault ) );
+    editPlay  ->setText( getEntryConf ( qsFL1( "AlarmSound" ), QString(), ksensorsSetting::AutoDefault ) );
   
- switch( getEntryConf ( "Alarm", -1, ksensorsSetting::AutoDefault ) )
+ switch( getEntryConf ( qsFL1( "Alarm" ), -1, ksensorsSetting::AutoDefault ) )
  {
    case ksensorsSetting::acNothing : radioAlarm1->setChecked(true); break;
    case ksensorsSetting::acSound   : radioAlarm2->setChecked(true); break;
@@ -301,14 +301,14 @@ void LMSensorsCfg::applySensorChanges()
 
 //  setGroupConf ( sName );
     setSensorDevGroupConf ( curSensor->getShortName(), curSensor->getLongName(), curSensor->getSubName() );
-    setEntryConf ( "ShortName",  curSensor->getShortName() );
-    setEntryConf ( "SubName",  curSensor->getSubName() );    
+    setEntryConf ( qsFL1( "ShortName" ),  curSensor->getShortName() );
+    setEntryConf ( qsFL1( "SubName" ),  curSensor->getSubName() );    
  // Apply show in main window configuration
-    setEntryConf ("show", checkShow->isChecked() );
+    setEntryConf ( qsFL1( "show" ), checkShow->isChecked() );
  // Apply dock configuration 
-    setEntryConf ( "showInDock", checkShowInDock->isChecked() );
-    setEntryConf ( "colorNormal", colorNormal->color() );
-    setEntryConf ( "colorAlarm", colorAlarm->color() );
+    setEntryConf ( qsFL1( "showInDock" ), checkShowInDock->isChecked() );
+    setEntryConf ( qsFL1( "colorNormal" ), colorNormal->color() );
+    setEntryConf ( qsFL1( "colorAlarm" ), colorAlarm->color() );
 
  
  //
@@ -356,15 +356,15 @@ void LMSensorsCfg::applySensorAlarmConfig(Sensor *sensor)
 //    setGroupConf ( name );
     setSensorDevGroupConf ( sensor->getShortName(), sensor->getLongName(), sensor->getSubName() );
  
-    setEntryConf ( "AlarmCommand", editLaunch->text() );
-    setEntryConf ( "AlarmSound", editPlay->text() );
+    setEntryConf ( qsFL1( "AlarmCommand" ), editLaunch->text() );
+    setEntryConf ( qsFL1( "AlarmSound" ), editPlay->text() );
 
  int code= ksensorsSetting::acNothing;
  if(radioAlarm1->isChecked()) code= ksensorsSetting::acNothing;
  else if(radioAlarm2->isChecked()) code= ksensorsSetting::acSound;
  else    if(radioAlarm3->isChecked()) code= ksensorsSetting::acCommand;
  
-    setEntryConf ( "Alarm", code );
+    setEntryConf ( qsFL1( "Alarm" ), code );
    
 //  qDebug() << "\033[91m" << "qDebug(): LMSensorsCfg::applySensorAlarmConfig() " << name <<"\033[0m";
   
@@ -389,7 +389,7 @@ void LMSensorsCfg::applyPreferencesChanges()
     sensorsList->setConfUpdateInterval( SpinUpdateTime->value() );
     sensorsList->writeConfig();
     setSensorDevGroupConf ( sensorsList->getShortName(), sensorsList->getLongName(), sensorsList->getSubName() );
-    sensorsList->setSensorUpdateInterval( getSettingUpdateInterval ( "UpdateInterval", updateInterval, true ) );
+    sensorsList->setSensorUpdateInterval( getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), updateInterval, true ) );
     
     kmMain->updateSensorsPanelsDocks ( sensorsList->getLongName() );
 }
@@ -430,7 +430,7 @@ void LMSensorsCfg::slotTestAlarm()
     LMSensorsAlarms::playSound( editPlay->text() );
   } else
   if( radioAlarm3->isChecked() ) {
-    LMSensorsAlarms::runSensorCommand( "TEST","100", editLaunch->text() );
+    LMSensorsAlarms::runSensorCommand( qsFL1( "TEST" ), qsFL1( "100" ), editLaunch->text() );
   }
 }
 
@@ -461,7 +461,7 @@ void LMSensorsCfg::slotComboMinMaxSelected(int index)
   vMask.prec = ( curSensor->getType()==LMSensor::lmVoltage ? 2 : 0 );
   vMask.formType = 'f';
 
-  str = QString( "%1%2%3" ).arg( vMask.preTxt ).arg ( value, vMask.width, vMask.formType, vMask.prec, ' ' ).arg ( vMask.postTxt );  
+  str = qsFL1( "%1%2%3" ).arg( vMask.preTxt ).arg ( value, vMask.width, vMask.formType, vMask.prec, QChar::fromLatin1 ( ' ' ) ).arg ( vMask.postTxt );  
 
  combo->setEditText(str);
 }

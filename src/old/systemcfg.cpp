@@ -29,7 +29,7 @@
 #include "lmsensorswidget.h"
 
 
-SystemCfg::SystemCfg(sensorDevsGroups *lsensors, QWidget *parent, const char *name): SystemCfgDesign(parent,name)
+SystemCfg::SystemCfg(sensorDevsGroups *lsensors, QWidget *parent, const QString &name ): SystemCfgDesign(parent,name)
 {
  sensors= lsensors;
 

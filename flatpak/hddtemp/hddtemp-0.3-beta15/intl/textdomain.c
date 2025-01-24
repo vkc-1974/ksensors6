@@ -104,7 +104,7 @@ TEXTDOMAIN (const char *domainname)
   else
     {
       /* If the following malloc fails `_nl_current_default_domain'
-	 will be NULL.  This value will be returned and so signals we
+	 will be NULL.  This value will be returned and so Q_SIGNALS we
 	 are out of core.  */
 #if defined _LIBC || defined HAVE_STRDUP
       new_domain = strdup (domainname);

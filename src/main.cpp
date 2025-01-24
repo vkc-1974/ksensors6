@@ -41,11 +41,11 @@ int main(int argc, char *argv[])
     QDir qdAppPath;
 
     qdAppPath = QDir();
-    appPath = qdAppPath.absoluteFilePath ( argv[0] );
+    appPath = qdAppPath.absoluteFilePath ( qsFL1( argv[0] ) );
 
 //    qDebug() << "\033[91m" << "qDebug(): main appPath" << appPath <<"\033[0m";
 
-    int posFind = appPath.indexOf ("/src");
+    int posFind = appPath.indexOf ( qsFL1( "/src" ) );
 
     if ( posFind >= 0)
     {
@@ -71,9 +71,9 @@ int main(int argc, char *argv[])
 
         qsAppPathStd = appPath.left ( posFind );
 
-        qsPath = qgetenv ( "XDG_DATA_DIRS" );
+        qsPath = qsFL1( qgetenv ( "XDG_DATA_DIRS" ) );
         if (!qsPath.isEmpty())
-            qsPath.append ( ":" );
+            qsPath.append ( qsFL1( ":" ) );
 
         qsPath.append ( qsAppPathStd );
 
@@ -90,10 +90,10 @@ int main(int argc, char *argv[])
   
   KAboutData aboutData( QStringLiteral ( COMPNAME ), i18n("KSensors5"),
     QStringLiteral ( COMPVERS ), i18n (description), KAboutLicense::GPL_V2,
-    ki18n ("(c) 2023, Giuseppe Della Bianca").toString(), QString(), QString ("https://sourceforge.net/projects/ksensors5/"), QStringLiteral ("giusdbg@gmail.com"));
+    ki18n ("(c) 2023, Giuseppe Della Bianca").toString(), QString(), qsFL1( "https://sourceforge.net/projects/ksensors5/" ), QStringLiteral ("giusdbg@gmail.com"));
 
-  aboutData.addAuthor( i18n ("Giuseppe Della Bianca"), i18n("Author"), "giusdbg@gmail.com");
-  aboutData.addAuthor( i18n ("original author Miguel Novas"), QString(), "michaell@teleline.es");   
+  aboutData.addAuthor( i18n ("Giuseppe Della Bianca"), i18n("Author"), qsFL1( "giusdbg@gmail.com" ) );
+  aboutData.addAuthor( i18n ("original author Miguel Novas"), QString(), qsFL1( "michaell@teleline.es" ) );
   aboutData.setOrganizationDomain( QByteArray( /* "kde.org" */ COMPDOM) );
 //  aboutData.setProductName(QByteArray( COMPNAME ));      
   KAboutData::setApplicationData( aboutData );
@@ -109,9 +109,9 @@ int main(int argc, char *argv[])
 //  parser.addHelpOption();
 //  parser.addVersionOption();  
     
-  QCommandLineOption autostartOpt( QStringList{"autostart"}, i18n("Only start if autostart is enabled."));
-  QCommandLineOption nodockOpt( QStringList{"nodock"}, i18n("Don't dock in KDE system tray."));
-  QCommandLineOption splashOpt( QStringList{"splash"}, i18n("Show splash screen."));
+  QCommandLineOption autostartOpt( QStringList{ qsFL1( "autostart" ) }, i18n("Only start if autostart is enabled."));
+  QCommandLineOption nodockOpt( QStringList{ qsFL1( "nodock" ) }, i18n("Don't dock in KDE system tray."));
+  QCommandLineOption splashOpt( QStringList{ qsFL1( "splash" ) }, i18n("Show splash screen."));
 //  QCommandLineOption noforkOpt( QStringList{"nofork"}, i18n("none."));
   parser.addOption( autostartOpt );
   parser.addOption( nodockOpt );
@@ -125,12 +125,12 @@ int main(int argc, char *argv[])
   bool showSplash =  parser.isSet ( splashOpt );
 
   
-  app.setWindowIcon(QIcon::fromTheme( COMPICON ));
+  app.setWindowIcon(QIcon::fromTheme( qsFL1( COMPICON ) ) );
   
   
-  KConfigGroup cfg = KSharedConfig::openConfig()->group("General");
+  KConfigGroup cfg = KSharedConfig::openConfig()->group( qsFL1( "General" ) );
   
-  if (isAutoStart && !cfg.readEntry("AutoStart", true)) return 0;
+  if (isAutoStart && !cfg.readEntry( qsFL1( "AutoStart" ), true)) return 0;
   if( cfg.readEntry("Version")!=aboutData.version() ) {
     cfg.writeEntry("Version",aboutData.version());
     showSplash= true;
@@ -142,9 +142,9 @@ int main(int argc, char *argv[])
         noDock = true;
   
     ksensorsMain *ksMain= new ksensorsMain();
-    ksMain->setPar ( "isAutoStartOpt", isAutoStart );
-    ksMain->setPar ( "noDockOpt", noDock );
-    ksMain->setPar ( "showSplashOpt", showSplash );
+    ksMain->setPar ( qsFL1( "isAutoStartOpt" ), isAutoStart );
+    ksMain->setPar ( qsFL1( "noDockOpt" ), noDock );
+    ksMain->setPar ( qsFL1( "showSplashOpt" ), showSplash );
     ksMain->init();
 
 

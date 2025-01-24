@@ -27,11 +27,11 @@
 
 #include <kcolorbutton.h>
 
-PaletteCfg::PaletteCfg( QWidget *parent, const char *name ): PaletteCfgDesign(parent,name)
+PaletteCfg::PaletteCfg( QWidget *parent, const QString &name ): PaletteCfgDesign(parent,name)
 {
-    shortName = "";
-    longName = ""; 
-    subName = "";
+    shortName.clear();
+    longName.clear();
+    subName.clear();
 
  slotComboSelected(0);
  connect( comboSelect,SIGNAL(activated(int)),this,SLOT(slotComboSelected(int)) );
@@ -45,7 +45,7 @@ PaletteCfg::~PaletteCfg()
 
 void PaletteCfg::slotComboSelected(int index)
 {
- QPalette colors= framePanel->palette() /* .color( QPalette::Active, QPalette::Background ) */ ;
+ QPalette colors= framePanel->palette() /* .color( QPalette::Active, QPalette::Window ) */ ;
  QColor color;
  switch(index) {
   case 0: color= colors.window().color(); break;
@@ -62,11 +62,11 @@ void PaletteCfg::slotColorChanged(const QColor &newColor)
 {
  QPalette pal= framePanel->palette();
  switch(comboSelect->currentIndex()) {
-  case 0: pal.setColor(QPalette::Background,newColor);
+  case 0: pal.setColor(QPalette::Window,newColor);
           pal.setColor(QPalette::Light     ,newColor); break;
   case 1: pal.setColor(QPalette::Dark      ,newColor); break;
   case 2: pal.setColor(QPalette::Text      ,newColor); break;
-  case 3: pal.setColor(QPalette::Foreground,newColor); break;
+  case 3: pal.setColor(QPalette::WindowText,newColor); break;
   default: return;
  }
  setPanelPalette(pal,false);
@@ -78,7 +78,7 @@ void PaletteCfg::slotPaletteDefault()
  palDefault= true;
  QPalette pal;
  if( !longName.isEmpty() ) {
-   getPalette(pal,"General",true);
+   getPalette(pal, qsFL1( "General" ), true);
  } else {
    getDefaultPalette(pal);
  }
@@ -108,7 +108,7 @@ void PaletteCfg::readPalette( const QString sensorShortName, const QString senso
 
  QPalette pal;
  palDefault= !getPalette(pal,sensorLongName,false);
- if(palDefault) getPalette(pal,"General",true);
+ if(palDefault) getPalette(pal, qsFL1( "General" ), true);
  setPanelPalette(pal,true);
 }
 
@@ -118,20 +118,20 @@ void PaletteCfg::savePalette()
 
 //  setGroupConf ( !groupName.isEmpty() ? groupName : "General" );
     if ( longName.isEmpty() )
-        setGroupConf ( "General" );
+        setGroupConf ( qsFL1( "General" ) );
     else
         setSensorDevGroupConf ( shortName, longName, subName );
 
     if ( palDefault )
-        setEntryConf ( "PaletteActive", false );      
+        setEntryConf ( qsFL1( "PaletteActive" ), false );
     else
     {
-        QPalette qpColors = framePanel->palette() /* .color ( QPalette::Background ) */ ;
+        QPalette qpColors = framePanel->palette() /* .color ( QPalette::Window ) */ ;
 
-        setEntryConf ( "PaletteActive", true );
-        setEntryConf ( "ColorBackground", qpColors.window().color() );
-        setEntryConf ( "ColorShadow", qpColors.dark().color()       );
-        setEntryConf ( "ColorValue", qpColors.windowText().color() );
-        setEntryConf ( "ColorTitle", qpColors.text().color()       );      
+        setEntryConf ( qsFL1( "PaletteActive" ), true );
+        setEntryConf ( qsFL1( "ColorBackground" ), qpColors.window().color() );
+        setEntryConf ( qsFL1( "ColorShadow" ), qpColors.dark().color()       );
+        setEntryConf ( qsFL1( "ColorValue" ), qpColors.windowText().color() );
+        setEntryConf ( qsFL1( "ColorTitle" ), qpColors.text().color()       );      
     }
 }

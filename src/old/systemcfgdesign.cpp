@@ -132,7 +132,7 @@ SystemCfgDesign::SystemCfgDesign( QWidget* parent, const char* name, Qt::WindowF
     languageChange();
     resize( QSize(334, 240).expandedTo(minimumSizeHint()) );
 
-    // signals and slots connections
+    // Q_SIGNALS and Q_SLOTS connections
     connect( SliderUpdateTime, SIGNAL( valueChanged( int) ), this, SLOT( slotUpdateTimeSliderValue( int ) ) );
     connect( SpinUpdateTime, SIGNAL( valueChanged( double ) ), this, SLOT( slotUpdateTimeSpinValue( double ) ) );        
 }

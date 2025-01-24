@@ -34,7 +34,7 @@ public:
 
    enum Direction { dirLeft, dirRight ,dirUp, dirDown };
 
-   QBarMeter(QWidget *parent=0, const char *name=0);
+   QBarMeter(QWidget *parent = nullptr, const QString &name = QString() );
    ~QBarMeter();
 
    void setDirection(Direction dir);

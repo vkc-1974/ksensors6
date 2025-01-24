@@ -22,7 +22,7 @@
 
 #include "ksensorssetting.h"
 
-#include <systemcfgdesign.h>
+#include "systemcfgdesign.h"
 
 #include <lmsensors.h>
 #include <palettecfg.h>
@@ -35,10 +35,10 @@ class SystemCfg : public SystemCfgDesign, public ksensorsSetting
 {
 Q_OBJECT
 public:
-	SystemCfg(sensorDevsGroups *lsensors, QWidget *parent=0, const char *name=0);
+	SystemCfg(sensorDevsGroups *lsensors, QWidget *parent = nullptr, const QString &name = QString() );
 	~SystemCfg();
 
-protected slots:
+protected Q_SLOTS:
   void slotCurrentSensorChanged(int currentRow);
   void slotTabWidgetChanged(int index);
 
@@ -47,7 +47,7 @@ protected slots:
   void writeSensorInfo(int index);
   void writePreferencesInfo();
 
-public slots:
+public Q_SLOTS:
   void slotApplyChanges();
 
 protected:

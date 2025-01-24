@@ -3,7 +3,7 @@ include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}/
 )
 
-include_directories(${Qt5Core_INCLUDE_DIRS})
+include_directories(${Qt${QT_MAJOR_VERSION}Core_INCLUDE_DIRS})
 include_directories(${INTERFACE_INCLUDE_DIRECTORIES})
 
 set(ksensors_bin_SRCS
@@ -62,7 +62,7 @@ set(ksensors_bin_h_MOC
     ksensors.h
     ksensorssplash.h
     ksensorsmain.h
-    ksensorssetting.cpp
+    ksensorssetting.h
     ksensorscfg.h
     lmsensordockpanel.h
     lmsensor.h
@@ -92,9 +92,16 @@ set(ksensors_bin_h_MOC
 )
 
 
-qt5_wrap_cpp(ksensors_bin ksensors_bin_SRCS ksensors_bin_h_MOC)
-add_executable(ksensors_bin ${ksensors_bin_SRCS})
+if(QT_MAJOR_VERSION EQUAL 5)
+    add_executable(ksensors_bin ${ksensors_bin_SRCS})
+#    qt5_wrap_cpp(ksensors_bin ksensors_bin_SRCS ksensors_bin_h_MOC)
+else()    
+    qt6_add_executable(ksensors_bin ${ksensors_bin_SRCS})
+#    qt6_wrap_cpp(ksensors_bin ${ksensors_bin_SRCS} ${ksensors_bin_h_MOC})
+endif()    
 set_target_properties(ksensors_bin PROPERTIES OUTPUT_NAME ksensors5)
+set_target_properties(ksensors_bin PROPERTIES RUNTIME_OUTPUT_DIRECTORY bin)
+#                    message(FATAL_ERROR "--- STOP ---")
 
 
 set(COMPID org.kde.${CMAKE_PROJECT_NAME})
@@ -119,20 +126,31 @@ add_library(set-ksensors-flags INTERFACE)
 target_compile_options(set-ksensors-flags INTERFACE -O0)
 #target_link_libraries(app PRIVATE set-ksensors-flags)
 
+
+set(KS_LIBRARIES
+    KF${QT_MAJOR_VERSION}::StatusNotifierItem
+)
+
+if(KS_QTVERSION STREQUAL "5")
+    set(KS_LIBRARIES
+        KF${QT_MAJOR_VERSION}::Notifications
+        Qt${QT_MAJOR_VERSION}::X11Extras
+	Phonon::phonon4qt${QT_MAJOR_VERSION}
+    )
+endif()
+
 target_link_libraries( ksensors_bin PRIVATE set-ksensors-flags
-    Qt5::Core
-    Qt5::Widgets
-    Qt5::Gui
-    Qt5::X11Extras
-    KF5::CoreAddons
-    KF5::WidgetsAddons
-    KF5::DBusAddons
-    KF5::I18n
-    KF5::XmlGui
-    KF5::WindowSystem
-    KF5::Notifications
-    Phonon::phonon4qt${QT_MAJOR_VERSION}
+    Qt${QT_MAJOR_VERSION}::Core
+    Qt${QT_MAJOR_VERSION}::Widgets
+    Qt${QT_MAJOR_VERSION}::Gui
+    KF${QT_MAJOR_VERSION}::CoreAddons
+    KF${QT_MAJOR_VERSION}::WidgetsAddons
+    KF${QT_MAJOR_VERSION}::DBusAddons
+    KF${QT_MAJOR_VERSION}::I18n
+    KF${QT_MAJOR_VERSION}::XmlGui
+    KF${QT_MAJOR_VERSION}::WindowSystem
     ${SENSORS_LIBRARY}
+    ${KS_LIBRARIES}
 )
     
 

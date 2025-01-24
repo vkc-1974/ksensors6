@@ -19,7 +19,7 @@
 
 #include "qbarmeter.h"
 
-QBarMeter::QBarMeter(QWidget *parent, const char *name): QWidget(parent /*,name */)
+QBarMeter::QBarMeter(QWidget *parent, const QString &name): QWidget(parent /*,name */)
 {
   Q_UNUSED(name);
 

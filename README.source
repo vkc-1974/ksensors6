@@ -1,29 +1,44 @@
 ==================================================================
-KSensors (https://sourceforge.net/projects/ksensors5/
-author  Giuseppe Della Bianca <giusdbg@gmail.com>
+KSensors5 https://sourceforge.net/projects/ksensors5/
+author    Giuseppe Della Bianca <giusdbg@gmail.com>
 ==================================================================
 
 # INTRODUCTION
 
-# ksensors5 supports from kde5 and qt5.
-
+Please read README file.
 
 
 
 CONFIGURE, COMPILING, INSTALL
 
-# install and configure lm_sensors and hddtemp package from system's package manager
+# install and configure lm_sensors and hddtemp packages from system's package manager
 
-# install package from system's package manager
+
+# install this packages from system's package manager
+
+# to compile using qt 5 and kde 5 libraries
 
 # - qt5-qtbase-devel qt5-qtx11extras-devel
 # - kf5-kcoreaddons-devel kf5-kwidgetsaddons-devel kf5-kdbusaddons-devel kf5-ki18n-devel
 # - kf5-kxmlgui-devel kf5-kwindowsystem-devel kf5-knotifications-devel
-# - phonon-qt5-devel lm_sensors-devel
-# - hddtemp
+# - phonon-qt5-devel
+# - lm_sensors-devel hddtemp
 # - cmake-data
 
-# unpack the ksensors source
+
+# to compile using qt 6 and kde 6 libraries
+
+# - qt6-qtbase-devel
+
+# - kf6-kcoreaddons-devel kf6-kwidgetsaddons-devel kf6-kdbusaddons-devel kf6-ki18n-devel
+# - kf6-kxmlgui-devel kf6-kwindowsystem-devel kf6-kstatusnotifieritem-devel
+# - phonon-qt6-devel
+# - lm_sensors-devel hddtemp
+# - cmake-data
+
+
+
+# unpack the ksensors5 source
 
 tar -jxvf ksensors5-xxx.tar.bz2
 
@@ -35,11 +50,23 @@ rm -rf CMakeFiles CMakeCache.txt .cmake build locale
 
 # cmake configure
 
-cmake ./
+# to compile using qt 5 and kde 5 libraries
+
+cmake ./ -DKS_QTVERSION=5
+
+# to compile using qt 6 and kde 6 libraries
+# (it is still partly under development.)
+
+cmake ./ -DKS_QTVERSION=6
+
+# to compile using search first for qt 6 and kde 6 libraries and then for 5
+
+cmake ./ -DKS_QTVERSION=
 
 # multiple compilation (16 simultaneous compilations)
 
 make -j 16
+
 
 # install
 
@@ -51,13 +78,13 @@ make uninstall
 
 
 
-
 # DEBUG CONFIGURE, COMPILING VERBOSE COMPILING, ...
 
 # remove cache
+
 rm -rf CMakeFiles CMakeCache.txt .cmake build locale
 
-# debug cmake configure
+# debug cmake configure (add -DKS_QTVERSION ... )
 
 cmake -S ./ -B build --trace-source=CMakeLists.txt --trace-expand
 
@@ -66,4 +93,5 @@ cmake -S ./ -B build --trace-source=CMakeLists.txt --trace-expand
 make VERBOSE=1
 
 # program run
-src/ksensors5
+
+src/bin/ksensors5

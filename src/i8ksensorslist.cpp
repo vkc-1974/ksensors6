@@ -23,10 +23,7 @@
 
 #include "procinfo.h"
 
-
-
-
-I8KSensorsList::I8KSensorsList(QObject *parent, const char *name): SensorsList(parent,name)
+I8KSensorsList::I8KSensorsList(QObject *parent, const QString &name ): SensorsList(parent,name)
 {
     struct Sensor::T_ValData valTemp, valFan;
 
@@ -47,8 +44,8 @@ I8KSensorsList::I8KSensorsList(QObject *parent, const char *name): SensorsList(p
   {
 	cpuTemp= new Sensor(this);
 	cpuTemp->setType(Sensor::lmTemp);
-	cpuTemp->setObjectName("cputemp");
-	cpuTemp->setDescription("CPU Temp");
+	cpuTemp->setObjectName( qsFL1( "cputemp" ) );
+	cpuTemp->setDescription( qsFL1( "CPU Temp" ) );
 	cpuTemp->setValueMax  (40 , Sensor::dgCelsius);
 	cpuTemp->setValueMin  ( 0 , Sensor::dgCelsius);
 	cpuTemp->setValueIdeal(30 , Sensor::dgCelsius);
@@ -57,8 +54,8 @@ I8KSensorsList::I8KSensorsList(QObject *parent, const char *name): SensorsList(p
 
 	leftFan= new Sensor(this);
 	leftFan->setType(Sensor::lmFan);
-	leftFan->setObjectName("fan1");
-	leftFan->setDescription("Left Fan");
+	leftFan->setObjectName( qsFL1( "fan1" ) );
+	leftFan->setDescription( qsFL1( "Left Fan" ) );
 	leftFan->setValueMax  (10000);
 	leftFan->setValueMin  (    0);
 	leftFan->setValueIdeal( 4500);
@@ -67,8 +64,8 @@ I8KSensorsList::I8KSensorsList(QObject *parent, const char *name): SensorsList(p
 
 	rightFan= new Sensor(this);
 	rightFan->setType(Sensor::lmFan);
-	rightFan->setObjectName("fan2");
-	rightFan->setDescription("Right Fan");
+	rightFan->setObjectName( qsFL1( "fan2" ) );
+	rightFan->setDescription( qsFL1( "Right Fan") );
 	rightFan->setValueMax  (10000);
 	rightFan->setValueMin  (    0);
 	rightFan->setValueIdeal( 4500);
@@ -80,8 +77,8 @@ I8KSensorsList::I8KSensorsList(QObject *parent, const char *name): SensorsList(p
   {
 	cpuTempAcpi= new Sensor(this);
 	cpuTempAcpi->setType(Sensor::lmTemp);
-	cpuTempAcpi->setObjectName("cputemp");
-	cpuTempAcpi->setDescription("CPU Temp");
+	cpuTempAcpi->setObjectName( qsFL1( "cputemp" ) );
+	cpuTempAcpi->setDescription( qsFL1( "CPU Temp" ) );
 	cpuTempAcpi->setValueMax  (40 , Sensor::dgCelsius);
 	cpuTempAcpi->setValueMin  ( 0 , Sensor::dgCelsius);
 	cpuTempAcpi->setValueIdeal(30 , Sensor::dgCelsius);

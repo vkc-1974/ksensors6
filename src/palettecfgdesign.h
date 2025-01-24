@@ -29,7 +29,7 @@ class PaletteCfgDesign : public QWidget
     Q_OBJECT
 
 public:
-    PaletteCfgDesign( QWidget* parent = 0, const char* name = 0, Qt::WindowFlags fl = Qt::Widget );
+    PaletteCfgDesign( QWidget* parent = nullptr, const QString &name = QString(), Qt::WindowFlags fl = Qt::Widget );
     ~PaletteCfgDesign();
 
     QFrame* framePanel;
@@ -42,7 +42,7 @@ public:
 protected:
     QGridLayout* PaletteCfgDesignLayout;
 
-protected slots:
+protected Q_SLOTS:
     virtual void languageChange();
 
 };

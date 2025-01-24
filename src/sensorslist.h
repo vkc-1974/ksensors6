@@ -1,7 +1,7 @@
 /***************************************************************************
                           sensorslist.h  -  description
                              -------------------
-    begin                : mié abr 24 2002
+    begin                : 09/06/2024
     Copyright	Giuseppe Della Bianca<giusdbg@gmail.com>
 
     original author	 : Miguel Novas
@@ -40,14 +40,14 @@ Q_OBJECT
 
 public:
 
-	SensorsList(QObject *parent=0, const char *name=0);
+	SensorsList(QObject *parent = nullptr, const QString &name = QString() );
 	~SensorsList();
 
   void setMonitorized (bool enable);
   bool getMonitorized();
 
   const QObjectList *getSensors()           { return &children(); };
-  Sensor *getSensor(int index)              { return !children().isEmpty() ? (Sensor *)children().at(index) : 0; }
+  Sensor *getSensor(int index)              { return !children().isEmpty() ? (Sensor *)children().at(index) : nullptr; }
   Sensor *getSensor( const QString &name )  { return findChild<Sensor *>(name); }    
   int count() 				    { return !children().isEmpty() ? children().count() : 0; }
 
@@ -76,17 +76,17 @@ public:
     void globalTimerUpdate ( int updateIntervalIn, int updateIntervalTimerIn );
     void setWithGlobalTimerUpdate ( bool withGlobalTimerUpdateIn );
 
-public slots:
+public Q_SLOTS:
 
   virtual void updateSensors( bool enabUpdate ) = 0;
   virtual void readConfig();
   virtual void writeConfig();
 
-signals:
+Q_SIGNALS:
 
   void valueChanged(Sensor *);
 
-protected slots:
+protected Q_SLOTS:
 
   void slotValueChanged();
 

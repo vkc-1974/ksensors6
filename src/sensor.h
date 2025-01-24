@@ -34,7 +34,8 @@
 //
 
 // #define Icon(x) KGlobal::instance()->iconLoader()->loadIcon( x, KIcon::NoGroup, KIcon::SizeMedium )
-#define findIcon(x) QStandardPaths::locate( QStandardPaths::AppDataLocation, QString ("icons/") + (x) )
+#define findIcon(x) QStandardPaths::locate( QStandardPaths::AppDataLocation, QString::fromLatin1 ( "icons/" ) + QString::fromLatin1( x ) )
+#define qsFL1(x) QString::fromLatin1( x )
 
 class SensorsList;
 
@@ -48,7 +49,7 @@ public:
 
     enum SensorClass { lmSensor, hdSensor, sysSensor };
 
-  enum TempScale { dgCelsius, dgFahrenheit, dgKelvin, dgDefault, dgNoTemp };
+    enum TempScale { dgCelsius, dgFahrenheit, dgKelvin, dgDefault, dgNoTemp };
 
     enum SensorType { lmTemp, lmFan, lmVoltage, sysCpuInfo, sysCpuLoad, sysRamUsed, sysSwapUsed, sysUpTime };
 
@@ -62,8 +63,8 @@ public:
 
         void init()
         {
-            preTxt = "";
-            postTxt = "";
+            preTxt.clear();
+            postTxt.clear();
             formType = ' ';
             width = 0;
             prec = 0;
@@ -85,7 +86,7 @@ public:
         }
     };
 
-  Sensor(SensorsList *parent=0, const char *name=0);
+  Sensor(SensorsList *parent = nullptr, const QString &name = QString() );
 	~Sensor();
 
   inline void setType(SensorType newType)    { type= newType; };
@@ -146,12 +147,12 @@ public:
 
   struct Sensor::stValMask getPrintMask(bool addSufix);
 
-public slots:
+public Q_SLOTS:
 
   void readConfig();
   void writeConfig();
 
-signals:
+Q_SIGNALS:
 
   void valueChanged ( /* double, double, double, double, double */ );
   

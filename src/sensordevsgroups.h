@@ -45,19 +45,19 @@ Q_OBJECT
 
 public:
 
-	sensorDevsGroups(QObject *parent=0, const QString &name = "");
+	sensorDevsGroups(QObject *parent = nullptr, const QString &name = QString() );
 	~sensorDevsGroups();
 
   void setMonitorized(bool enable);
   const QObjectList   *getSensorsChips();
-  SensorsList *getSensorsChip(int index) { return !children().isEmpty() ? (SensorsList *)children().at(index) : 0; }
+  SensorsList *getSensorsChip(int index) { return !children().isEmpty() ? (SensorsList *)children().at(index) : nullptr; }
   SensorsList   *getSensorsChip( const QString &name ) { return findChild<SensorsList *>(name); }
   int count() 					  { return !children().isEmpty() ? children().count() : 0; }
   Sensor *getSensor( const QString &name );
 
     multiMapSensorsList sensorsList;
   
-signals:
+Q_SIGNALS:
 
   void valueChanged(Sensor *);
 

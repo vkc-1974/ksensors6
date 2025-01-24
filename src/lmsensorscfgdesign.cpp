@@ -32,14 +32,14 @@
  *  Constructs a LMSensorsCfgDesign as a child of 'parent', with the
  *  name 'name' and widget flags set to 'f'.
  */
-LMSensorsCfgDesign::LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent, const char* name, Qt::WindowFlags fl )
+LMSensorsCfgDesign::LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent,  const QString &name, Qt::WindowFlags fl )
     : QWidget( parent /*, name */, fl )
 {
     Sensor::SensorClass sensorClass;
 
-    qgbRadioTemp = 0;
+    qgbRadioTemp = nullptr;
     
-    if ( !name )
+    if ( name.isEmpty() )
 	setObjectName( "LMSensorsCfgDesign" );
 
     sensorClass = lsensors->getClass();
@@ -157,7 +157,7 @@ LMSensorsCfgDesign::LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent,
     GroupBox2_2_2Layout->addItem( spacer10, 2, 1 );
 
     tabLayout_2->addWidget( GroupBox2_2_2, 1, 0 );
-    SensorsTab->addTab( tab_2, QString("") );
+    SensorsTab->addTab( tab_2, QString() );
 
     tab_3 = new QWidget( SensorsTab );
     tabLayout_3 = new QVBoxLayout( tab_3 ); 
@@ -182,7 +182,7 @@ LMSensorsCfgDesign::LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent,
     tabLayout_3->addWidget( boxPanelPalette );
     Spacer4_2 = new QSpacerItem( 20, 20, QSizePolicy::Minimum, QSizePolicy::Expanding );
     tabLayout_3->addItem( Spacer4_2 );
-    SensorsTab->addTab( tab_3, QString("") );
+    SensorsTab->addTab( tab_3, QString() );
 
     tab_4 = new QWidget( SensorsTab );
     tabLayout_4 = new QGridLayout( tab_4 ); 
@@ -243,7 +243,7 @@ LMSensorsCfgDesign::LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent,
     GroupBoxColorDockLayout->addWidget( TextLabel1_4_2_2, 0, 0 );
 
     tabLayout_4->addWidget( GroupBoxColorDock, 1, 0 );
-    SensorsTab->addTab( tab_4, QString("") );
+    SensorsTab->addTab( tab_4, QString() );
 
     tab_5 = new QWidget( SensorsTab );
     tabLayout_5 = new QVBoxLayout( tab_5 ); 
@@ -306,7 +306,7 @@ LMSensorsCfgDesign::LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent,
 
     layout9->addLayout( layout7, 3, 0 );
     tabLayout_5->addLayout( layout9 );
-    SensorsTab->addTab( tab_5, QString("") );
+    SensorsTab->addTab( tab_5, QString() );
 
     tabLayout->addWidget( SensorsTab, 0, 1 );
 
@@ -316,7 +316,7 @@ LMSensorsCfgDesign::LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent,
     listSensors->setLineWidth( 2 );
 
     tabLayout->addWidget( listSensors, 0, 0 );
-    MainTab->addTab( tab, QString("") );
+    MainTab->addTab( tab, QString() );
 
     tab_6 = new QWidget( MainTab);
     tabLayout_6 = new QGridLayout( tab_6 ); 
@@ -359,7 +359,7 @@ LMSensorsCfgDesign::LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent,
     groupBox79Layout->setAlignment( Qt::AlignTop );
 
     SpinUpdateTime = new QDoubleSpinBox( groupBox79 );
-    SpinUpdateTime->setSuffix ( "s" );
+    SpinUpdateTime->setSuffix ( qsFL1( "s" ) );
     SpinUpdateTime->setDecimals( 1 );
     SpinUpdateTime->setSingleStep( 0.5 );    
     SpinUpdateTime->setMinimum( 0.0 );
@@ -378,14 +378,14 @@ LMSensorsCfgDesign::LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent,
     groupBox79Layout->addWidget( SliderUpdateTime, 0, 1 );
 
     tabLayout_6->addWidget( groupBox79, 1, 0 );
-    MainTab->addTab( tab_6, QString("") );
+    MainTab->addTab( tab_6, QString() );
 
     LMSensorsCfgDesignLayout->addWidget( MainTab, 0, 0 );
     languageChange();
     resize( QSize(438, 344).expandedTo(minimumSizeHint()) );
 //    clearWState( WState_Polished );
 
-    // signals and slots connections
+    // Q_SIGNALS and Q_SLOTS connections
     connect( radioAlarm3, SIGNAL( toggled(bool) ), editLaunch, SLOT( setEnabled(bool) ) );
     connect( radioAlarm2, SIGNAL( toggled(bool) ), editPlay, SLOT( setEnabled(bool) ) );
     connect( radioAlarm1, SIGNAL( toggled(bool) ), buttonTest, SLOT( setDisabled(bool) ) );    

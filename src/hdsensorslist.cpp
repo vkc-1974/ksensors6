@@ -22,7 +22,7 @@
 #include <stdlib.h>
 #include <qstringlist.h>
 #include <klocalizedstring.h>
-#include <qregexp.h>
+#include <qregularexpression.h>
 #include <qdebug.h>
 #include <qfile.h>
 
@@ -30,9 +30,9 @@
 #include "hdsensorslist.h"
 
 
-HDSensorsList::HDSensorsList(QObject *parent, const char * name): SensorsList(parent,name)
+HDSensorsList::HDSensorsList( QObject *parent, const QString &name ): SensorsList( parent, name )
 {
- process= 0;
+ process = nullptr;
 
  setDescription( QString(i18n("Hard Disks")) );
 
@@ -50,7 +50,7 @@ HDSensorsList::HDSensorsList(QObject *parent, const char * name): SensorsList(pa
     struct Sensor::T_ValData valData;
 
    ProcessExec proc;
-   proc << "hddtemp" << "-q";
+   proc << qsFL1( "hddtemp" ) << qsFL1( "-q" );
    proc << *it;
    if(proc.runAndWait()) 
    {
@@ -110,7 +110,7 @@ void HDSensorsList::updateSensors ( bool enabUpdate )
         withProcess = true;
    
    process= new ProcessExec;
-   *process << "hddtemp" << "-q" << params;
+   *process << qsFL1( "hddtemp" ) << qsFL1( "-q" ) << params;
 
 //   connect( process, SIGNAL(finished(int)), this, SLOT(slotProcessExited(int)) );
    connect(process, QOverload<int, QProcess::ExitStatus>::of(&KProcess::finished), this, [this, enabUpdate]
@@ -145,15 +145,18 @@ void HDSensorsList::slotProcessExited( int exitCode, QProcess::ExitStatus exitSt
  if (process->outputErrors())
    qWarning() << "qWarning(): HDSensorsList::slotProcessExited HddTemp Error: " << process->getStdoutData();
 
- QStringList buf = process->getStdoutData().split(QChar('\n'));
+ QStringList buf = process->getStdoutData().split( QChar::fromLatin1( '\n' ) );
  for(QStringList::Iterator it = buf.begin(); it != buf.end(); ++it ) {
    for ( QObjectList::ConstIterator olIt = list->begin(); olIt != list->end(); ++olIt ) {
      Sensor *obj = (Sensor *)(*olIt);
- 
-     QRegExp rx(QString( obj->getLongName() ) + QString(":\\s+.+:\\s+(\\d+).*C"));
-     if (rx.indexIn((*it)) > -1)
+
+     QRegularExpression rx(QString( obj->getLongName() ) + qsFL1( ":\\s+.+:\\s+(\\d+).*C" ) );
+
+     QRegularExpressionMatch qremHDD = rx.match( *it );
+
+     if ( qremHDD.hasMatch() )
      {
-          valData.val = rx.cap(1).toDouble();
+          valData.val = qremHDD.captured(1).toDouble();
           valData.scale = Sensor::dgCelsius;
 
           obj->setValue( valData );
@@ -165,7 +168,7 @@ void HDSensorsList::slotProcessExited( int exitCode, QProcess::ExitStatus exitSt
  
 // delete process;
  process->deleteLater();
- process= 0;
+ process = nullptr;
  
  }
  
@@ -179,12 +182,15 @@ void HDSensorsList::slotProcessExited( int exitCode, QProcess::ExitStatus exitSt
 
 bool HDSensorsList::getDiskInfo(const QString buf, QString &name, double &value)
 {
- QRegExp rx(":\\s+(.+):\\s+(\\d+).*C");
+ QRegularExpression rx( qsFL1( ":\\s+(.+):\\s+(\\d+).*C" ) );
 
- if (rx.indexIn(buf) > -1) {
+    QRegularExpressionMatch qremHDD = rx.match( buf );
+ 
+ if ( qremHDD.hasMatch()) 
+ {
    bool ok;
-   name = rx.cap(1);
-   value = rx.cap(2).toDouble(&ok);
+   name = qremHDD.captured(1);
+   value = qremHDD.captured(2).toDouble(&ok);
    if (ok)
      return true;
    else
@@ -199,9 +205,9 @@ bool HDSensorsList::isHddTempInstalled()
 {
  ProcessExec proc;
 
- proc << "hddtemp" << "-v" ;
+ proc << qsFL1( "hddtemp" ) << qsFL1( "-v" );
  if(proc.runAndWait()) {
-   if(proc.getStdoutData().contains("ERROR")==0) return true;
+   if(proc.getStdoutData().contains( qsFL1( "ERROR" ) )==0 ) return true;
    qWarning() << "qWarning(): HDSensorsList::isHddTempInstalled HddTemp Error: " << proc.getStdoutData();  
  }
  return false;
@@ -219,7 +225,7 @@ bool HDSensorsList::getDisks(QStringList &disks )
   struct dirent *ptr;
   while((ptr= readdir(dir))) {
     if((ptr->d_name[0]=='h' || ptr->d_name[0]=='s') && ptr->d_name[1]=='d') {
-       str = QString( "/dev/%1" ).arg( ptr->d_name );
+       str = qsFL1( "/dev/%1" ).arg( qsFL1( ptr->d_name ) );
        disks << str;
     }
   }

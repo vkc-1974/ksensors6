@@ -1,3 +1,9 @@
+if(NOT DEFINED ICON_INSTALL_DIR)
+    set(ICON_INSTALL_DIR share/icons)
+endif()
+
+#                    cmake_print_variables(ICON_INSTALL_DIR)
+
 ecm_install_icons(ICONS
   hicolor/16-apps-ksensors5.png
   hicolor/32-apps-ksensors5.png

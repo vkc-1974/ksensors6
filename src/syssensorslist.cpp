@@ -19,7 +19,7 @@
 #include "syssensorslist.h"
 #include "procinfo.h"
 
-SYSSensorsList::SYSSensorsList( QObject *parent, const char *name ): SensorsList( parent, name )
+SYSSensorsList::SYSSensorsList( QObject *parent, const QString &name ): SensorsList( parent, name )
 {
     struct Sensor::T_ValData valData;
 
@@ -37,8 +37,8 @@ SYSSensorsList::SYSSensorsList( QObject *parent, const char *name ): SensorsList
 
     sCpuInfo = new Sensor( this );
     sCpuInfo->setType( Sensor::sysCpuInfo );
-    sCpuInfo->setObjectName( "proc.CPUINFO" );
-    sCpuInfo->setDescription( "CPU Info" );
+    sCpuInfo->setObjectName( qsFL1( "proc.CPUINFO" ) );
+    sCpuInfo->setDescription(  qsFL1( "CPU Info" ) );
     sCpuInfo->setValueMax( -1000000, Sensor::dgNoTemp );
     sCpuInfo->setValueMin( -1000000, Sensor::dgNoTemp );
     sCpuInfo->setValueIdeal( 30.0, Sensor::dgNoTemp );
@@ -47,8 +47,8 @@ SYSSensorsList::SYSSensorsList( QObject *parent, const char *name ): SensorsList
 
     sCpuLoad = new Sensor( this );
     sCpuLoad->setType( Sensor::sysCpuLoad );
-    sCpuLoad->setObjectName( "proc.CPULOAD" );
-    sCpuLoad->setDescription( "CPU Load" );
+    sCpuLoad->setObjectName( qsFL1( "proc.CPULOAD" ) );
+    sCpuLoad->setDescription( qsFL1( "CPU Load" ) );
     sCpuLoad->setValueMax( -1000000, Sensor::dgNoTemp );
     sCpuLoad->setValueMin( -1000000, Sensor::dgNoTemp );
     sCpuLoad->setValueIdeal( 30.0, Sensor::dgNoTemp );
@@ -57,8 +57,8 @@ SYSSensorsList::SYSSensorsList( QObject *parent, const char *name ): SensorsList
 
     sRamUsed = new Sensor( this );
     sRamUsed->setType( Sensor::sysRamUsed );
-    sRamUsed->setObjectName( "proc.RAMINFO" );
-    sRamUsed->setDescription( "RAM Used" );
+    sRamUsed->setObjectName( qsFL1( "proc.RAMINFO" ) );
+    sRamUsed->setDescription( qsFL1( "RAM Used" ) );
     sRamUsed->setValueMax( -1000000, Sensor::dgNoTemp );
     sRamUsed->setValueMin( -1000000, Sensor::dgNoTemp );
     sRamUsed->setValueIdeal( 30.0, Sensor::dgNoTemp );
@@ -67,8 +67,8 @@ SYSSensorsList::SYSSensorsList( QObject *parent, const char *name ): SensorsList
 
     sSwapUsed = new Sensor( this );
     sSwapUsed->setType( Sensor::sysSwapUsed );
-    sSwapUsed->setObjectName( "proc.SWAPINFO" );
-    sSwapUsed->setDescription( "SWAP Used" );
+    sSwapUsed->setObjectName( qsFL1( "proc.SWAPINFO" ) );
+    sSwapUsed->setDescription( qsFL1( "SWAP Used" ) );
     sSwapUsed->setValueMax( -1000000, Sensor::dgNoTemp );
     sSwapUsed->setValueMin( -1000000, Sensor::dgNoTemp );
     sSwapUsed->setValueIdeal( 30.0, Sensor::dgNoTemp );
@@ -77,14 +77,14 @@ SYSSensorsList::SYSSensorsList( QObject *parent, const char *name ): SensorsList
 
     sUpTime = new Sensor( this );
     sUpTime->setType( Sensor::sysUpTime );
-    sUpTime->setObjectName( "proc.UPTIME" );
-    sUpTime->setDescription( "Up Time" );
+    sUpTime->setObjectName( qsFL1( "proc.UPTIME" ) );
+    sUpTime->setDescription( qsFL1( "Up Time" ) );
     sUpTime->setValueMax( -1000000, Sensor::dgNoTemp );
     sUpTime->setValueMin( -1000000, Sensor::dgNoTemp );
     sUpTime->setValueIdeal( 30.0, Sensor::dgNoTemp );
     sUpTime->setValue( valData );
-    sUpTime->setValDescr( "00:00" );
-    sUpTime->setDescr2( "hh:mm" );
+    sUpTime->setValDescr( qsFL1( "00:00" ) );
+    sUpTime->setDescr2( qsFL1( "hh:mm" ) );
     sUpTime->readConfig();
     
     updateSensors ( false );
@@ -128,7 +128,7 @@ void SYSSensorsList::updateSensors ( bool enabUpdate )
     adjustString( sCpu, 16 );
     adjustString( sVendor, 16 );
     str1 = sCpu;
-    str2 = QString( "%1 BMPS" ).arg ( sBogomips.toDouble(), 0, 'f', 0, ' ' );
+    str2 = qsFL1( "%1 BMPS" ).arg ( sBogomips.toDouble(), 0, 'f', 0, QChar::fromLatin1( ' ' ) );
 
     valInfo.val = sSpeed.toDouble();
     
@@ -188,7 +188,7 @@ void SYSSensorsList::updateSensors ( bool enabUpdate )
     int hours  = uptime/ (60*60);
     int minutes= (uptime % (60*60)) / 60;
     
-    str1 = QString( "%1:%2" ).arg( hours, 2, 10, QChar( '0' )).arg( minutes, 2, 10, QChar( '0' ) );
+    str1 = qsFL1( "%1:%2" ).arg( hours, 2, 10,  QChar::fromLatin1 ( '0' ) ).arg( minutes, 2, 10, QChar::fromLatin1 ( '0' ) );
     
     valUpTime.val = uptime;
     valUpTime.scale = Sensor::dgNoTemp;

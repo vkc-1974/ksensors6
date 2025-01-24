@@ -303,7 +303,7 @@ if (!foreground) {
   if (syslog_interval > 0)
     openlog("hddtemp", LOG_PID, LOG_DAEMON);
 
-  /* redirect signals */
+  /* redirect Q_SIGNALS */
   for(i = 0; i <= _NSIG; i++) {
     switch(i) {
     case SIGSEGV: /* still done */

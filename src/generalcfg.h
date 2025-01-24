@@ -32,14 +32,14 @@ class GeneralCfg : public GeneralCfgDesign, public ksensorsSetting
 {
 Q_OBJECT
 public:
-	GeneralCfg( ksensorsMain * kmMainIn, QWidget *parent=0, const char *name=0);
+	GeneralCfg( ksensorsMain * kmMainIn, QWidget *parent = nullptr, const QString &name = QString() );
 	~GeneralCfg();
 
-public slots:
+public Q_SLOTS:
 
   void slotApplyChanges();
 
-protected slots:  
+protected Q_SLOTS:  
   void slotMainTabPageChanged( int index );
   
 protected:

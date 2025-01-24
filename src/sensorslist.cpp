@@ -23,7 +23,7 @@
 #include <qcoreevent.h>
 #include <qdebug.h>
 
-SensorsList::SensorsList(QObject *parent, const char * name)
+SensorsList::SensorsList(QObject *parent, const QString &name)
                                   : QObject(/* parent */ /* ,name */)
 {
    setObjectName ( name );
@@ -125,8 +125,8 @@ void SensorsList::readConfig()
     setSensorDevGroupConf ( getShortName(), getLongName(), getSubName() );
     if ( sensorClass == Sensor::SensorClass::hdSensor )
     {
-        minSensorUpdateInterval = getSettingUpdateInterval ( "UpdateInterval", -1.0, true );
-        minConfUpdateInterval = getSettingUpdateInterval ( "UpdateInterval", 5.0, false );
+        minSensorUpdateInterval = getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, true );
+        minConfUpdateInterval = getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), 5.0, false );
         if ( ( minConfUpdateInterval - minSensorUpdateInterval ) < std::numeric_limits<double>::epsilon() )
             minConfUpdateInterval = 0.0;
         else
@@ -137,15 +137,15 @@ void SensorsList::readConfig()
     }
     else
     {
-        setConfUpdateInterval ( getSettingUpdateInterval ( "UpdateInterval", -1.0, false ) );
-        setSensorUpdateInterval ( getSettingUpdateInterval ( "UpdateInterval", -1.0, true ) );
+        setConfUpdateInterval ( getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, false ) );
+        setSensorUpdateInterval ( getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, true ) );
     }
 
-    str = getEntryConf ( "Scale", QString(), ksensorsSetting::AutoDefault );
+    str = getEntryConf ( qsFL1( "Scale" ), QString(), ksensorsSetting::AutoDefault );
  
  Sensor::TempScale tempScale;
- if(str=="F") tempScale= Sensor::dgFahrenheit;
- else if(str=="K") tempScale= Sensor::dgKelvin;
+ if(str== qsFL1( "F" ) ) tempScale= Sensor::dgFahrenheit;
+ else if(str== qsFL1( "K" ) ) tempScale= Sensor::dgKelvin;
       else             tempScale= Sensor::dgCelsius;
  setTempScale(tempScale);
 }
@@ -154,23 +154,23 @@ void SensorsList::writeConfig()
 {
 //  setGroupConf ( objectName() );
     setSensorDevGroupConf ( getShortName(), getLongName(), getSubName() );
-    setEntryConf ( "ShortName",  getShortName() );
-    setEntryConf ( "SubName",  getSubName() );    
-    setEntryConf ( "UpdateInterval", ( confUpdateInterval / 1000.0 ), 0, ksensorsSetting::DeleteDefault );
+    setEntryConf ( qsFL1( "ShortName" ),  getShortName() );
+    setEntryConf ( qsFL1( "SubName" ),  getSubName() );    
+    setEntryConf ( qsFL1( "UpdateInterval" ), ( confUpdateInterval / 1000.0 ), 0, ksensorsSetting::DeleteDefault );
 
     if ( getClass() != Sensor::sysSensor )
     {
    
  QString str;
  switch(tempScale) {
-  case Sensor::dgCelsius   : str='C'; break;
-  case Sensor::dgKelvin    : str='K'; break;
-  case Sensor::dgFahrenheit: str='F'; break;
+  case Sensor::dgCelsius   : str = QChar::fromLatin1( 'C' ); break;
+  case Sensor::dgKelvin    : str = QChar::fromLatin1( 'K' ); break;
+  case Sensor::dgFahrenheit: str = QChar::fromLatin1( 'F' ); break;
   default:
  
    break;
  }
-      setEntryConf ( "Scale", str);
+      setEntryConf ( qsFL1( "Scale" ), str);
  
     }
 }
@@ -314,12 +314,12 @@ void SensorsList::childEvent ( QChildEvent *e )
 }
 
 //****************************************************************************
-// Protected slots
+// Protected Q_SLOTS
 //****************************************************************************
 
 void SensorsList::slotValueChanged()
 {
- emit valueChanged( (Sensor *)sender() );
+    Q_EMIT valueChanged( (Sensor *)sender() );
 }
 
 

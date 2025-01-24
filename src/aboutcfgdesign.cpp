@@ -20,8 +20,11 @@
 #include <qpixmap.h>
 #include <qapplication.h>
 
+#include "sensor.h"
+
 #include <kcolorbutton.h>
 #include <kaboutdata.h>
+
 
 static const char* const img0_aboutcfgdesign[] = { 
 "32 32 76 2",
@@ -139,7 +142,7 @@ static const char* const img0_aboutcfgdesign[] = {
  *  Constructs a AboutCfgDesign as a child of 'parent', with the
  *  name 'name' and widget flags set to 'f'.
  */
-AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFlags fl )
+AboutCfgDesign::AboutCfgDesign( QWidget* parent, const QString &name, Qt::WindowFlags fl )
     : QWidget( parent, /* name, */ fl ),
       image0( (const char **) img0_aboutcfgdesign )
 {
@@ -155,7 +158,7 @@ AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFla
 
     QPalette pal;
 
-    pal.setColor( QPalette::Active, QPalette::Foreground, Qt::black );
+    pal.setColor( QPalette::Active, QPalette::WindowText, Qt::black );
     pal.setColor( QPalette::Active, QPalette::Button, QColor( 228, 228, 228) );
     pal.setColor( QPalette::Active, QPalette::Light, Qt::white );
     pal.setColor( QPalette::Active, QPalette::Midlight, QColor( 241, 241, 241) );
@@ -165,12 +168,12 @@ AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFla
     pal.setColor( QPalette::Active, QPalette::BrightText, Qt::white );
     pal.setColor( QPalette::Active, QPalette::ButtonText, Qt::black );
     pal.setColor( QPalette::Active, QPalette::Base, Qt::white );
-    pal.setColor( QPalette::Active, QPalette::Background, QColor( 222, 226, 246) );
+    pal.setColor( QPalette::Active, QPalette::Window, QColor( 222, 226, 246) );
     pal.setColor( QPalette::Active, QPalette::Shadow, Qt::black );
     pal.setColor( QPalette::Active, QPalette::Highlight, QColor( 10, 95, 137) );
     pal.setColor( QPalette::Active, QPalette::HighlightedText, Qt::white );
             
-    pal.setColor( QPalette::Inactive, QPalette::Foreground, Qt::black );
+    pal.setColor( QPalette::Inactive, QPalette::WindowText, Qt::black );
     pal.setColor( QPalette::Inactive, QPalette::Button, QColor( 228, 228, 228) );
     pal.setColor( QPalette::Inactive, QPalette::Light, Qt::white );
     pal.setColor( QPalette::Inactive, QPalette::Midlight, Qt::white );
@@ -180,12 +183,12 @@ AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFla
     pal.setColor( QPalette::Inactive, QPalette::BrightText, Qt::white );
     pal.setColor( QPalette::Inactive, QPalette::ButtonText, Qt::black );
     pal.setColor( QPalette::Inactive, QPalette::Base, Qt::white );
-    pal.setColor( QPalette::Inactive, QPalette::Background, QColor( 222, 226, 246) );
+    pal.setColor( QPalette::Inactive, QPalette::Window, QColor( 222, 226, 246) );
     pal.setColor( QPalette::Inactive, QPalette::Shadow, Qt::black );
     pal.setColor( QPalette::Inactive, QPalette::Highlight, QColor( 10, 95, 137) );
     pal.setColor( QPalette::Inactive, QPalette::HighlightedText, Qt::white );
     
-    pal.setColor( QPalette::Disabled, QPalette::Foreground, QColor( 128, 128, 128) );
+    pal.setColor( QPalette::Disabled, QPalette::WindowText, QColor( 128, 128, 128) );
     pal.setColor( QPalette::Disabled, QPalette::Button, QColor( 228, 228, 228) );
     pal.setColor( QPalette::Disabled, QPalette::Light, Qt::white );
     pal.setColor( QPalette::Disabled, QPalette::Midlight, Qt::white );
@@ -195,7 +198,7 @@ AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFla
     pal.setColor( QPalette::Disabled, QPalette::BrightText, Qt::white );
     pal.setColor( QPalette::Disabled, QPalette::ButtonText, QColor( 128, 128, 128) );
     pal.setColor( QPalette::Disabled, QPalette::Base, Qt::white );
-    pal.setColor( QPalette::Disabled, QPalette::Background, QColor( 222, 226, 246) );
+    pal.setColor( QPalette::Disabled, QPalette::Window, QColor( 222, 226, 246) );
     pal.setColor( QPalette::Disabled, QPalette::Shadow, Qt::black );
     pal.setColor( QPalette::Disabled, QPalette::Highlight, QColor( 10, 95, 137) );
     pal.setColor( QPalette::Disabled, QPalette::HighlightedText, Qt::white );
@@ -220,7 +223,7 @@ AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFla
     Frame4 = new QFrame( this /*, "Frame4" */ );
     Frame4->setMinimumSize( QSize( 0, 22 ) );
     Frame4->setMaximumSize( QSize( 32767, 22 ) );
-    pal.setColor( QPalette::Active, QPalette::Foreground, Qt::black );
+    pal.setColor( QPalette::Active, QPalette::WindowText, Qt::black );
     pal.setColor( QPalette::Active, QPalette::Button, QColor( 228, 228, 228) );
     pal.setColor( QPalette::Active, QPalette::Light, Qt::white );
     pal.setColor( QPalette::Active, QPalette::Midlight, QColor( 241, 241, 241) );
@@ -230,12 +233,12 @@ AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFla
     pal.setColor( QPalette::Active, QPalette::BrightText, Qt::white );
     pal.setColor( QPalette::Active, QPalette::ButtonText, Qt::black );
     pal.setColor( QPalette::Active, QPalette::Base, Qt::white );
-    pal.setColor( QPalette::Active, QPalette::Background, QColor( 97, 97, 97) );
+    pal.setColor( QPalette::Active, QPalette::Window, QColor( 97, 97, 97) );
     pal.setColor( QPalette::Active, QPalette::Shadow, Qt::black );
     pal.setColor( QPalette::Active, QPalette::Highlight, QColor( 10, 95, 137) );
     pal.setColor( QPalette::Active, QPalette::HighlightedText, Qt::white );
 
-    pal.setColor( QPalette::Inactive, QPalette::Foreground, Qt::black );
+    pal.setColor( QPalette::Inactive, QPalette::WindowText, Qt::black );
     pal.setColor( QPalette::Inactive, QPalette::Button, QColor( 228, 228, 228) );
     pal.setColor( QPalette::Inactive, QPalette::Light, Qt::white );
     pal.setColor( QPalette::Inactive, QPalette::Midlight, Qt::white );
@@ -245,12 +248,12 @@ AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFla
     pal.setColor( QPalette::Inactive, QPalette::BrightText, Qt::white );
     pal.setColor( QPalette::Inactive, QPalette::ButtonText, Qt::black );
     pal.setColor( QPalette::Inactive, QPalette::Base, Qt::white );
-    pal.setColor( QPalette::Inactive, QPalette::Background, QColor( 97, 97, 97) );
+    pal.setColor( QPalette::Inactive, QPalette::Window, QColor( 97, 97, 97) );
     pal.setColor( QPalette::Inactive, QPalette::Shadow, Qt::black );
     pal.setColor( QPalette::Inactive, QPalette::Highlight, QColor( 10, 95, 137) );
     pal.setColor( QPalette::Inactive, QPalette::HighlightedText, Qt::white );
 
-    pal.setColor( QPalette::Disabled, QPalette::Foreground, QColor( 128, 128, 128) );
+    pal.setColor( QPalette::Disabled, QPalette::WindowText, QColor( 128, 128, 128) );
     pal.setColor( QPalette::Disabled, QPalette::Button, QColor( 228, 228, 228) );
     pal.setColor( QPalette::Disabled, QPalette::Light, Qt::white );
     pal.setColor( QPalette::Disabled, QPalette::Midlight, Qt::white );
@@ -260,7 +263,7 @@ AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFla
     pal.setColor( QPalette::Disabled, QPalette::BrightText, Qt::white );
     pal.setColor( QPalette::Disabled, QPalette::ButtonText, QColor( 128, 128, 128) );
     pal.setColor( QPalette::Disabled, QPalette::Base, Qt::white );
-    pal.setColor( QPalette::Disabled, QPalette::Background, QColor( 97, 97, 97) );
+    pal.setColor( QPalette::Disabled, QPalette::Window, QColor( 97, 97, 97) );
     pal.setColor( QPalette::Disabled, QPalette::Shadow, Qt::black );
     pal.setColor( QPalette::Disabled, QPalette::Highlight, QColor( 10, 95, 137) );
     pal.setColor( QPalette::Disabled, QPalette::HighlightedText, Qt::white );
@@ -271,7 +274,7 @@ AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFla
 
     TextLabel1 = new QLabel( Frame4 /*, "TextLabel1" */ );
     TextLabel1->setGeometry( QRect( 7, 2, 305, 16 ) );
-    pal.setColor( QPalette::Active, QPalette::Foreground, Qt::white );
+    pal.setColor( QPalette::Active, QPalette::WindowText, Qt::white );
     pal.setColor( QPalette::Active, QPalette::Button, QColor( 228, 228, 228) );
     pal.setColor( QPalette::Active, QPalette::Light, Qt::white );
     pal.setColor( QPalette::Active, QPalette::Midlight, QColor( 241, 241, 241) );
@@ -281,12 +284,12 @@ AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFla
     pal.setColor( QPalette::Active, QPalette::BrightText, Qt::white );
     pal.setColor( QPalette::Active, QPalette::ButtonText, Qt::black );
     pal.setColor( QPalette::Active, QPalette::Base, Qt::white );
-    pal.setColor( QPalette::Active, QPalette::Background, QColor( 97, 97, 97) );
+    pal.setColor( QPalette::Active, QPalette::Window, QColor( 97, 97, 97) );
     pal.setColor( QPalette::Active, QPalette::Shadow, Qt::black );
     pal.setColor( QPalette::Active, QPalette::Highlight, QColor( 10, 95, 137) );
     pal.setColor( QPalette::Active, QPalette::HighlightedText, Qt::white );
 
-    pal.setColor( QPalette::Inactive, QPalette::Foreground, Qt::white );
+    pal.setColor( QPalette::Inactive, QPalette::WindowText, Qt::white );
     pal.setColor( QPalette::Inactive, QPalette::Button, QColor( 228, 228, 228) );
     pal.setColor( QPalette::Inactive, QPalette::Light, Qt::white );
     pal.setColor( QPalette::Inactive, QPalette::Midlight, Qt::white );
@@ -296,12 +299,12 @@ AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFla
     pal.setColor( QPalette::Inactive, QPalette::BrightText, Qt::white );
     pal.setColor( QPalette::Inactive, QPalette::ButtonText, Qt::black );
     pal.setColor( QPalette::Inactive, QPalette::Base, Qt::white );
-    pal.setColor( QPalette::Inactive, QPalette::Background, QColor( 97, 97, 97) );
+    pal.setColor( QPalette::Inactive, QPalette::Window, QColor( 97, 97, 97) );
     pal.setColor( QPalette::Inactive, QPalette::Shadow, Qt::black );
     pal.setColor( QPalette::Inactive, QPalette::Highlight, QColor( 10, 95, 137) );
     pal.setColor( QPalette::Inactive, QPalette::HighlightedText, Qt::white );
 
-    pal.setColor( QPalette::Disabled, QPalette::Foreground, QColor( 128, 128, 128) );
+    pal.setColor( QPalette::Disabled, QPalette::WindowText, QColor( 128, 128, 128) );
     pal.setColor( QPalette::Disabled, QPalette::Button, QColor( 228, 228, 228) );
     pal.setColor( QPalette::Disabled, QPalette::Light, Qt::white );
     pal.setColor( QPalette::Disabled, QPalette::Midlight, Qt::white );
@@ -311,7 +314,7 @@ AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFla
     pal.setColor( QPalette::Disabled, QPalette::BrightText, Qt::white );
     pal.setColor( QPalette::Disabled, QPalette::ButtonText, QColor( 128, 128, 128) );
     pal.setColor( QPalette::Disabled, QPalette::Base, Qt::white );
-    pal.setColor( QPalette::Disabled, QPalette::Background, QColor( 97, 97, 97) );
+    pal.setColor( QPalette::Disabled, QPalette::Window, QColor( 97, 97, 97) );
     pal.setColor( QPalette::Disabled, QPalette::Shadow, Qt::black );
     pal.setColor( QPalette::Disabled, QPalette::Highlight, QColor( 10, 95, 137) );
     pal.setColor( QPalette::Disabled, QPalette::HighlightedText, Qt::white );
@@ -320,7 +323,7 @@ AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFla
     AboutCfgDesignLayout->addWidget( Frame4 );
 
     Frame5 = new QFrame( this /*, "Frame5" */ );
-    pal.setColor( QPalette::Active, QPalette::Foreground, Qt::black );
+    pal.setColor( QPalette::Active, QPalette::WindowText, Qt::black );
     pal.setColor( QPalette::Active, QPalette::Button, QColor( 228, 228, 228) );
     pal.setColor( QPalette::Active, QPalette::Light, Qt::white );
     pal.setColor( QPalette::Active, QPalette::Midlight, QColor( 241, 241, 241) );
@@ -330,12 +333,12 @@ AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFla
     pal.setColor( QPalette::Active, QPalette::BrightText, Qt::white );
     pal.setColor( QPalette::Active, QPalette::ButtonText, Qt::black );
     pal.setColor( QPalette::Active, QPalette::Base, Qt::white );
-    pal.setColor( QPalette::Active, QPalette::Background, QColor( 49, 121, 172) );
+    pal.setColor( QPalette::Active, QPalette::Window, QColor( 49, 121, 172) );
     pal.setColor( QPalette::Active, QPalette::Shadow, Qt::black );
     pal.setColor( QPalette::Active, QPalette::Highlight, QColor( 10, 95, 137) );
     pal.setColor( QPalette::Active, QPalette::HighlightedText, Qt::white );
     
-    pal.setColor( QPalette::Inactive, QPalette::Foreground, Qt::black );
+    pal.setColor( QPalette::Inactive, QPalette::WindowText, Qt::black );
     pal.setColor( QPalette::Inactive, QPalette::Button, QColor( 228, 228, 228) );
     pal.setColor( QPalette::Inactive, QPalette::Light, Qt::white );
     pal.setColor( QPalette::Inactive, QPalette::Midlight, Qt::white );
@@ -345,12 +348,12 @@ AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFla
     pal.setColor( QPalette::Inactive, QPalette::BrightText, Qt::white );
     pal.setColor( QPalette::Inactive, QPalette::ButtonText, Qt::black );
     pal.setColor( QPalette::Inactive, QPalette::Base, Qt::white );
-    pal.setColor( QPalette::Inactive, QPalette::Background, QColor( 49, 121, 172) );
+    pal.setColor( QPalette::Inactive, QPalette::Window, QColor( 49, 121, 172) );
     pal.setColor( QPalette::Inactive, QPalette::Shadow, Qt::black );
     pal.setColor( QPalette::Inactive, QPalette::Highlight, QColor( 10, 95, 137) );
     pal.setColor( QPalette::Inactive, QPalette::HighlightedText, Qt::white );
 
-    pal.setColor( QPalette::Disabled, QPalette::Foreground, QColor( 128, 128, 128) );
+    pal.setColor( QPalette::Disabled, QPalette::WindowText, QColor( 128, 128, 128) );
     pal.setColor( QPalette::Disabled, QPalette::Button, QColor( 228, 228, 228) );
     pal.setColor( QPalette::Disabled, QPalette::Light, Qt::white );
     pal.setColor( QPalette::Disabled, QPalette::Midlight, Qt::white );
@@ -360,7 +363,7 @@ AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFla
     pal.setColor( QPalette::Disabled, QPalette::BrightText, Qt::white );
     pal.setColor( QPalette::Disabled, QPalette::ButtonText, QColor( 128, 128, 128) );
     pal.setColor( QPalette::Disabled, QPalette::Base, Qt::white );
-    pal.setColor( QPalette::Disabled, QPalette::Background, QColor( 49, 121, 172) );
+    pal.setColor( QPalette::Disabled, QPalette::Window, QColor( 49, 121, 172) );
     pal.setColor( QPalette::Disabled, QPalette::Shadow, Qt::black );
     pal.setColor( QPalette::Disabled, QPalette::Highlight, QColor( 10, 95, 137) );
     pal.setColor( QPalette::Disabled, QPalette::HighlightedText, Qt::white );
@@ -372,7 +375,7 @@ AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFla
 
     Frame6 = new QFrame( Frame5 /*, "Frame6" */ );
     Frame6->setMinimumSize( QSize( 300, 200 ) );
-    pal.setColor( QPalette::Active, QPalette::Foreground, Qt::black );
+    pal.setColor( QPalette::Active, QPalette::WindowText, Qt::black );
     pal.setColor( QPalette::Active, QPalette::Button, QColor( 228, 228, 228) );
     pal.setColor( QPalette::Active, QPalette::Light, Qt::white );
     pal.setColor( QPalette::Active, QPalette::Midlight, QColor( 241, 241, 241) );
@@ -382,12 +385,12 @@ AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFla
     pal.setColor( QPalette::Active, QPalette::BrightText, Qt::white );
     pal.setColor( QPalette::Active, QPalette::ButtonText, Qt::black );
     pal.setColor( QPalette::Active, QPalette::Base, Qt::white );
-    pal.setColor( QPalette::Active, QPalette::Background, QColor( 222, 226, 246) );
+    pal.setColor( QPalette::Active, QPalette::Window, QColor( 222, 226, 246) );
     pal.setColor( QPalette::Active, QPalette::Shadow, Qt::black );
     pal.setColor( QPalette::Active, QPalette::Highlight, QColor( 10, 95, 137) );
     pal.setColor( QPalette::Active, QPalette::HighlightedText, Qt::white );
 
-    pal.setColor( QPalette::Inactive, QPalette::Foreground, Qt::black );
+    pal.setColor( QPalette::Inactive, QPalette::WindowText, Qt::black );
     pal.setColor( QPalette::Inactive, QPalette::Button, QColor( 228, 228, 228) );
     pal.setColor( QPalette::Inactive, QPalette::Light, Qt::white );
     pal.setColor( QPalette::Inactive, QPalette::Midlight, Qt::white );
@@ -397,12 +400,12 @@ AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFla
     pal.setColor( QPalette::Inactive, QPalette::BrightText, Qt::white );
     pal.setColor( QPalette::Inactive, QPalette::ButtonText, Qt::black );
     pal.setColor( QPalette::Inactive, QPalette::Base, Qt::white );
-    pal.setColor( QPalette::Inactive, QPalette::Background, QColor( 222, 226, 246) );
+    pal.setColor( QPalette::Inactive, QPalette::Window, QColor( 222, 226, 246) );
     pal.setColor( QPalette::Inactive, QPalette::Shadow, Qt::black );
     pal.setColor( QPalette::Inactive, QPalette::Highlight, QColor( 10, 95, 137) );
     pal.setColor( QPalette::Inactive, QPalette::HighlightedText, Qt::white );
 
-    pal.setColor( QPalette::Disabled, QPalette::Foreground, QColor( 128, 128, 128) );
+    pal.setColor( QPalette::Disabled, QPalette::WindowText, QColor( 128, 128, 128) );
     pal.setColor( QPalette::Disabled, QPalette::Button, QColor( 228, 228, 228) );
     pal.setColor( QPalette::Disabled, QPalette::Light, Qt::white );
     pal.setColor( QPalette::Disabled, QPalette::Midlight, Qt::white );
@@ -412,7 +415,7 @@ AboutCfgDesign::AboutCfgDesign( QWidget* parent, const char* name, Qt::WindowFla
     pal.setColor( QPalette::Disabled, QPalette::BrightText, Qt::white );
     pal.setColor( QPalette::Disabled, QPalette::ButtonText, QColor( 128, 128, 128) );
     pal.setColor( QPalette::Disabled, QPalette::Base, Qt::white );
-    pal.setColor( QPalette::Disabled, QPalette::Background, QColor( 222, 226, 246) );
+    pal.setColor( QPalette::Disabled, QPalette::Window, QColor( 222, 226, 246) );
     pal.setColor( QPalette::Disabled, QPalette::Shadow, Qt::black );
     pal.setColor( QPalette::Disabled, QPalette::Highlight, QColor( 10, 95, 137) );
     pal.setColor( QPalette::Disabled, QPalette::HighlightedText, Qt::white );
@@ -461,10 +464,11 @@ void AboutCfgDesign::languageChange()
     const KAboutData kadAboutData = KAboutData::applicationData();
         
     setWindowTitle( tr2i18n( "AboutCfgDesign" ) );
-    TextLabel2->setText( tr2i18n( kadAboutData.displayName().toLatin1() + " configuration" ) );
+        
+    TextLabel2->setText( tr2i18n( ( kadAboutData.displayName() + qsFL1( " configuration" ) ).toLatin1().data() ) );
     TextLabel1->setText( tr2i18n( "Monitoring your motherboard" ) );
-    labelTitle->setText( tr2i18n( kadAboutData.displayName().toLatin1() ) );
-    TextLabel3_2->setText( tr2i18n( "Welcome to the " + kadAboutData.displayName().toLatin1() + " configuration window. Click on the left to select a configuration option." ) );
+    labelTitle->setText( tr2i18n( kadAboutData.displayName().toLatin1().data() ) );
+    TextLabel3_2->setText( tr2i18n( ( qsFL1( "Welcome to the " ) + kadAboutData.displayName() + qsFL1( " configuration window. Click on the left to select a configuration option." ) ).toLatin1().data() ) );
 }
 
 //#include "aboutcfgdesign.moc"

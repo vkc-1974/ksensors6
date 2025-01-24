@@ -44,9 +44,9 @@ Panel::~Panel(){
 
 void Panel::updateFrame()
 {
-   setGroupConf ( "ShowWidget" );
-   panelSolid = getEntryConf ( "panelSolid", false, ksensorsSetting::AutoDefault );
-   panelOpacityValue = getEntryConf ( "panelOpacityValue", -1.0, ksensorsSetting::AutoDefault );
+   setGroupConf ( qsFL1( "ShowWidget" ) );
+   panelSolid = getEntryConf ( qsFL1( "panelSolid" ), false, ksensorsSetting::AutoDefault );
+   panelOpacityValue = getEntryConf ( qsFL1( "panelOpacityValue" ), -1.0, ksensorsSetting::AutoDefault );
    
    setFrameStyle( ( panelSolid ? ( QFrame::Panel|QFrame::Raised ) : QFrame::NoFrame ) );
    
@@ -59,7 +59,7 @@ bool Panel::eventFilter( QObject *o , QEvent *e)
 {
   Q_UNUSED(o);
 
- emit eventReceived(e);
+    Q_EMIT eventReceived(e);
  return false;
 }
 
@@ -73,11 +73,11 @@ void Panel::paintEvent( QPaintEvent *e )
 
    qrRect = rect();
    qrRect.adjust( 0, 0, -1, -1 );   
-   qcRectColor = palette().color( QPalette::Background );
+   qcRectColor = palette().color( QPalette::Window );
    qcRectColor.setAlphaF( ( panelOpacityValue / 100.0 ) );
    
 //   p.setRenderHint ( QPainter::Antialiasing );
-   p.setPen( palette().color( QPalette::Background ) );
+   p.setPen( palette().color( QPalette::Window ) );
    p.setBrush( qcRectColor );
 
    if ( panelSolid )

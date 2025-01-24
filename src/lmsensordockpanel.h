@@ -42,12 +42,12 @@ class LMSensorDockPanel : public KStatusNotifierItem /* KSystemTrayIcon */, publ
 {
 Q_OBJECT
 public:
-	LMSensorDockPanel(Sensor *newSensor=0, ksensorsMain *lmsdKSensors = 0, const QString &name = "");
+	LMSensorDockPanel(Sensor *newSensor = nullptr, ksensorsMain *lmsdKSensors = nullptr, const QString &name = QString() );
 	~LMSensorDockPanel();
 
   void updateMenu( QString qsActionMinRest );
   
-public slots:
+public Q_SLOTS:
 
   void setToolTipValue( QString value );
   void setValue( /* double value, double value1, double value2, double value3, double value4 */ );
@@ -56,7 +56,7 @@ public slots:
   
   void trayIconActivated( bool active, const QPoint &pos );
   
-signals:
+Q_SIGNALS:
     void panelDockConfigChanged();
 
   void mouseEvent(QMouseEvent *e);

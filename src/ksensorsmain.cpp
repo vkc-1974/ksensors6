@@ -18,7 +18,9 @@
 #include "ksensorsmain.h"
 
 #include <qevent.h>
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
 #include <qx11info_x11.h>
+#endif
 #include <qapplication.h>
 
 #include <klocalizedstring.h>
@@ -32,11 +34,15 @@
 
 ksensorsMain::ksensorsMain(QObject *parent, const QString &name): QObject(/* parent,name */)
 {
-  Q_UNUSED(parent);
-  Q_UNUSED(name);
+    Q_UNUSED(parent);
+    Q_UNUSED(name);
 
-  qmContext = 0;
-  qaMinimizeRestore = 0;
+    sensorsCfg = nullptr;
+    sensorsWidget = nullptr;
+    sensorsAlarm = nullptr;
+  
+    qmContext = nullptr;
+    qaMinimizeRestore = nullptr;
    
   idTimer = 0;
   updateInterval = 2000;
@@ -64,7 +70,7 @@ ksensorsMain::~ksensorsMain()
  if(sensorsAlarm) delete sensorsAlarm;
  
  qmContext->deleteLater();
- qmContext = 0;
+ qmContext = nullptr;
 
  if(sensorDGList) delete sensorDGList;
 }
@@ -78,10 +84,10 @@ void ksensorsMain::init()
     createAlarmControl();
     createWidgets();
     createMenu (qmContext, qaMinimizeRestore); 
-    if(!getPar ( "noDockOpt" )) createDockWidgets();
+    if(!getPar ( qsFL1( "noDockOpt" ) ) ) createDockWidgets();
 // createMenu();
 
-    updateSensorsPanelsDocks( "_init_" );
+    updateSensorsPanelsDocks( qsFL1( "_init_" ) );
 }
 
 void ksensorsMain::createMenu ( QMenu *&qmMenu, QAction *&qaMinRest )
@@ -90,43 +96,44 @@ void ksensorsMain::createMenu ( QMenu *&qmMenu, QAction *&qaMinRest )
   
   qmMenu = new QMenu();
 
-  qmMenu->addAction( QIcon::fromTheme( COMPICON ), kadAboutData.displayName() );
+  qmMenu->addAction( QIcon::fromTheme( qsFL1( COMPICON ) ), kadAboutData.displayName() );
   qmMenu->addSeparator();  
-  qmMenu->addAction( QIcon::fromTheme("configure"), i18n("&Configure"), this, SLOT(createConfigWidget() ));
+  qmMenu->addAction( QIcon::fromTheme( qsFL1( "configure") ), i18n( "&Configure" ), this, SLOT(createConfigWidget() ));
   qmMenu->addAction( QIcon ( findIcon ( "harddisk.png" ) ), i18n( "&Save Configuration" ), this, [=]() { this->saveConfig( true ); } );
   qmMenu->addSeparator();
-  qmMenu->addAction( QIcon::fromTheme( COMPICON ), i18n( "&About ") + kadAboutData.displayName().toLatin1(), this, SLOT(showAbout() ));
+  qmMenu->addAction( QIcon::fromTheme( qsFL1( COMPICON ) ), i18n( "&About ") + kadAboutData.displayName(), this, SLOT(showAbout() ));
   qmMenu->addSeparator();
     
-  qaMinRest = qmMenu->addAction(sensorsWidget ? i18n("&Minimize"):i18n("&Restore"), this, SLOT(minimizeRestoreWidget() ));
-  qaMinRest->setEnabled( !getPar ( "noDockOpt" ) );
+  qaMinRest = qmMenu->addAction(sensorsWidget ? i18n("&Close"):i18n("&Restore"), this, SLOT(minimizeRestoreWidget() ));
+  qaMinRest->setEnabled( !getPar ( qsFL1( "noDockOpt" ) ) );
   
-  qmMenu->addAction( QIcon::fromTheme("exit"), i18n("&Exit"), this, SLOT(close() ));
+  qmMenu->addAction( QIcon::fromTheme( qsFL1( "exit" ) ), i18n("&Exit"), this, SLOT(close() ));
 }
 
 void ksensorsMain::createWidgets()
 {
-    setGroupConf ( "General" );
+    setGroupConf ( qsFL1( "General" ) );
 
 // warning, noDock is tested
-    if ( getEntryConf ( "showWidget", false, ksensorsSetting::AutoDefault ) )
-        createShowWidget ( getEntryConf ( "desktop", -1, ksensorsSetting::AutoDefault ) );
+    if ( getEntryConf ( qsFL1( "showWidget" ), false, ksensorsSetting::AutoDefault ) )
+        createShowWidget ( getEntryConf ( qsFL1( "desktop" ), -1, ksensorsSetting::AutoDefault ) );
 }
 
 void ksensorsMain::saveConfig ( bool enabSync )
 {
     qDebug() << "\033[91m" << "qDebug(): ksensorsMain::saveConfig enabSync" << enabSync <<"\033[0m";  
   
-    setGroupConf ( "General" );
-    setEntryConf ( "showWidget", (bool) sensorsWidget );
+    setGroupConf ( qsFL1( "General" ) );
+    setEntryConf ( qsFL1( "showWidget" ), (bool) sensorsWidget );
 
-    if (sensorsWidget) 
+    if (sensorsWidget)
     {
         sensorsWidget->saveGeometry();
-
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
         KWindowInfo winInfo (sensorsWidget->winId(), NET::WMDesktop);
         if ( winInfo.valid() )
-            setEntryConf ( "desktop", winInfo.desktop() );
+            setEntryConf ( qsFL1( "desktop" ), winInfo.desktop() );
+#endif
     }
 
     if ( enabSync )
@@ -159,10 +166,10 @@ void ksensorsMain::updateSensorsStatus ( Updates updatesType, struct T_UpdateDat
             {              
                 if ( sensorDevName.isEmpty() || ( chip->getLongName() ==  sensorDevName ) )
                 {
-                    sensorName = "";
+                    sensorName.clear();
 
                     if ( updatesType & ksensorsMain:: UpdateSensorsList )
-                        sensorDGList->sensorsList.insert ( QString::number ( chip->getClass() ) + "_" + chip->getLongName(), chip) ;
+                        sensorDGList->sensorsList.insert ( QString::number ( chip->getClass() ) + qsFL1( "_" ) + chip->getLongName(), chip) ;
 
                     if ( updatesType & ksensorsMain::ReadConfig )
                     {
@@ -199,7 +206,7 @@ void ksensorsMain::updateSensorsStatus ( Updates updatesType, struct T_UpdateDat
                             {
                                 if ( updatesType & ksensorsMain::ReadConfig )
                                 {
-                                    emit sensor->panelDockConfigChanged();
+                                    Q_EMIT sensor->panelDockConfigChanged();
 
                                     if ( sensorsWidget )
                                         sensorsWidget->updateWidget( sensor->getLongName() );
@@ -221,12 +228,13 @@ void ksensorsMain::updateSensorsStatus ( Updates updatesType, struct T_UpdateDat
         } // for ( QObjectList::ConstIterator it = chips->begin(); it != chips->end(); ++it )
     } // if( chips )
 
-    
+
     if ( updatesType & ksensorsMain::ReadConfig && updateData.sensorName.isEmpty() )
     {
         if ( sensorsWidget )
-            sensorsWidget->updateWidget( "" );
+            sensorsWidget->updateWidget( qsFL1( "" ) );
     }
+
 } // void updateSensorsStatus ( Updates updatesType, struct T_UpdateData &updateData )
 
 void ksensorsMain::createDockWidgets()
@@ -254,7 +262,7 @@ void ksensorsMain::createDockWidgets()
             {
 //              setGroupConf ( sensor->objectName() );
                 setSensorDevGroupConf ( sensor->getShortName(), sensor->getLongName(), sensor->getSubName() );
-                if ( getEntryConf ( "showInDock", false, ksensorsSetting::AutoDefault ) )
+                if ( getEntryConf ( qsFL1( "showInDock" ), false, ksensorsSetting::AutoDefault ) )
                     createDockSensor(sensor);
             }
             else
@@ -269,7 +277,7 @@ void ksensorsMain::createDockWidgets()
     }    
  }
     
- if(countSensors==0) createDockSensor(0);
+ if(countSensors==0) createDockSensor( nullptr );
 }
 
 void ksensorsMain::createAlarmControl()
@@ -290,11 +298,11 @@ void ksensorsMain::updateMenu ( bool enabMinimize )
   QString qsActionText;
   
   
- if(getPar ( "noDockOpt" ) && !enabMinimize)
+ if(getPar ( qsFL1( "noDockOpt" ) ) && !enabMinimize)
    close();
  else
  { 
-    qsActionText = enabMinimize ? i18n("&Minimize") : i18n("&Restore");
+    qsActionText = enabMinimize ? i18n("&Close") : i18n("&Restore");
    
     qaMinimizeRestore->setText( qsActionText );
     
@@ -350,7 +358,14 @@ void ksensorsMain::mouseEventReceived(QMouseEvent *e)
 {
  if(e->type()==QEvent::MouseButtonRelease) {
    if( e->button()==Qt::LeftButton  ) minimizeRestoreWidget();
-   if( e->button()==Qt::RightButton ) qmContext->popup(e->globalPos());
+   if( e->button()==Qt::RightButton )
+   {
+#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
+       qmContext->popup(e->globalPos());
+#else
+       qmContext->popup(e->globalPosition().toPoint());
+#endif
+   }
  }
 }
 
@@ -375,7 +390,7 @@ void ksensorsMain::createDockSensor(Sensor *sensor)
       }
     }
   }
-  const QString &name= sensor ?  sensor->getLongName() : "";
+  const QString &name= sensor ?  sensor->getLongName() : QString();
   LMSensorDockPanel *dock= new LMSensorDockPanel( sensor, this, name );
   connect( dock, SIGNAL(mouseEvent(QMouseEvent *)), this, SLOT(mouseEventReceived(QMouseEvent *)) );
   
@@ -387,7 +402,7 @@ void ksensorsMain::createDockSensor(Sensor *sensor)
 void ksensorsMain::deleteDockSensor(LMSensorDockPanel *sensor)
 {
  delete sensor;
- if(--countSensors==0) createDockSensor(0);
+ if(--countSensors==0) createDockSensor( nullptr );
 }
 
 void ksensorsMain::updateSensorsPanelsDocks( const QString &name )
@@ -398,7 +413,7 @@ void ksensorsMain::updateSensorsPanelsDocks( const QString &name )
     
     ksensorsMain::Updates updatesType;
     
-    if( !name.isEmpty() && name != "General" && name != "_init_" )
+    if( !name.isEmpty() && name != qsFL1( "General" ) && name != qsFL1( "_init_" ) )
     {
 
  Sensor *sensor= sensorDGList->getSensor(name);
@@ -408,7 +423,7 @@ void ksensorsMain::updateSensorsPanelsDocks( const QString &name )
     if ( sensor )
       setSensorDevGroupConf ( sensor->getShortName(), sensor->getLongName(), sensor->getSubName() );
 
-    bool fShow= sensor && getEntryConf ( "showInDock", false, ksensorsSetting::AutoDefault );
+    bool fShow= sensor && getEntryConf ( qsFL1( "showInDock" ), false, ksensorsSetting::AutoDefault );
 
    
    LMSensorDockPanel *dockSensor= findChild<LMSensorDockPanel *>( name );
@@ -416,7 +431,7 @@ void ksensorsMain::updateSensorsPanelsDocks( const QString &name )
      if(dockSensor) deleteDockSensor(dockSensor);
      else           createDockSensor(sensor);
    } else {
-     if(dockSensor!=0)
+     if(dockSensor!= nullptr )
        dockSensor->slotUpdateConfig();
    }
 // }
@@ -425,16 +440,16 @@ void ksensorsMain::updateSensorsPanelsDocks( const QString &name )
 //  else
     {
         updateData.init();
-        updateData.sensorName = ( ( !name.isEmpty() && name != "General" && name != "_init_" ) ? name : "" );
+        updateData.sensorName = ( ( !name.isEmpty() && name != qsFL1( "General" ) && name != qsFL1( "_init_" ) ) ? name : qsFL1( "" ) );
 
         updatesType = ksensorsMain::ReadConfig | ksensorsMain::UpdateIntervalList;
-        if( name == "_init_")
+        if( name == qsFL1( "_init_" ) )
             updatesType |= ksensorsMain::UpdateSensorsList;
 
         updateSensorsStatus ( updatesType, updateData );
 
-        setGroupConf ( "General" );
-        seconds = getSettingUpdateInterval ( "UpdateInterval", -1.0, true );
+        setGroupConf ( qsFL1( "General" ) );
+        seconds = getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, true );
         updateInterval = seconds * 1000;
         updateIntervalTimer = updateInterval;
 

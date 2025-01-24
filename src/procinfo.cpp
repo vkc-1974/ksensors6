@@ -17,6 +17,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include "sensor.h"
 #include "procinfo.h"
 
 #include <stdio.h>
@@ -140,7 +141,7 @@ char buf[512];
 
  if(read_file("/proc/stat", buf, sizeof(buf)) <= 0) return false;
 
- sscanf(buf, "cpu %u %u %u %u",user,nice,system,idle);
+ sscanf(buf, "cpu %i %i %i %i",user,nice,system,idle);
 
  return true;
 }
@@ -170,7 +171,7 @@ bool result;
 
    numFreqVal = 0;
    freqVal = 0.0;
-   value = "Unknown";
+   value = qsFL1( "Unknown" );
 
  result= false;
  if( (fp= fopen("/proc/cpuinfo","r")) ) {
@@ -179,7 +180,7 @@ bool result;
      if(!strncmp(name,buffer,strlen(name))) {
         ptr= strchr(buffer,':');
         if(ptr) {
-          value= (const char *)(ptr+2);
+          value= qsFL1( (ptr+2) );
           value = value.trimmed();
           
           if ( enabFreq )
@@ -200,7 +201,7 @@ bool result;
    if ( enabFreq )
    {
       if ( numFreqVal > 0 )
-         value = QString( "%1" ).arg ( ( freqVal / numFreqVal ), 0, 'f', -1, ' ' );
+         value = QString( qsFL1( "%1" ) ).arg ( ( freqVal / numFreqVal ), 0, 'f', -1, QChar::fromLatin1( ' ' ) );
    }
  }
  return result;
@@ -208,7 +209,7 @@ bool result;
 
 void  adjustString(QString &str,int maxlen)
 {
-int i= str.indexOf('(');
+int i= str.indexOf( QChar::fromLatin1( '(' ) );
 
  str.truncate(maxlen);
  if(i>=0) str.truncate(i);

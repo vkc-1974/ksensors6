@@ -30,13 +30,13 @@ class I8KSensorsList : public SensorsList  {
 Q_OBJECT
 public:
 
-  I8KSensorsList(QObject *parent, const char * name);
+  I8KSensorsList(QObject *parent, const QString &name );
   ~I8KSensorsList();
 
 
   static bool I8KAvailable();
 
-public slots:
+public Q_SLOTS:
 
   void updateSensors ( bool enabUpdate ) override;
 

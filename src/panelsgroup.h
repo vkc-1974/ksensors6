@@ -31,11 +31,11 @@ class PanelsGroup : public QObject  {
 Q_OBJECT
 public:
 
- PanelsGroup(QWidget *widget, QObject *parent=0, const char *name=0) { Q_UNUSED(widget); Q_UNUSED(parent); Q_UNUSED(name); };
+ PanelsGroup(QWidget *widget, QObject *parent = nullptr, const QString &name = QString() ) { Q_UNUSED(widget); Q_UNUSED(parent); Q_UNUSED(name); };
  	~PanelsGroup() {};
 
 
-public slots:
+public Q_SLOTS:
 
 };
 

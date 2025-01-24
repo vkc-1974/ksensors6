@@ -264,7 +264,7 @@ read_alias_file (const char *fname, int fname_len)
       while (isspace ((unsigned char) cp[0]))
 	++cp;
 
-      /* A leading '#' signals a comment line.  */
+      /* A leading '#' Q_SIGNALS a comment line.  */
       if (cp[0] != '\0' && cp[0] != '#')
 	{
 	  alias = cp++;

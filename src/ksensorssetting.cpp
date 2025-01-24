@@ -14,6 +14,8 @@
  *                                                                         *
  ***************************************************************************/
 
+#include "sensor.h"
+
 #include "ksensorssetting.h"
 
 #include <kconfig.h>
@@ -47,25 +49,25 @@ ksensorsSetting::~ksensorsSetting()
 void ksensorsSetting::getDefaultPalette (QPalette &pal)
 {
     pal.setColor ( QPalette::Base, Qt::white );
-    pal.setColor ( QPalette::Background, Qt::white );
+    pal.setColor ( QPalette::Window, Qt::white );
     pal.setColor ( QPalette::Light, Qt::white );
     pal.setColor ( QPalette::Dark, Qt::black );
-    pal.setColor ( QPalette::Foreground, Qt::black );
+    pal.setColor ( QPalette::WindowText, Qt::black );
     pal.setColor ( QPalette::Text, Qt::black ); 
 }
 
 bool ksensorsSetting::getPalette ( QPalette &pal, const QString &name, bool returnDefault )
 {
-    setGroupConf ( !name.isEmpty() ? name : "General" );
+    setGroupConf ( !name.isEmpty() ? name : qsFL1( "General" ) );
 
-    if ( getEntryConf ( "PaletteActive", false, ksensorsSetting::AutoDefault ))
+    if ( getEntryConf ( qsFL1( "PaletteActive" ), false, ksensorsSetting::AutoDefault ))
     {
-        pal.setColor ( QPalette::Base, getEntryConf ("ColorBackground", QColor(), ksensorsSetting::AutoDefault) );
-        pal.setColor ( QPalette::Background, getEntryConf ("ColorBackground", QColor(), ksensorsSetting::AutoDefault) );
-        pal.setColor ( QPalette::Light, getEntryConf ("ColorBackground", QColor(), ksensorsSetting::AutoDefault) );
-        pal.setColor ( QPalette::Dark, getEntryConf ("ColorShadow", QColor(), ksensorsSetting::AutoDefault) );
-        pal.setColor ( QPalette::Foreground, getEntryConf ("ColorValue", QColor(), ksensorsSetting::AutoDefault) );
-        pal.setColor ( QPalette::Text, getEntryConf ("ColorTitle", QColor(), ksensorsSetting::AutoDefault) );
+        pal.setColor ( QPalette::Base, getEntryConf ( qsFL1( "ColorBackground" ), QColor(), ksensorsSetting::AutoDefault) );
+        pal.setColor ( QPalette::Window, getEntryConf ( qsFL1( "ColorBackground" ), QColor(), ksensorsSetting::AutoDefault) );
+        pal.setColor ( QPalette::Light, getEntryConf ( qsFL1( "ColorBackground" ), QColor(), ksensorsSetting::AutoDefault) );
+        pal.setColor ( QPalette::Dark, getEntryConf ( qsFL1( "ColorShadow" ), QColor(), ksensorsSetting::AutoDefault) );
+        pal.setColor ( QPalette::WindowText, getEntryConf ( qsFL1( "ColorValue" ), QColor(), ksensorsSetting::AutoDefault) );
+        pal.setColor ( QPalette::Text, getEntryConf ( qsFL1( "ColorTitle" ), QColor(), ksensorsSetting::AutoDefault) );
 
         return true;
     }
@@ -97,9 +99,9 @@ double ksensorsSetting::getSettingUpdateInterval ( const QString &key, double dM
 
     if ( returnDefault )
     {        
-        if ( kcgConfig.name() != "General" && ( qFuzzyIsNull ( ( value - dCheckDefault ) ) || qFuzzyIsNull ( value ) ) )
+        if ( kcgConfig.name() != qsFL1( "General" ) && ( qFuzzyIsNull ( ( value - dCheckDefault ) ) || qFuzzyIsNull ( value ) ) )
         {
-            kcgConfigGen = kscpConfig->group ( "General" );
+            kcgConfigGen = kscpConfig->group ( qsFL1( "General" ) );
             value = kcgConfigGen.readEntry ( key, dCheckDefault );
         }
 
@@ -155,7 +157,7 @@ void ksensorsSetting::setSensorDevGroupConf ( const QString &shortName, const QS
 
         if ( !qsConfSubName.isEmpty() && !subName.isEmpty() && qsConfSubName != subName )
         {
-            kcgConfigShortOld = kscpConfig->group ( longName + "_old" );
+            kcgConfigShortOld = kscpConfig->group ( longName + qsFL1( "_old" ) );
             
             kcgConfig.copyTo ( &kcgConfigShortOld );
             kcgConfig.deleteGroup();
@@ -169,11 +171,11 @@ void ksensorsSetting::setSensorDevGroupConf ( const QString &shortName, const QS
 
 void ksensorsSetting::setPar ( const QString &name,  const bool value )
 {
-    if ( name == "isAutoStartOpt" )
+    if ( name == qsFL1( "isAutoStartOpt" ) )
         isAutoStartOpt = value;
-    else if ( name == "noDockOpt" )
+    else if ( name == qsFL1( "noDockOpt" ) )
         noDockOpt = value;
-    else if ( name == "showSplashOpt" )
+    else if ( name == qsFL1( "showSplashOpt" ) )
         showSplashOpt = value;
 }
 
@@ -185,11 +187,11 @@ bool ksensorsSetting::getPar ( const QString &name )
 {
     bool value = false;
 
-    if ( name == "isAutoStartOpt" )
+    if ( name == qsFL1( "isAutoStartOpt" ) )
         value = isAutoStartOpt;
-    else if ( name == "noDockOpt" )
+    else if ( name == qsFL1( "noDockOpt" ) )
         value = noDockOpt;
-    else if ( name == "isAutoStartOpt" )
+    else if ( name == qsFL1( "isAutoStartOpt" ) )
         value = isAutoStartOpt;
 
     return value;
@@ -215,8 +217,8 @@ bool ksensorsSetting::getEntryConf ( const QString &key, bool bDefault, Type typ
 
     if ( type == Type::AutoDefault )
     {
-        qslTrueList << "AutoStart" << "showWidget" << "windowsSolid";
-        qslFalseList << "show" << "showInDock" << "panelSolid" << "PaletteActive";
+        qslTrueList << qsFL1( "AutoStart" ) << qsFL1( "showWidget" ) << qsFL1( "windowsSolid" );
+        qslFalseList << qsFL1( "show" ) << qsFL1( "showInDock" ) << qsFL1( "panelSolid" ) << qsFL1( "PaletteActive" );
 
         if ( qslTrueList.indexOf (key) >= 0  )
             bDefault = true;
@@ -226,9 +228,9 @@ bool ksensorsSetting::getEntryConf ( const QString &key, bool bDefault, Type typ
 
     value =  kcgConfig.readEntry ( key, bDefault );
 
-    if ( kcgConfig.name() == "General" )
+    if ( kcgConfig.name() == qsFL1( "General" ) )
     {
-        if ( key == "showWidget" )
+        if ( key == qsFL1( "showWidget" ) )
         {
             if ( noDockOpt )
                 value = true;
@@ -244,11 +246,11 @@ int ksensorsSetting::getEntryConf ( const QString &key, int iDefault, Type type 
 
     if ( type == Type::AutoDefault )
     {
-        if ( key == "desktop" )
+        if ( key == qsFL1( "desktop" ) )
             iDefault = 0;
-        else if ( key == "Alarm" )
+        else if ( key == qsFL1( "Alarm" ) )
             iDefault = Actions::acNothing;
-        else if ( key == "PanelsSize" )
+        else if ( key == qsFL1( "PanelsSize" ) )
             iDefault = 64;
     }
 
@@ -256,7 +258,7 @@ int ksensorsSetting::getEntryConf ( const QString &key, int iDefault, Type type 
 
 //  if ( kcgConfig.name() == "General" )
     {
-        if ( key == "desktop" )
+        if ( key == qsFL1( "desktop" ) )
         {
             if ( noDockOpt )
                 value = 0;
@@ -273,9 +275,9 @@ double ksensorsSetting::getEntryConf ( const QString &key, double dDefault, Type
     
     if ( type == Type::AutoDefault )
     {
-        if ( key == "UpdateInterval" )
+        if ( key == qsFL1( "UpdateInterval" ) )
             dDefault = 5.0;
-        else if ( key == "panelOpacityValue" || key == "windowsOpacityValue" )
+        else if ( key == qsFL1( "panelOpacityValue" ) || key == qsFL1( "windowsOpacityValue" ) )
             dDefault = 100.0;
     }
 
@@ -283,28 +285,28 @@ double ksensorsSetting::getEntryConf ( const QString &key, double dDefault, Type
 
 //  if ( kcgConfig.name() == "ShowWidget" )
     {
-        if ( key == "panelOpacityValue" )
+        if ( key == qsFL1( "panelOpacityValue" ) )
         {
-            qsValue = getEntryConf ( "panelSolid", "empty", Type::Default );
+            qsValue = getEntryConf ( qsFL1( "panelSolid" ), qsFL1( "empty" ), Type::Default );
 
-            if ( qsValue == "empty" )
+            if ( qsValue == qsFL1( "empty" ) )
             {
-                if ( getEntryConf ( "panelSolid", false, Type::AutoDefault ) )
-                    qsValue = 100.0;
+                if ( getEntryConf ( qsFL1( "panelSolid" ), false, Type::AutoDefault ) )
+                    value = 100.0;
                 else
-                    qsValue = 70.0;
+                    value = 70.0;
             }
         }
-        else if ( key == "windowsOpacityValue" )
+        else if ( key == qsFL1( "windowsOpacityValue" ) )
         {
-            qsValue = getEntryConf ( "windowsSolid", "empty", Type::Default );
+            qsValue = getEntryConf ( qsFL1( "windowsSolid" ), qsFL1( "empty" ), Type::Default );
 
-            if ( qsValue == "empty" )
+            if ( qsValue == qsFL1( "empty" ) )
             {
-                if ( getEntryConf ( "windowsSolid", false, Type::AutoDefault ) )
-                    qsValue = 100.0;
+                if ( getEntryConf ( qsFL1( "windowsSolid" ), false, Type::AutoDefault ) )
+                    value = 100.0;
                 else
-                    qsValue = 70.0;
+                    value = 70.0;
             }
         }
     }
@@ -316,10 +318,10 @@ QString ksensorsSetting::getEntryConf ( const QString &key, QString qsDefault, T
 {
     if ( type == Type::AutoDefault )
     {
-        if ( key == "AlarmSound" )
-            qsDefault = "ksensors_alert.wav";
-        else if ( key == "Scale" )
-            qsDefault = "C";
+        if ( key == qsFL1( "AlarmSound" ) )
+            qsDefault = qsFL1( "ksensors_alert.wav" );
+        else if ( key == qsFL1( "Scale" ) )
+            qsDefault = qsFL1( "C" );
     }
 
     return  ( kcgConfig.readEntry ( key, qsDefault ) );
@@ -329,13 +331,13 @@ QColor ksensorsSetting::getEntryConf ( const QString &key, QColor qcDefault, Typ
 {
     if ( type == Type::AutoDefault )
     {
-        if ( key == "colorNormal" )
+        if ( key == qsFL1( "colorNormal" ) )
             qcDefault = QColor ( Qt::darkGreen );
-        else if ( key == "colorAlarm" )
+        else if ( key == qsFL1( "colorAlarm" ) )
             qcDefault = QColor ( Qt::red );
-        else if ( key == "ColorBackground" )
+        else if ( key == qsFL1( "ColorBackground" ) )
             qcDefault = QColor ( Qt::white );
-        else if ( key == "ColorShadow" || key == "ColorValue" || key == "ColorTitle")
+        else if ( key == qsFL1( "ColorShadow" ) || key == qsFL1( "ColorValue" ) || key == qsFL1( "ColorTitle" ) )
             qcDefault = QColor ( Qt::black );
     }
 
@@ -347,7 +349,7 @@ QPoint ksensorsSetting::getEntryConf ( const QString &key, QPoint qpDefault, Typ
 {
     if ( type == Type::AutoDefault )
     {
-        if ( key == "showPos" )
+        if ( key == qsFL1( "showPos" ) )
             qpDefault = QPoint (-1, -1);
     }
 
@@ -358,7 +360,7 @@ QRect ksensorsSetting::getEntryConf ( const QString &key, QRect qrDefault, Type 
 {
     if ( type == Type::AutoDefault )
     {
-        if ( key == "geometry" )
+        if ( key == qsFL1( "geometry" ) )
             qrDefault = QRect ( 32, 32, 64*4, 64*3 );
     }
 

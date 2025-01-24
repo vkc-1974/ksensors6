@@ -38,15 +38,15 @@ public:
 	~Panel();
 
   inline const QColor &getColorTitle() { return palette().color ( QPalette::Text ); };
-  inline const QColor &getColorValue() { return palette().color ( QPalette::Foreground ); };
+  inline const QColor &getColorValue() { return palette().color ( QPalette::WindowText ); };
 
   void updateFrame();
 
-public slots:
+public Q_SLOTS:
 
  virtual void updateInfo(){};
 
-signals:
+Q_SIGNALS:
 
   void eventReceived(QEvent *);
 

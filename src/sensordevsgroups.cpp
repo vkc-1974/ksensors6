@@ -69,7 +69,7 @@ bool sensorDevsGroups::initSensors()
 #endif
  int err= sensors_init(fp);
  if(err) {
-   qWarning(kadAboutData.displayName().toLatin1() + " error: sensors_init fail, error code %d",err);
+   qWarning( ( kadAboutData.displayName() + qsFL1( " error: sensors_init fail, error code %d" ) ).toLatin1().data(), err );
    return false;
  }
 #if SENSORS_API_VERSION < 0x400 /* libsensor 3 code */
@@ -99,19 +99,19 @@ void sensorDevsGroups::createLMSensors()
 
 void sensorDevsGroups::createHDSensors()
 {
- HDSensorsList *disks= new HDSensorsList(this,"Disks");
+ HDSensorsList *disks= new HDSensorsList(this, qsFL1( "Disks" ) );
  if(disks->count()==0) delete disks;
 }
 
 void sensorDevsGroups::createI8KSensors()
 {
  if(I8KSensorsList::I8KAvailable())
-   (void) new I8KSensorsList(this,"I8KSensors");
+   (void) new I8KSensorsList(this, qsFL1( "I8KSensors" ) );
 }
 
 void sensorDevsGroups::createSysSensors()
 {
-  (void) new SYSSensorsList( this,"System" );
+  (void) new SYSSensorsList( this, qsFL1( "System" ) );
 }
 
 #if SENSORS_API_VERSION < 0x400 /* libsensor 3 code */
@@ -161,7 +161,7 @@ const QObjectList *sensorDevsGroups::getSensorsChips()
 Sensor *sensorDevsGroups::getSensor( const QString &name )
 {
  int     index= count();
- Sensor *sensor= 0;
+ Sensor *sensor = nullptr;
  while(--index>=0 && !sensor) {
     sensor= getSensorsChip(index)->getSensor(name);
  }
