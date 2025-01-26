@@ -49,7 +49,6 @@ flatpak install --user flatpak/ksensors5_5.flatpak
 
 
 # for qt 6 and kde 6
-# (it is still partly under development.)
 
 flatpak install --user flatpak/ksensors5_6.flatpak
 
@@ -156,7 +155,7 @@ cd ksensors-xxx
 
 # remove cmake cache
 
-rm -rf CMakeFiles CMakeCache.txt .cmake build locale
+rm -rf CMakeFiles CMakeCache.txt .cmake build locale src/CMakeFiles
 
 # remove flatpak cache
 

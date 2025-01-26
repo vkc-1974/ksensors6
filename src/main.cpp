@@ -25,6 +25,9 @@
 #include "ksensorssplash.h"
 #include "ksensorsmain.h"
 
+Q_DECLARE_LOGGING_CATEGORY(qlcMain)
+Q_LOGGING_CATEGORY(qlcMain, "ks5.Main")
+
 static const char *description = "A nice lmsensors frontend for KDE";
 
 int main(int argc, char *argv[])
@@ -33,7 +36,7 @@ int main(int argc, char *argv[])
         qputenv( "QT_QPA_PLATFORM", "xcb" );
 
     if (!qEnvironmentVariableIsSet ( "QT_LOGGING_RULES" ))
-        qputenv( "QT_LOGGING_RULES", "*.debug=true;qt.*=false;kf.*=false" );
+        qputenv( "QT_LOGGING_RULES", "*.debug=true;ks5.*=false;qt.*=false;kf.*=false" );
 
 
 //  QString appPath = QApplication::applicationDirPath();
@@ -43,7 +46,7 @@ int main(int argc, char *argv[])
     qdAppPath = QDir();
     appPath = qdAppPath.absoluteFilePath ( qsFL1( argv[0] ) );
 
-//    qDebug() << "\033[91m" << "qDebug(): main appPath" << appPath <<"\033[0m";
+    qCDebug(qlcMain) << "\033[91m" << "main appPath" << appPath <<"\033[0m";
 
     int posFind = appPath.indexOf ( qsFL1( "/src" ) );
 
@@ -62,9 +65,9 @@ int main(int argc, char *argv[])
             if (!qsPath.isEmpty())
                 qsPath.append ( ":" );
               qsPath.append ( *dir );
-        } */
+        }
 
-//      qDebug() << "\033[91m" << "qDebug(): main qsPath" << qsPath <<"\033[0m";
+        qCDebug(qlcMain) << "\033[91m" << "main qsPath" << qsPath <<"\033[0m"; */
 
 
         QString qsPath, qsAppPathStd;

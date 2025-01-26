@@ -15,6 +15,7 @@ finish-args:
   - --share=ipc
   - --nosocket=wayland
   - --socket=x11
+  - --socket=pulseaudio
 #  - --socket=session-bus
   - --talk-name=org.kde.StatusNotifierWatcher
   - --talk-name=org.freedesktop.Flatpak
@@ -22,7 +23,7 @@ finish-args:
   - --filesystem=xdg-config
   - --filesystem=xdg-data/flatpak/app
   - --filesystem=xdg-data/flatpak/exports
-  - --filesystem=xdg-run/pipewire-0
+#  - --filesystem=xdg-run/pipewire-0
   - --filesystem=/tmp
 modules:
   - name: lm_sensors

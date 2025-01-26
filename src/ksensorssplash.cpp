@@ -20,21 +20,18 @@
 #include "sensor.h"
 
 #include <qapplication.h>
-#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-#include <qdesktopwidget.h>
-#endif
+#include <qscreen.h>
 #include <qstandardpaths.h>
 #include <qdebug.h>
 
-
 #include "ksensorssplash.h"
-
 
 KSensorsSplash::KSensorsSplash(QWidget *parent, const QString &name ) :
     QWidget(parent /* ,name, WStyle_NoBorder | WStyle_Customize | WDestructiveClose | WStyle_StaysOnTop */ )
 {
    Q_UNUSED(name);
    
+   QSize qsScreen;
    QPixmap pm;
  
    idTimer = 0;
@@ -45,12 +42,10 @@ KSensorsSplash::KSensorsSplash(QWidget *parent, const QString &name ) :
    pal.setBrush(QPalette::Window, QBrush( pm ));
    setPalette(pal); 
 
-#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-   setGeometry( QApplication::desktop()->width ()/2-pm.width()/2,
-                QApplication::desktop()->height()/2-pm.height()/2,
-                pm.width(),pm.height()
-               );
-#endif
+   qsScreen = QGuiApplication::primaryScreen()->size();
+
+   setGeometry( qsScreen.width ()/2-pm.width()/2, qsScreen.height()/2-pm.height()/2, pm.width(),pm.height() );
+
    show();
    if ( !idTimer )
       idTimer = startTimer( 4000 );

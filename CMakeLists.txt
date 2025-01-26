@@ -70,6 +70,7 @@ find_package(Qt${KS_QTVERSION} ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS
     Core
     Widgets
     Gui
+    Multimedia
     ${KS_QT_PACKAGE}
 )
 
@@ -86,11 +87,11 @@ find_package(KF${KS_QTVERSION} ${KF_MIN_VERSION} REQUIRED COMPONENTS
 #                     cmake_print_variables(QT_MIN_VERSION)
 #                     cmake_print_variables(KF_MIN_VERSION)
 #                     cmake_print_variables(QT_MAJOR_VERSION)
-###                     cmake_print_variables(KF_MAJOR_VERSION)
+#                     cmake_print_variables(KF_MAJOR_VERSION)
 #                     message(FATAL_ERROR "--- STOP ---")
-if(KS_QTVERSION STREQUAL "5")
-    find_package(Phonon4Qt${QT_MAJOR_VERSION} REQUIRED)
-endif()
+### if(KS_QTVERSION STREQUAL "5")
+###    find_package(Phonon4Qt${QT_MAJOR_VERSION} REQUIRED)
+### endif()
 find_package(Gettext REQUIRED)
 find_library(SENSORS_LIBRARY NAMES sensors REQUIRED)
 find_program(HDDTEMP_PROGRAM NAMES hddtemp REQUIRED)

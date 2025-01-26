@@ -22,13 +22,17 @@
 
 #include <qobject.h>
 #include <qstring.h>
-#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-#include <phonon/audiooutput.h>
-#include <phonon/mediaobject.h>
-#endif
+// #include <phonon/audiooutput.h>
+// #include <phonon/mediaobject.h>
+#include <qmediaplayer.h>
+#include <qaudiooutput.h>
+#include <qloggingcategory.h>
+
 #include "ksensorssetting.h"
 
 #include "sensordevsgroups.h"
+
+Q_DECLARE_LOGGING_CATEGORY(qlcLMSensorsAlarms)
 
 /**
   *@original author Miguel Novas
@@ -51,9 +55,10 @@ private:
 
   int     sensorCount;
   QString soundPlay;
-#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-  static Phonon::MediaObject *media;
-#endif
+
+//    static Phonon::MediaObject *media;
+    static QMediaPlayer *media;
+
   int idTimer;
 
   static void runCommand( const QString &str );

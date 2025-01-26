@@ -10,8 +10,7 @@ ksensors5 is a lmsensors and hddtemp frontend, you must install and configure lm
 By manually configuring the loading of the ' drivetemp ' kernel module, lmsensors is able
 to detect the temperature of the disks (and you can avoid using hddtemp).
 
-ksensors5 uses qt 5 and kde 5 libraries.
-(also 6, it still partially under development.)
+ksensors5 uses qt 5 and kde 5 libraries (also 6)
 
 
 INFO

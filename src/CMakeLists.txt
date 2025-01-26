@@ -115,12 +115,14 @@ endif()
 string(REGEX MATCH "^([a-z]+)\\.([a-z]+)\\.([a-z]+)" COMPID_MATCH ${COMPID})
 set(COMPDOM ${CMAKE_MATCH_2}.${CMAKE_MATCH_1})
 
+
+target_compile_features(ksensors_bin PRIVATE cxx_std_20)
+
 target_compile_definitions(ksensors_bin PRIVATE -DCOMPVERS="${KSENSORS_VERSION}")
 target_compile_definitions(ksensors_bin PRIVATE -DCOMPNAME="${CMAKE_PROJECT_NAME}")
 target_compile_definitions(ksensors_bin PRIVATE -DCOMPICON="${COMPICON}")
 target_compile_definitions(ksensors_bin PRIVATE -DCOMPDOM="${COMPDOM}")
 target_compile_definitions(ksensors_bin PRIVATE -DCOMPID="${COMPID}")
-
 
 add_library(set-ksensors-flags INTERFACE)
 target_compile_options(set-ksensors-flags INTERFACE -O0)
@@ -133,9 +135,9 @@ set(KS_LIBRARIES
 
 if(KS_QTVERSION STREQUAL "5")
     set(KS_LIBRARIES
-        KF${QT_MAJOR_VERSION}::Notifications
         Qt${QT_MAJOR_VERSION}::X11Extras
-	Phonon::phonon4qt${QT_MAJOR_VERSION}
+        KF${QT_MAJOR_VERSION}::Notifications
+###	Phonon::phonon4qt${QT_MAJOR_VERSION}
     )
 endif()
 
@@ -143,6 +145,7 @@ target_link_libraries( ksensors_bin PRIVATE set-ksensors-flags
     Qt${QT_MAJOR_VERSION}::Core
     Qt${QT_MAJOR_VERSION}::Widgets
     Qt${QT_MAJOR_VERSION}::Gui
+    Qt${QT_MAJOR_VERSION}::Multimedia
     KF${QT_MAJOR_VERSION}::CoreAddons
     KF${QT_MAJOR_VERSION}::WidgetsAddons
     KF${QT_MAJOR_VERSION}::DBusAddons
@@ -173,7 +176,7 @@ install(FILES ksensors5ui.rc DESTINATION ${KDE_INSTALL_KXMLGUIDIR}/${CMAKE_PROJE
 install(PROGRAMS ksensors5.desktop DESTINATION ${KDE_INSTALL_APPDIR} )
 install(FILES ksensors5.desktop DESTINATION ${KDE_INSTALL_AUTOSTARTDIR} )
 install(FILES ${ksensors_bin_ICON} DESTINATION ${KDE_INSTALL_DATADIR}/${CMAKE_PROJECT_NAME}/icons)
-install(FILES ${ksensors_bin_SOUND} DESTINATION ${KDE_INSTALL_SOUNDDIR}/${CMAKE_PROJECT_NAME})
+install(FILES ${ksensors_bin_SOUND} DESTINATION ${KDE_INSTALL_DATADIR}/${CMAKE_PROJECT_NAME}/sounds)
 install(FILES ${PROJECT_SOURCE_DIR}/doc/en/index.docbook DESTINATION ${KDE_INSTALL_DOCBUNDLEDIR}/en/${CMAKE_PROJECT_NAME})
 
 

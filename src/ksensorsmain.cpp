@@ -18,9 +18,7 @@
 #include "ksensorsmain.h"
 
 #include <qevent.h>
-#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-#include <qx11info_x11.h>
-#endif
+#include <kwindowinfo.h>
 #include <qapplication.h>
 
 #include <klocalizedstring.h>
@@ -99,7 +97,7 @@ void ksensorsMain::createMenu ( QMenu *&qmMenu, QAction *&qaMinRest )
   qmMenu->addAction( QIcon::fromTheme( qsFL1( COMPICON ) ), kadAboutData.displayName() );
   qmMenu->addSeparator();  
   qmMenu->addAction( QIcon::fromTheme( qsFL1( "configure") ), i18n( "&Configure" ), this, SLOT(createConfigWidget() ));
-  qmMenu->addAction( QIcon ( findIcon ( "harddisk.png" ) ), i18n( "&Save Configuration" ), this, [=]() { this->saveConfig( true ); } );
+  qmMenu->addAction( QIcon ( findIcon ( "harddisk.png" ) ), i18n( "&Save Configuration" ), this, [=, this]() { this->saveConfig( true ); } );
   qmMenu->addSeparator();
   qmMenu->addAction( QIcon::fromTheme( qsFL1( COMPICON ) ), i18n( "&About ") + kadAboutData.displayName(), this, SLOT(showAbout() ));
   qmMenu->addSeparator();
@@ -129,11 +127,10 @@ void ksensorsMain::saveConfig ( bool enabSync )
     if (sensorsWidget)
     {
         sensorsWidget->saveGeometry();
-#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
+
         KWindowInfo winInfo (sensorsWidget->winId(), NET::WMDesktop);
         if ( winInfo.valid() )
             setEntryConf ( qsFL1( "desktop" ), winInfo.desktop() );
-#endif
     }
 
     if ( enabSync )
@@ -330,7 +327,7 @@ void ksensorsMain::createShowWidget(int desktop)
  if(!sensorsWidget)  {
    sensorsWidget= new LMSensorsWidget(sensorDGList);
    connect( sensorsWidget, SIGNAL(rightMouseClicked(QMouseEvent *)), this, SLOT(mouseEventReceived(QMouseEvent *)) );
-   connect( sensorsWidget, &LMSensorsWidget::destroyed, this, [=]() { this->updateMenu ( false ); } );
+   connect( sensorsWidget, &LMSensorsWidget::destroyed, this, [=, this]() { this->updateMenu ( false ); } );
  }
  if ((desktop != 0) && (desktop <= KX11Extras::numberOfDesktops())) KX11Extras::setOnDesktop(sensorsWidget->winId(), desktop);
  sensorsWidget->show();

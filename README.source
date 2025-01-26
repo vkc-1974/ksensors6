@@ -18,21 +18,22 @@ CONFIGURE, COMPILING, INSTALL
 
 # to compile using qt 5 and kde 5 libraries
 
-# - qt5-qtbase-devel qt5-qtx11extras-devel
+# - qt5-qtbase-devel qt5-qtmultimedia-devel qt5-qtx11extras-devel
+
 # - kf5-kcoreaddons-devel kf5-kwidgetsaddons-devel kf5-kdbusaddons-devel kf5-ki18n-devel
 # - kf5-kxmlgui-devel kf5-kwindowsystem-devel kf5-knotifications-devel
-# - phonon-qt5-devel
+# - phonon-qt5-devel (unused)
 # - lm_sensors-devel hddtemp
 # - cmake-data
 
 
 # to compile using qt 6 and kde 6 libraries
 
-# - qt6-qtbase-devel
+# - qt6-qtbase-devel qt6-qtmultimedia-devel
 
 # - kf6-kcoreaddons-devel kf6-kwidgetsaddons-devel kf6-kdbusaddons-devel kf6-ki18n-devel
 # - kf6-kxmlgui-devel kf6-kwindowsystem-devel kf6-kstatusnotifieritem-devel
-# - phonon-qt6-devel
+# - phonon-qt6-devel (unused)
 # - lm_sensors-devel hddtemp
 # - cmake-data
 
@@ -46,7 +47,7 @@ cd ksensors5-xxx
 
 # remove cmake cache
 
-rm -rf CMakeFiles CMakeCache.txt .cmake build locale
+rm -rf CMakeFiles CMakeCache.txt .cmake build locale src/CMakeFiles
 
 # cmake configure
 
@@ -55,7 +56,6 @@ rm -rf CMakeFiles CMakeCache.txt .cmake build locale
 cmake ./ -DKS_QTVERSION=5
 
 # to compile using qt 6 and kde 6 libraries
-# (it is still partly under development.)
 
 cmake ./ -DKS_QTVERSION=6
 
@@ -78,11 +78,11 @@ make uninstall
 
 
 
-# DEBUG CONFIGURE, COMPILING VERBOSE COMPILING, ...
+# DEBUG CONFIGURE, COMPILING VERBOSE COMPILING, DEBUG LOG, ...
 
 # remove cache
 
-rm -rf CMakeFiles CMakeCache.txt .cmake build locale
+rm -rf CMakeFiles CMakeCache.txt .cmake build locale src/CMakeFiles
 
 # debug cmake configure (add -DKS_QTVERSION ... )
 
@@ -92,6 +92,54 @@ cmake -S ./ -B build --trace-source=CMakeLists.txt --trace-expand
 
 make VERBOSE=1
 
+
+# debug log
+
+export QT_LOGGING_RULES="*.debug=true;ks5.*=true;qt.*=false;kf.*=false"
+
 # program run
 
 src/bin/ksensors5
+
+
+
+# GIT
+
+# git repository init
+
+git init
+
+git config user.name ........
+git config user.email ........
+git status
+
+# object ignored
+
+git ls-files . --ignored --exclude-standard --others
+
+# object untracked
+
+git ls-files . --exclude-standard --others
+
+# add and commit
+
+git add .
+
+git commit -m 'Initial project.'
+
+# configure remte
+
+git remote remove origin
+git remote add origin .............
+git config branch.master.merge refs/heads/master
+
+# push
+
+git push origin master
+
+
+# miscellaneous, do not use
+
+git branch
+git config --global init.defaultBranch master
+git push --set-upstream master master
