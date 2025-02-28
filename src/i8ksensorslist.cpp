@@ -21,7 +21,9 @@
 
 #include "i8ksensorslist.h"
 
+#include "general.h"
 #include "procinfo.h"
+
 
 I8KSensorsList::I8KSensorsList(QObject *parent, const QString &name ): SensorsList(parent,name)
 {

@@ -24,9 +24,9 @@
 // #include <qobjcoll.h>
 #include <qstringlist.h>
 
+#include "sensor.h"
 #include "ksensorssetting.h"
 
-#include <sensor.h>
 
 /**
   *@original author Miguel Novas

@@ -17,11 +17,13 @@
  *                                                                         *
  ***************************************************************************/
 
-#include "sensorslist.h"
-#include "lmsensorswidget.h"
-
 #include <qcoreevent.h>
 #include <qdebug.h>
+
+#include "general.h"
+#include "lmsensorswidget.h"
+#include "sensorslist.h"
+
 
 SensorsList::SensorsList(QObject *parent, const QString &name)
                                   : QObject(/* parent */ /* ,name */)
@@ -111,7 +113,7 @@ void SensorsList::setSensorUpdateInterval( double seconds )
     }
 }
 
-double SensorsList::getSensorUpdateInterval ( bool enabSec)
+double SensorsList::getSensorUpdateInterval( bool enabSec )
 {
     return ( sensorUpdateInterval / ( enabSec ? 1000.0 : 1.0 ) );
 }
@@ -127,7 +129,7 @@ void SensorsList::readConfig()
     {
         minSensorUpdateInterval = getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, true );
         minConfUpdateInterval = getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), 5.0, false );
-        if ( ( minConfUpdateInterval - minSensorUpdateInterval ) < std::numeric_limits<double>::epsilon() )
+        if ( doubleCompare( minConfUpdateInterval,  minSensorUpdateInterval ) < 0 )
             minConfUpdateInterval = 0.0;
         else
             minSensorUpdateInterval = minConfUpdateInterval;

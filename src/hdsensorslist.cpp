@@ -20,13 +20,16 @@
 #include <dirent.h>
 #include <sys/types.h>
 #include <stdlib.h>
+
 #include <qstringlist.h>
-#include <klocalizedstring.h>
+
 #include <qregularexpression.h>
 #include <qdebug.h>
 #include <qfile.h>
 
-#include "sensor.h"
+#include <klocalizedstring.h>
+
+#include "general.h"
 #include "hdsensorslist.h"
 
 

@@ -26,14 +26,12 @@
 #include "ksensorssetting.h"
 
 #include "sensordevsgroups.h"
-#include "lmsensorpanel.h"
+#include "sensorpanel.h"
 #include "syssensorslist.h"
 
 /**
   *@original author Miguel Novas
   */
-
-class InfoPanels;
 
 class LMSensorsWidget : public QWidget, public ksensorsSetting
 {
@@ -43,7 +41,7 @@ public:
 	LMSensorsWidget(sensorDevsGroups *lsensors,QWidget *parent = nullptr, const QString &name = QString() );
 	~LMSensorsWidget();
 
-    void updateWidget( const QString &name );
+    void updateWidget( const QString &name, bool withChange );
         
     void saveGeometry();
   
@@ -68,8 +66,13 @@ private:
   sensorDevsGroups  *sensors;
   SYSSensorsList *sysPanels;
 
-  QWidget    *childDraging;
-  int         panelsSize;
+  QLabel *qlMess;
+
+  int gaugeSize;
+  int chartWidth;
+  int chartHeight;
+  
+  QWidget    *childDraging;  
   QPoint			origMousePt;
 
   bool windowsSolid;

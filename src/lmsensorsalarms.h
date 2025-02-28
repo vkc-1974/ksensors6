@@ -26,13 +26,11 @@
 // #include <phonon/mediaobject.h>
 #include <qmediaplayer.h>
 #include <qaudiooutput.h>
-#include <qloggingcategory.h>
 
 #include "ksensorssetting.h"
 
 #include "sensordevsgroups.h"
 
-Q_DECLARE_LOGGING_CATEGORY(qlcLMSensorsAlarms)
 
 /**
   *@original author Miguel Novas

@@ -10,6 +10,7 @@ set(ksensors_bin_SRCS
     aboutcfgdesign.cpp
 #    cpupanel.cpp
 #    cputimepanel.cpp
+    general.cpp
     generalcfg.cpp
     generalcfgdesign.cpp
     hdsensorslist.cpp
@@ -23,7 +24,7 @@ set(ksensors_bin_SRCS
     ksensorscfg.cpp
     lmsensor.cpp
     lmsensordockpanel.cpp
-    lmsensorpanel.cpp
+    sensorpanel.cpp
     lmsensorsalarms.cpp
     lmsensorscfg.cpp
     lmsensorscfgdesign.cpp
@@ -47,12 +48,14 @@ set(ksensors_bin_SRCS
 #    systemcfg.cpp
 #    systemcfgdesign.cpp
 #    uptimepanel.cpp
+    qlchart.cpp
 )
 
 set(ksensors_bin_h_MOC
     aboutcfgdesign.h
 #    cpupanel.h
 #    cputimepanel.h
+    general.h
     generalcfgdesign.h
     generalcfg.h
     hdsensorslist.h
@@ -66,7 +69,7 @@ set(ksensors_bin_h_MOC
     ksensorscfg.h
     lmsensordockpanel.h
     lmsensor.h
-    lmsensorpanel.h
+    sensorpanel.h
     lmsensorsalarms.h
     lmsensorscfgdesign.h
     lmsensorscfg.h
@@ -89,6 +92,7 @@ set(ksensors_bin_h_MOC
 #    systemcfgdesign.h
 #    systemcfg.h
 #    uptimepanel.h
+    qlchart.h
 )
 
 
@@ -104,7 +108,7 @@ set_target_properties(ksensors_bin PROPERTIES RUNTIME_OUTPUT_DIRECTORY bin)
 #                    message(FATAL_ERROR "--- STOP ---")
 
 
-set(COMPID org.kde.${CMAKE_PROJECT_NAME})
+set(COMPID sourceforge.net.${CMAKE_PROJECT_NAME})
 set(COMPICON ${CMAKE_PROJECT_NAME})
 
 if(DEFINED ENV{FLATPAK_ID})
@@ -146,6 +150,7 @@ target_link_libraries( ksensors_bin PRIVATE set-ksensors-flags
     Qt${QT_MAJOR_VERSION}::Widgets
     Qt${QT_MAJOR_VERSION}::Gui
     Qt${QT_MAJOR_VERSION}::Multimedia
+    Qt${QT_MAJOR_VERSION}::Charts
     KF${QT_MAJOR_VERSION}::CoreAddons
     KF${QT_MAJOR_VERSION}::WidgetsAddons
     KF${QT_MAJOR_VERSION}::DBusAddons

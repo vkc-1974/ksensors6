@@ -14,8 +14,6 @@
  *                                                                         *
  ***************************************************************************/
 
-#include "generalcfg.h"
-
 #include <qgroupbox.h>
 #include <qlayout.h>
 #include <qpushbutton.h>
@@ -25,6 +23,10 @@
 #include "lmsensorswidget.h"
 #include "ksensorsmain.h"
 #include "klocalizedstring.h"
+
+#include "general.h"
+#include "generalcfg.h"
+
 
 GeneralCfg::GeneralCfg( ksensorsMain *kmMainIn, QWidget *parent, const QString &name) : GeneralCfgDesign(parent,name)
 {
@@ -51,17 +53,23 @@ GeneralCfg::~GeneralCfg(){
 
 void GeneralCfg::applyGeneralChanges()
 {  
-    QString panelSizeText;
+    QString qsGaugeSize, qsChartWidth, qsChartHeight;
   
   palPanelCfg->savePalette();
    
-    panelSizeText = qcbPanelSize->currentText();  
-    panelSizeText.replace ( QRegularExpression( qsFL1( " x .*" ) ), qsFL1( "" ) );
-    if ( panelSizeText.toInt() <= 0 )
-        panelSizeText = qsFL1( "64" );
+    qsGaugeSize = qcbGaugeSize->currentData( ( Qt::UserRole + 1 ) ).toString();
+    if ( qsGaugeSize.toInt() <= 0 ) qsGaugeSize = qsFL1( "64" );
+    
+    qsChartWidth = qcbChartWidth->currentData( ( Qt::UserRole + 1 ) ).toString();
+    if ( qsChartWidth.toInt() <= 0 ) qsChartWidth = qsFL1( "96" );
+
+    qsChartHeight = qcbChartHeight->currentData( ( Qt::UserRole + 1 ) ).toString();
+    if ( qsChartHeight.toInt() <= 0 ) qsChartHeight = qsFL1( "96" );
     
     setGroupConf ( qsFL1( "ShowWidget" ) );  
-    setEntryConf ( qsFL1( "PanelsSize" ), panelSizeText.toInt() );
+    setEntryConf ( qsFL1( "PanelsSize" ), qsGaugeSize.toInt() );
+    setEntryConf ( qsFL1( "chartWidth" ), qsChartWidth.toInt() );
+    setEntryConf ( qsFL1( "chartHeight" ), qsChartHeight.toInt() );
     setEntryConf ( qsFL1( "panelSolid" ), qcbPanelSolid->isChecked() );
     setEntryConf ( qsFL1( "panelOpacityValue" ), qdsbPanelOpacityValue->value() );
     setEntryConf ( qsFL1( "windowsSolid" ), qcbWindowsSolid->isChecked() );
@@ -79,18 +87,19 @@ void GeneralCfg::applyPreferencesChanges()
 
 void GeneralCfg::readGeneralInfo()
 {
-    int panelSize; 
-    QString panelSizeText;
+    int gaugeSize, chartWidth, chartHeight;
 
     palPanelCfg->readPalette( qsFL1( "" ), qsFL1( "" ), qsFL1( "" ) );
 
     setGroupConf ( qsFL1( "ShowWidget" ) );
-    panelSize = getEntryConf ( qsFL1( "PanelsSize" ), -1, ksensorsSetting::AutoDefault );
+    gaugeSize = getEntryConf ( qsFL1( "PanelsSize" ), -1, ksensorsSetting::AutoDefault );
+    chartWidth = getEntryConf ( qsFL1( "chartWidth" ), -1, ksensorsSetting::AutoDefault );
+    chartHeight = getEntryConf ( qsFL1( "chartHeight" ), -1, ksensorsSetting::AutoDefault );
 
-    panelSizeText.clear();;
-    panelSizeText.append ( QString::number( panelSize ) ).append ( qsFL1( " x " ) ).append ( QString::number ( panelSize ) );
-     
-    qcbPanelSize->setCurrentText( tr2i18n ( panelSizeText.toLatin1().data() ) );
+    qcbGaugeSize->setCurrentIndex( qcbGaugeSize->findData ( QString::number( gaugeSize ), ( Qt::UserRole + 1 ) ) );
+    qcbChartWidth->setCurrentIndex( qcbChartWidth->findData ( QString::number( chartWidth ), ( Qt::UserRole + 1 ) ) );
+    qcbChartHeight->setCurrentIndex( qcbChartHeight->findData ( QString::number( chartHeight ), ( Qt::UserRole + 1 ) ) );
+    
 
     bool panelSolid = getEntryConf ( qsFL1( "panelSolid" ), false, ksensorsSetting::AutoDefault );
     qcbPanelSolid->setChecked( panelSolid );
@@ -150,7 +159,7 @@ void GeneralCfg::slotApplyChanges()
       break;
     }
     
-    kmMain->updateSensorsPanelsDocks ( qsFL1( "General" ) );
+    kmMain->updateSensorsPanelsDocks ( qsFL1( "General" ), false );
 }
 
 void GeneralCfg::showEvent ( QShowEvent *event )

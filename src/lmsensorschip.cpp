@@ -22,7 +22,9 @@
 #include <sys/stat.h>
 #include <sensors/sensors.h>
 
+#include "general.h"
 #include "lmsensorschip.h"
+
 
 //****************************************************************************
 // Public methods

@@ -1,4 +1,4 @@
-/***************************************************************************                          
+/***************************************************************************
     file:           ksensorsmain.h
     description:    ksensors main
     begin:          09/06/2024
@@ -29,7 +29,7 @@
 #include "ksensorssetting.h"
 
 #include "sensordevsgroups.h"
-#include "lmsensorpanel.h"
+#include "sensorpanel.h"
 #include "lmsensorswidget.h"
 #include "lmsensordockpanel.h"
 #include "lmsensorsalarms.h"
@@ -52,26 +52,45 @@ class ksensorsMain : public QObject, public ksensorsSetting
 public:
     enum Update 
     {
-//          = 0x00000000,
-        GlobalTimer = 0x00000001,
-        ReadConfig = 0x00000002,
-        UpdateIntervalList = 0x00000004,
-        UpdateSensorsList = 0x00000008
-//          = 0x00000010,
-//          = 0x00000012       
+        Default = 0x00000000,
+        Initialize = 0x00000001,
+        GlobalTimer = 0x00000002,
+        ReadConfig = 0x00000004,
+        UpdateIntervalList = 0x00000008,
+        UpdateSensorsList = 0x00000010,
+        UpdateMeterSizeList = 0x00000020
+//                    = 0x00000040
     };
 
     Q_DECLARE_FLAGS(Updates, Update)
 
     struct T_UpdateData
     {
+        bool withChange;
+
+        int genUpdateInterval;
+        int genGaugeSize;
+        int genChartWidth;
+        int genChartHeight;
+
         QString sensorName;
         QList<int> updateIntervalList;
+        QList<int> meterSizeWidthList;
+        QList<int> meterSizeHeightList;
 
         void init()
         {
+            withChange = false;
+
+            genUpdateInterval = 0;
+            genGaugeSize = 0;
+            genChartWidth = 0;
+            genChartHeight = 0;
+
             sensorName.clear();
             updateIntervalList.clear();
+            meterSizeWidthList.clear();
+            meterSizeHeightList.clear();
         }
     };
 
@@ -81,12 +100,12 @@ public:
   void init();
   void createMenu ( QMenu *&qmMenu, QAction *&qaMinRest );
 
-  sensorDevsGroups *getSensorDGList();
-  
+    sensorDevsGroups *getSensorDGList();
+
 public Q_SLOTS:
   void saveConfig ( bool enabSync );	
 
-    void updateSensorsPanelsDocks( const QString &name );
+    void updateSensorsPanelsDocks( const QString &name,bool withChange );
 
 protected Q_SLOTS:
 
@@ -110,11 +129,13 @@ private:
   QMenu *qmContext;
   QAction *qaMinimizeRestore;
 
-  int idTimer;
-  int updateInterval;
-  int updateIntervalTimer;
-  
-  void updateSensorsStatus ( Updates updatesType, struct T_UpdateData &updateData );
+    int idTimer;
+    int updateInterval;
+    int updateIntervalTimer;
+
+    void updateConfig ( Updates updatesType, struct T_UpdateData &updateData );
+    void updateSensorsConfig ( Updates updatesType, struct T_UpdateData &updateData );
+
   void createWidgets();
   void createDockWidgets();  
   void createDockSensor(Sensor *sensor);
@@ -122,7 +143,7 @@ private:
   void createShowWidget(int desktop=0);
   void createAlarmControl();
 
-  int maxCommonDivisor ( QList<int> &intList );
+  void maxCommonDivisor ( QList<int> &iList, int &iMaxCommDiv, int &iMin, int &iMax );
   
   void timerEvent( QTimerEvent * ) override;
 };

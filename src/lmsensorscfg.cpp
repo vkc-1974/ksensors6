@@ -15,13 +15,6 @@
  *                                                                         *
  ***************************************************************************/
 
-#include "lmsensorscfg.h"
-
-#include "lmsensorsalarms.h"
-#include "lmsensorpanel.h"
-#include "lmsensordockpanel.h"
-#include "lmsensorswidget.h"
-
 #include <qcolor.h>
 // #include <qlistbox.h>
 #include <qlineedit.h>
@@ -40,6 +33,14 @@
 #include <kcolorbutton.h>
 #include <klocalizedstring.h>
 #include <kaboutapplicationdialog.h>
+
+#include "general.h"
+#include "lmsensorsalarms.h"
+#include "sensorpanel.h"
+#include "lmsensordockpanel.h"
+#include "lmsensorswidget.h"
+#include "lmsensorscfg.h"
+
 
 // LMSensorsCfg::LMSensorsCfg ( QFrame *page, SensorsList *lsensors,QWidget *parent, const char *name) : LMSensorsCfgDesign ( lsensors, parent,name /* ,Qt::WDestructiveClose */)
 
@@ -155,6 +156,7 @@ void LMSensorsCfg::readSensorsList()
 void LMSensorsCfg::readSensorInfo(int index)
 {
     QString qsHeader;
+    QString qsShowType;
     KPageWidgetItem *kpwiKSensorsCfg;
 
  if(index<0) return;
@@ -247,7 +249,10 @@ void LMSensorsCfg::readSensorInfo(int index)
     setSensorDevGroupConf ( curSensor->getShortName(), curSensor->getLongName(), curSensor->getSubName() );
     colorAlarm->setColor ( getEntryConf ( qsFL1( "colorAlarm" ), QColor(), ksensorsSetting::AutoDefault ) );
     colorNormal->setColor ( getEntryConf ( qsFL1( "colorNormal" ), QColor(), ksensorsSetting::AutoDefault ) );
-    checkShow->setChecked ( getEntryConf ( qsFL1( "show" ), false, ksensorsSetting::AutoDefault ) );
+    
+    qsShowType = getEntryConf ( qsFL1( "show" ), qsFL1( "false" ), ksensorsSetting::AutoDefault );        
+    qcbShowType->setCurrentIndex( qcbShowType->findData ( qsShowType, ( Qt::UserRole + 1 ) ) );
+
     checkShowInDock->setChecked ( checkShowInDock->isEnabled() && getEntryConf ( qsFL1( "showInDock" ), false, ksensorsSetting::AutoDefault ) );  
 
     editLaunch->setText( getEntryConf ( qsFL1( "AlarmCommand" ), QString(), ksensorsSetting::AutoDefault ) );
@@ -283,10 +288,19 @@ void LMSensorsCfg::readPreferencesInfo()
 
 void LMSensorsCfg::applySensorChanges()
 {
+    bool withChange;
+
+    QString qsShowType;
+
+    withChange = false;
+
  if(!curSensor) return;
 
  const QString sName( curSensor->getLongName() );
- // Apply sensor configuration
+
+  // Apply sensor configuration
+    qsShowType = qcbShowType->currentData( ( Qt::UserRole + 1 ) ).toString();
+  
  curSensor->setDescription(editDescription->text());
  curSensor->setCompensation(editSum->text().toDouble());
  curSensor->setMultiplicator(editMul->text().toDouble());
@@ -294,7 +308,7 @@ void LMSensorsCfg::applySensorChanges()
  curSensor->setValueMax(editMaxValue->currentText().toDouble());
  curSensor->setValueMin(editMinValue->currentText().toDouble());
  curSensor->setMonitorized(
-                            checkShow->isChecked()       ||
+                            qsShowType != qsFL1( "false" ) ||
                             checkShowInDock->isChecked() ||
                             !radioAlarm1->isChecked()
                           );
@@ -304,7 +318,9 @@ void LMSensorsCfg::applySensorChanges()
     setEntryConf ( qsFL1( "ShortName" ),  curSensor->getShortName() );
     setEntryConf ( qsFL1( "SubName" ),  curSensor->getSubName() );    
  // Apply show in main window configuration
-    setEntryConf ( qsFL1( "show" ), checkShow->isChecked() );
+    if ( setEntryConf ( qsFL1( "show" ), qcbShowType->currentData( ( Qt::UserRole + 1 ) ).toString() ) )
+        withChange = true;
+
  // Apply dock configuration 
     setEntryConf ( qsFL1( "showInDock" ), checkShowInDock->isChecked() );
     setEntryConf ( qsFL1( "colorNormal" ), colorNormal->color() );
@@ -328,7 +344,7 @@ void LMSensorsCfg::applySensorChanges()
                 applySensorAlarmConfig(sensor);
 
                 sensor->writeConfig();
-                kmMain->updateSensorsPanelsDocks ( sensor->getLongName() );
+                kmMain->updateSensorsPanelsDocks ( sensor->getLongName(), false );
             }
             else
                 break;
@@ -339,7 +355,7 @@ void LMSensorsCfg::applySensorChanges()
         applySensorAlarmConfig(curSensor);
 
         curSensor->writeConfig();
-        kmMain->updateSensorsPanelsDocks ( curSensor->getLongName() );
+        kmMain->updateSensorsPanelsDocks ( curSensor->getLongName(), withChange );
     }
 
  // This line must always be at the end of the method
@@ -391,7 +407,7 @@ void LMSensorsCfg::applyPreferencesChanges()
     setSensorDevGroupConf ( sensorsList->getShortName(), sensorsList->getLongName(), sensorsList->getSubName() );
     sensorsList->setSensorUpdateInterval( getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), updateInterval, true ) );
     
-    kmMain->updateSensorsPanelsDocks ( sensorsList->getLongName() );
+    kmMain->updateSensorsPanelsDocks ( sensorsList->getLongName(), false );
 }
 
 

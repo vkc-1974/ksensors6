@@ -1,0 +1,75 @@
+==================================================================
+KSensors5 https://sourceforge.net/projects/ksensors5/
+author    Giuseppe Della Bianca <giusdbg@gmail.com>
+==================================================================
+
+# INTRODUCTION
+
+Please read README file.
+
+
+
+# install and configure lm_sensors and hddtemp packages from system's package manager
+
+
+# RPM INSTALLATION
+
+# unpack the ksensors5 source
+
+tar -jxvf ksensors5-xxx.tar.bz2
+
+cd ksensors5
+
+
+# for qt 5 and kde 5
+
+rpm -ivh package/rpm/ksensors5_5-x.x.x-x.fcxx.x86_64.rpm
+
+
+# for qt 6 and kde 6
+
+rpm -ivh package/rpm/ksensors5_6-x.x.x-x.fcxx.x86_64.rpm
+
+
+
+
+# CREATING THE RPM PACKAGE
+
+# install this packages from system's package manager
+
+# see the package list in the same section of README.source
+
+
+# set up rpm build
+
+dnf install fedora-packager rpmdevtools gcc
+
+rpmdev-setuptree
+
+
+# set up ksensors5 source code
+
+cd ~/rpmbuild/SOURCES/
+
+cp ksensors5-x.x.x-x.tar.bz2 ./
+
+
+# unpack the ksensors5 rpm spec file
+
+tar -jxvf ksensors5-x.x.x-x.tar.bz2 "*.spec"
+
+
+# create the rpm package for qt 5 and kde 5
+
+rpmbuild -ba ksensors5/ksensors5_5.spec
+
+# create the rpm package for qt 6 and kde 6
+
+rpmbuild -ba ksensors5/ksensors5_6.spec
+
+
+# the rpm package
+
+cd ~/rpmbuild/RPMS/x86_64/
+
+ls -l ksensors5-x.x.x-x.*

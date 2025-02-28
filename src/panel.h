@@ -37,11 +37,15 @@ public:
 	Panel(QWidget *parent, const QString &name);
 	~Panel();
 
+    QString &getShowType() { return ( qsShowType ); };
+        
   inline const QColor &getColorTitle() { return palette().color ( QPalette::Text ); };
   inline const QColor &getColorValue() { return palette().color ( QPalette::WindowText ); };
 
+    void resizePanel( int gaugeSize, int chartWitdh, int chartHeight );
+  
   void updateFrame();
-
+  
 public Q_SLOTS:
 
  virtual void updateInfo(){};
@@ -58,6 +62,8 @@ protected:
 
   void paintEvent( QPaintEvent *e ) override;
 
+    QString qsShowType;
+  
 private:
 
   bool panelSolid;

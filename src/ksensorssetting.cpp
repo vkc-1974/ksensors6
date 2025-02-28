@@ -14,15 +14,23 @@
  *                                                                         *
  ***************************************************************************/
 
-#include "sensor.h"
-
-#include "ksensorssetting.h"
-
 #include <kconfig.h>
 
-bool ksensorsSetting::isAutoStartOpt = false;
+#include "general.h"
+#include "ksensorssetting.h"
+
+
+bool ksensorsSetting::autoStartOpt = false;
 bool ksensorsSetting::noDockOpt = false;
 bool ksensorsSetting::showSplashOpt = false;
+bool ksensorsSetting::chartTestOpt = false;
+
+int ksensorsSetting::incrWidthSizeGlob = -1;
+int ksensorsSetting::incrHeightSizeGlob = -1;
+int ksensorsSetting::minWidthSizeGlob = -1;
+int ksensorsSetting::maxWidthSizeGlob = -1;
+int ksensorsSetting::minHeightSizeGlob = -1;
+int ksensorsSetting::maxHeightSizeGlob = -1;
 
 /***************************************************************************
     constructor
@@ -111,8 +119,8 @@ double ksensorsSetting::getSettingUpdateInterval ( const QString &key, double dM
 
     if ( qFuzzyIsNull ( ( value - dCheckDefault ) ) )
         value = 0.0;
-    
-    if ( ( value - dMinimum  ) < -std::numeric_limits<double>::epsilon() )
+
+    if ( doubleCompare( value, dMinimum  ) < 0 )
         value = dMinimum;
 
     return value;
@@ -169,31 +177,93 @@ void ksensorsSetting::setSensorDevGroupConf ( const QString &shortName, const QS
     set the parameter
  ***************************************************************************/
 
-void ksensorsSetting::setPar ( const QString &name,  const bool value )
+void ksensorsSetting::setPar ( QCommandLineParser &parser )
 {
-    if ( name == qsFL1( "isAutoStartOpt" ) )
-        isAutoStartOpt = value;
-    else if ( name == qsFL1( "noDockOpt" ) )
+    QString optName, parName;
+    QStringList qslOptNames;
+
+    qslOptNames = parser.optionNames();
+
+    for ( QStringList::iterator it = qslOptNames.begin(); it != qslOptNames.end(); ++it )    
+    {
+        parName = optName = *it;
+        parName.append( qsFL1( "opt" ) );
+        setPar ( parName,  parser.isSet( optName ) );
+    }
+}
+
+void ksensorsSetting::setPar ( const QString &name, const bool value )
+{
+    if ( name == qsFL1( "autostartopt" ) )
+        autoStartOpt = value;
+    else if ( name == qsFL1( "nodockopt" ) )
         noDockOpt = value;
-    else if ( name == qsFL1( "showSplashOpt" ) )
+    else if ( name == qsFL1( "showsplashopt" ) )
         showSplashOpt = value;
+    else if ( name == qsFL1( "charttestopt" ) )
+        chartTestOpt = value;
+}
+
+void ksensorsSetting::setPar ( const QString &name, const int value )
+{
+    if ( name == qsFL1( "incrwidthsizeglob" ) )
+        incrWidthSizeGlob = value;
+    else if ( name == qsFL1( "incrheightsizeglob" ) )
+        incrHeightSizeGlob = value;
+    else if ( name == qsFL1( "minwidthsizeglob" ) )
+        minWidthSizeGlob = value;
+    else if ( name == qsFL1( "maxwidthsizeglob" ) )
+        maxWidthSizeGlob = value;
+    else if ( name == qsFL1( "minheightsizeglob" ) )
+        minHeightSizeGlob = value;
+    else if ( name == qsFL1( "maxheightsizeglob" ) )
+        maxHeightSizeGlob = value;
 }
 
 /***************************************************************************
     get the parameter
  ***************************************************************************/
 
-bool ksensorsSetting::getPar ( const QString &name )
+bool ksensorsSetting::getPar ( const QString &name, bool bDefault )
 {
-    bool value = false;
+    bool value;
 
-    if ( name == qsFL1( "isAutoStartOpt" ) )
-        value = isAutoStartOpt;
-    else if ( name == qsFL1( "noDockOpt" ) )
+    value = bDefault;
+
+    if ( name == qsFL1( "autostartopt" ) )
+        value = autoStartOpt;
+    else if ( name == qsFL1( "nodockopt" ) )
         value = noDockOpt;
-    else if ( name == qsFL1( "isAutoStartOpt" ) )
-        value = isAutoStartOpt;
+    else if ( name == qsFL1( "showsplashopt" ) )
+        value = showSplashOpt;
+    else if ( name == qsFL1( "charttestopt" ) )
+        value = chartTestOpt;
 
+    return value;
+}
+
+int ksensorsSetting::getPar ( const QString &name, int iDefault )
+{
+    int value;
+
+    value = iDefault;
+
+    if ( name == qsFL1( "incrwidthsizeglob" ) )
+        value = incrWidthSizeGlob;
+    else if ( name == qsFL1( "incrheightsizeglob" ) )
+        value = incrHeightSizeGlob;
+    else if ( name == qsFL1( "minwidthsizeglob" ) )
+        value = minWidthSizeGlob;
+    else if ( name == qsFL1( "maxwidthsizeglob" ) )
+        value = maxWidthSizeGlob;
+    else if ( name == qsFL1( "minheightsizeglob" ) )
+        value = minHeightSizeGlob;
+    else if ( name == qsFL1( "maxheightsizeglob" ) )
+        value = maxHeightSizeGlob;
+
+    if ( value <= 0 )
+        value = iDefault;
+    
     return value;
 }
 
@@ -226,7 +296,7 @@ bool ksensorsSetting::getEntryConf ( const QString &key, bool bDefault, Type typ
             bDefault = false;
     }
 
-    value =  kcgConfig.readEntry ( key, bDefault );
+    value = kcgConfig.readEntry ( key, bDefault );
 
     if ( kcgConfig.name() == qsFL1( "General" ) )
     {
@@ -235,6 +305,12 @@ bool ksensorsSetting::getEntryConf ( const QString &key, bool bDefault, Type typ
             if ( noDockOpt )
                 value = true;
         }
+    }
+
+    if ( key == qsFL1 ( "monitorize" ) )
+    {
+        if ( !value )
+            value = kcgConfig.readEntry ( qsFL1 ( "show" ), "false" ) != qsFL1 ( "false" );
     }
 
     return  value;
@@ -252,6 +328,8 @@ int ksensorsSetting::getEntryConf ( const QString &key, int iDefault, Type type 
             iDefault = Actions::acNothing;
         else if ( key == qsFL1( "PanelsSize" ) )
             iDefault = 64;
+        else if ( key == qsFL1( "chartWidth" ) || key == qsFL1( "chartHeight" ) )
+            iDefault = 96;
     }
 
     value = kcgConfig.readEntry ( key, iDefault );
@@ -311,20 +389,32 @@ double ksensorsSetting::getEntryConf ( const QString &key, double dDefault, Type
         }
     }
 
-    return  value;
+    return value;
 } // double getEntryConf ( const QString &key, double dDefault, Type type );
 
 QString ksensorsSetting::getEntryConf ( const QString &key, QString qsDefault, Type type )
 {
+    QString qsValue;
+    
     if ( type == Type::AutoDefault )
     {
-        if ( key == qsFL1( "AlarmSound" ) )
+        if ( key == qsFL1( "show" ) )
+            qsDefault = qsFL1( "false" );
+        else if ( key == qsFL1( "AlarmSound" ) )
             qsDefault = qsFL1( "ksensors_alert.wav" );
         else if ( key == qsFL1( "Scale" ) )
             qsDefault = qsFL1( "C" );
     }
 
-    return  ( kcgConfig.readEntry ( key, qsDefault ) );
+    qsValue = kcgConfig.readEntry ( key, qsDefault );
+
+    if ( key == qsFL1( "show" ) )
+    {
+        if ( qsValue == qsFL1( "true" ) )
+            qsValue = qsFL1( "gauge" );
+    }
+
+    return qsValue;
 } // QString getEntryConf ( const QString &key, QString qsDefault, Type type )
 
 QColor ksensorsSetting::getEntryConf ( const QString &key, QColor qcDefault, Type type )
@@ -371,42 +461,84 @@ QRect ksensorsSetting::getEntryConf ( const QString &key, QRect qrDefault, Type 
     set the config entry value
  ***************************************************************************/
 
-void ksensorsSetting::setEntryConf ( const QString &key, const bool value )
+bool ksensorsSetting::setEntryConf ( const QString &key, const bool value )
 {
-     kcgConfig.writeEntry ( key, value );
-}
+    bool withChange;
 
-void ksensorsSetting::setEntryConf ( const QString &key, const int value )
-{
+    withChange = value != kcgConfig.readEntry ( key, value );
+
     kcgConfig.writeEntry ( key, value );
+
+    return withChange;
 }
 
-void ksensorsSetting::setEntryConf ( const QString &key, const double value, double dDefault, Type type )
+bool ksensorsSetting::setEntryConf ( const QString &key, const int value )
 {
+    bool withChange;
+
+    withChange = value != kcgConfig.readEntry ( key, value );
+
+    kcgConfig.writeEntry ( key, value );
+
+    return withChange;
+}
+
+bool ksensorsSetting::setEntryConf ( const QString &key, const double value, double dDefault, Type type )
+{
+    bool withChange;
+
+    withChange = value != kcgConfig.readEntry ( key, value );
+
     if ( type == Type::DeleteDefault && value == dDefault )
         kcgConfig.deleteEntry ( key );
     else    
         kcgConfig.writeEntry ( key, value );
+
+    return withChange;
 }
 
-void ksensorsSetting::setEntryConf ( const QString &key, const QString &value )
+bool ksensorsSetting::setEntryConf ( const QString &key, const QString &value )
 {
+    bool withChange;
+
+    withChange = value != kcgConfig.readEntry ( key, value );
+
     kcgConfig.writeEntry ( key, value );
+
+    return withChange;
 }
 
-void ksensorsSetting::setEntryConf ( const QString &key, const QColor &value )
+bool ksensorsSetting::setEntryConf ( const QString &key, const QColor &value )
 {
+    bool withChange;
+
+    withChange = value != kcgConfig.readEntry ( key, value );
+
     kcgConfig.writeEntry ( key, value );
+
+    return withChange;
 }
 
-void ksensorsSetting::setEntryConf ( const QString &key, const QPoint &value )
+bool ksensorsSetting::setEntryConf ( const QString &key, const QPoint &value )
 {
+    bool withChange;
+
+    withChange = value != kcgConfig.readEntry ( key, value );
+
     kcgConfig.writeEntry ( key, value );
+
+    return withChange;
 }
 
-void ksensorsSetting::setEntryConf ( const QString &key, const QRect &value )
+bool ksensorsSetting::setEntryConf ( const QString &key, const QRect &value )
 {
+    bool withChange;
+
+    withChange = value != kcgConfig.readEntry ( key, value );
+
     kcgConfig.writeEntry ( key, value );
+
+    return withChange;
 }
 
 /***************************************************************************

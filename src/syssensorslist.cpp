@@ -16,8 +16,10 @@
 
 #include <klocalizedstring.h>
 
-#include "syssensorslist.h"
+#include "general.h"
 #include "procinfo.h"
+#include "syssensorslist.h"
+
 
 SYSSensorsList::SYSSensorsList( QObject *parent, const QString &name ): SensorsList( parent, name )
 {

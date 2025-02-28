@@ -8,8 +8,6 @@
 ** WARNING! All changes made in this file will be lost!
 ****************************************************************************/
 
-#include "aboutcfgdesign.h"
-
 #include <qvariant.h>
 #include <qframe.h>
 #include <qlabel.h>
@@ -20,10 +18,12 @@
 #include <qpixmap.h>
 #include <qapplication.h>
 
-#include "sensor.h"
-
 #include <kcolorbutton.h>
 #include <kaboutdata.h>
+
+
+#include "general.h"
+#include "aboutcfgdesign.h"
 
 
 static const char* const img0_aboutcfgdesign[] = { 

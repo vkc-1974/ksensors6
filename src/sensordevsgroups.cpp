@@ -15,8 +15,6 @@
  *                                                                         *
  ***************************************************************************/
 
-#include "sensordevsgroups.h"
-
 #include <stdio.h>
 
 #include <unistd.h>
@@ -30,6 +28,10 @@
 #include <qdebug.h>
 
 #include <kaboutdata.h>
+
+#include "general.h"
+#include "sensordevsgroups.h"
+
 
 //****************************************************************************
 // Public methods

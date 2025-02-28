@@ -68,8 +68,7 @@ public:
     QComboBox* editMinValue;
     QLineEdit* editSum;
     QWidget* tab_3;
-    QGroupBox* GroupBox13;
-    QCheckBox* checkShow;
+
     QGroupBox* boxPanelPalette;
     QWidget* tab_4;
     QGroupBox* GroupBox14;
@@ -100,6 +99,10 @@ public:
     QSlider* SliderUpdateTime;
 
 protected:
+    QGroupBox* qgbShowType;
+    QComboBox *qcbShowType;
+    
+    
     QGridLayout* LMSensorsCfgDesignLayout;
     QGridLayout* tabLayout;
     QGridLayout* tabLayout_2;
@@ -135,6 +138,9 @@ protected Q_SLOTS:
 
     void slotUpdateTimeSliderValue( int value );
     void slotUpdateTimeSpinValue( double value );
+
+private:
+    void addShowType();
 };
 
 #endif // LMSENSORSCFGDESIGN_H

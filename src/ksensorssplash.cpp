@@ -17,14 +17,13 @@
  *                                                                         *
  ***************************************************************************/
 
-#include "sensor.h"
-
 #include <qapplication.h>
 #include <qscreen.h>
-#include <qstandardpaths.h>
 #include <qdebug.h>
 
+#include "general.h"
 #include "ksensorssplash.h"
+
 
 KSensorsSplash::KSensorsSplash(QWidget *parent, const QString &name ) :
     QWidget(parent /* ,name, WStyle_NoBorder | WStyle_Customize | WDestructiveClose | WStyle_StaysOnTop */ )

@@ -1,4 +1,4 @@
-/***************************************************************************                          
+/***************************************************************************
     file:           generalcfgdesign.h
     description:    general configuration design
     begin:          09/06/2024
@@ -42,53 +42,58 @@ public:
     GeneralCfgDesign( QWidget* parent = nullptr, const QString &name = QString(), Qt::WindowFlags fl = Qt::Widget );
     ~GeneralCfgDesign();
 
-    QTabWidget *qtwMain;    
-    QWidget *qwAppea;
+    QGroupBox* boxGeneralPalette;
+    QGroupBox* GroupBox2;
+    QCheckBox* CheckBoxAutoStart;
+
+protected:
+    
+    QTabWidget *qtwMain;
+    QWidget *qwAppear;
     QWidget *qwPref;
     
-    QLabel *qlpanelSize;
-    
-    QGroupBox* ButtonGroup5;
-    QComboBox *qcbPanelSize; 
-    
+    QGroupBox* qgbMeterAppear;
+    QGridLayout* qglMeterAppear;    
+    QLabel *qlGaugeSize;
+    QLabel *qlChartSize;
+    QLabel *qlChartSizeSep;
+    QComboBox *qcbGaugeSize;
+    QComboBox *qcbChartWidth;
+    QComboBox *qcbChartHeight;
+
+    QGroupBox* qgbPanelOpacity;
+    QHBoxLayout* qhblPanelOpacity;
     QCheckBox* qcbPanelSolid;
     QLabel* qlPanelOpacityLabel;
     QDoubleSpinBox* qdsbPanelOpacityValue;
     QSpacerItem* qsiPanelOpacitySpacer;
 
+    QGroupBox* qgbWindowsOpacity;
+    QHBoxLayout* qhblWindowsOpacity;
     QCheckBox* qcbWindowsSolid;
     QLabel* qlWindowsOpacityLabel;
     QDoubleSpinBox* qdsbWindowsOpacityValue;
     QSpacerItem* qsiWindowsOpacitySpacer;
-
-
-    QGroupBox* boxGeneralPalette;
-    QGroupBox* GroupBox2;
-    QCheckBox* CheckBoxAutoStart;
-
+    
     QGroupBox *qgbUpdTime;
     QDoubleSpinBox *qdsbUpdTime;
     QSlider *qsUpdTime;
-
     
-protected:
     QGridLayout* GeneralCfgDesignLayout;
     QSpacerItem* Spacer28;
-    QGridLayout* ButtonGroup5Layout;
+    
     QVBoxLayout* GroupBox2Layout;
-
-    QGroupBox* qgbPanelOpacity;
-    QHBoxLayout* qhblPanelOpacity;
-    QGroupBox* qgbWindowsOpacity;
-    QHBoxLayout* qhblWindowsOpacity;
 
 protected Q_SLOTS:
     virtual void languageChange();
-    
+
     void slotPanelSolidToggled ( bool checked );
     void slotWindowsSolidToggled ( bool checked );
     void slotUpdateTimeSliderValue( int value );
     void slotUpdateTimeSpinValue( double value );
+
+private:
+    void addMeterSize();
 };
 
 #endif // GENERALCFGDESIGN_H

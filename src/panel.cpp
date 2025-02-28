@@ -20,8 +20,10 @@
 #include <qpainter.h>
 #include <qbitmap.h>
 
+#include "general.h"
 #include "lmsensorswidget.h"
 #include "panel.h"
+
 
 Panel::Panel(QWidget *parent, const QString &name) : QFrame(/* parent */ /* ,name */)
 {
@@ -31,6 +33,8 @@ Panel::Panel(QWidget *parent, const QString &name) : QFrame(/* parent */ /* ,nam
    
  //resize(64,64);
 
+   qsShowType = qsFL1( "false" );
+   
    updateFrame();
   
  installEventFilter(this);
@@ -39,7 +43,27 @@ Panel::Panel(QWidget *parent, const QString &name) : QFrame(/* parent */ /* ,nam
 // show();
 }
 
-Panel::~Panel(){
+Panel::~Panel()
+{
+}
+
+/***************************************************************************
+    resize panel
+ ***************************************************************************/
+
+void Panel::resizePanel ( int gaugeSize, int chartWitdh, int chartHeight )
+{
+    int panelWidht, panelHeight;
+
+    panelWidht = panelHeight = gaugeSize;
+
+    if ( qsShowType == qsFL1( "chart" ) )
+    {
+        panelWidht = chartWitdh;
+        panelHeight = chartHeight;
+    }
+
+    resize ( panelWidht, panelHeight );
 }
 
 void Panel::updateFrame()
@@ -66,7 +90,10 @@ bool Panel::eventFilter( QObject *o , QEvent *e)
 void Panel::paintEvent( QPaintEvent *e )
 {
    Q_UNUSED(e);
-  
+
+//    if ( qsShowType != qsFL1( "chart" ) )
+    {
+   
    QPainter p( this );   
    QRect qrRect;
    QColor qcRectColor;
@@ -85,6 +112,7 @@ void Panel::paintEvent( QPaintEvent *e )
    else
       p.drawRoundedRect( qrRect, 45.0, 45.0 );
 
+    }
 
-   QFrame::paintEvent( e ); 
+    QFrame::paintEvent( e ); 
 }

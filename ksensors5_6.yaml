@@ -1,4 +1,4 @@
-id: org.kde.ksensors5
+id: net.sourceforge.ksensors5
 runtime: org.kde.Platform
 default-branch: master
 runtime-version: 6.8

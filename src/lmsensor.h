@@ -25,6 +25,7 @@
 // #include <qcstring.h>
 
 #include <sensors/sensors.h>
+
 #include "sensor.h"
 
 class LMSensorsList;

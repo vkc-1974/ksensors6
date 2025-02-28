@@ -15,7 +15,7 @@ shareHomePath=$HOME"/.local/share"
 desktopFile=$(find "$shareHomePath" -follow -path "*/current/active/export/*" -name "$FLATPAK_ID.desktop")
 iconsFilesPath=${desktopFile/export\/*\/applications\/*/files/share/icons}
 iconsExportsPath=${iconsFilesPath/app\/*\/current\/active\/files/exports}
-testIconsFile=$iconsFilesPath"/hicolor/32x32/apps/org.kde.ksensors5.png"
+testIconsFile=$iconsFilesPath"/hicolor/32x32/apps/net.sourceforge.ksensors5.png"
 
 if [ $(expr "$options" : ".*DEBUG") != 0 ]; then
     echo -e "\n - SETUP: parameters detected"
@@ -86,27 +86,27 @@ if [ "$confHomeFile" ] && [ "$confAppFile" ]; then
 #	echo -e "\n - SETUP: setup ksensors5 icons"
 
 #	if [ $(expr "$options" : ".*DEBUG") != 0 ]; then
-#	    echo cp -a "$iconsFilesPath""/hicolor/32x32/apps/org.kde.ksensors5.png" "$iconsFilesPath""/hicolor/32x32/apps/ksensors5.png"
-#	    echo cp -a "$iconsFilesPath""/hicolor/16x16/apps/org.kde.ksensors5.png" "$iconsFilesPath""/hicolor/16x16/apps/ksensors5.png"
-#	    echo cp -a "$iconsFilesPath""/locolor/32x32/apps/org.kde.ksensors5.png" "$iconsFilesPath""/locolor/32x32/apps/ksensors5.png"
-#	    echo cp -a "$iconsFilesPath""/locolor/16x16/apps/org.kde.ksensors5.png" "$iconsFilesPath""/locolor/16x16/apps/ksensors5.png"
+#	    echo cp -a "$iconsFilesPath""/hicolor/32x32/apps/net.sourceforge.ksensors5.png" "$iconsFilesPath""/hicolor/32x32/apps/ksensors5.png"
+#	    echo cp -a "$iconsFilesPath""/hicolor/16x16/apps/net.sourceforge.ksensors5.png" "$iconsFilesPath""/hicolor/16x16/apps/ksensors5.png"
+#	    echo cp -a "$iconsFilesPath""/locolor/32x32/apps/net.sourceforge.ksensors5.png" "$iconsFilesPath""/locolor/32x32/apps/ksensors5.png"
+#	    echo cp -a "$iconsFilesPath""/locolor/16x16/apps/net.sourceforge.ksensors5.png" "$iconsFilesPath""/locolor/16x16/apps/ksensors5.png"
 
 #	    echo
-#	    echo cp -a "$iconsExportsPath""/hicolor/32x32/apps/org.kde.ksensors5.png" "$iconsExportsPath""/hicolor/32x32/apps/ksensors5.png"
-#	    echo cp -a "$iconsExportsPath""/hicolor/16x16/apps/org.kde.ksensors5.png" "$iconsExportsPath""/hicolor/16x16/apps/ksensors5.png"
-#	    echo cp -a "$iconsExportsPath""/locolor/32x32/apps/org.kde.ksensors5.png" "$iconsExportsPath""/locolor/32x32/apps/ksensors5.png"
-#	    echo cp -a "$iconsExportsPath""/locolor/16x16/apps/org.kde.ksensors5.png" "$iconsExportsPath""/locolor/16x16/apps/ksensors5.png"
+#	    echo cp -a "$iconsExportsPath""/hicolor/32x32/apps/net.sourceforge.ksensors5.png" "$iconsExportsPath""/hicolor/32x32/apps/ksensors5.png"
+#	    echo cp -a "$iconsExportsPath""/hicolor/16x16/apps/net.sourceforge.ksensors5.png" "$iconsExportsPath""/hicolor/16x16/apps/ksensors5.png"
+#	    echo cp -a "$iconsExportsPath""/locolor/32x32/apps/net.sourceforge.ksensors5.png" "$iconsExportsPath""/locolor/32x32/apps/ksensors5.png"
+#	    echo cp -a "$iconsExportsPath""/locolor/16x16/apps/net.sourceforge.ksensors5.png" "$iconsExportsPath""/locolor/16x16/apps/ksensors5.png"
 #	fi
 
-#	cp -a "$iconsFilesPath""/hicolor/32x32/apps/org.kde.ksensors5.png" "$iconsFilesPath""/hicolor/32x32/apps/ksensors5.png"
-#	cp -a "$iconsFilesPath""/hicolor/16x16/apps/org.kde.ksensors5.png" "$iconsFilesPath""/hicolor/16x16/apps/ksensors5.png"
-#	cp -a "$iconsFilesPath""/locolor/32x32/apps/org.kde.ksensors5.png" "$iconsFilesPath""/locolor/32x32/apps/ksensors5.png"
-#	cp -a "$iconsFilesPath""/locolor/16x16/apps/org.kde.ksensors5.png" "$iconsFilesPath""/locolor/16x16/apps/ksensors5.png"
+#	cp -a "$iconsFilesPath""/hicolor/32x32/apps/net.sourceforge.ksensors5.png" "$iconsFilesPath""/hicolor/32x32/apps/ksensors5.png"
+#	cp -a "$iconsFilesPath""/hicolor/16x16/apps/net.sourceforge.ksensors5.png" "$iconsFilesPath""/hicolor/16x16/apps/ksensors5.png"
+#	cp -a "$iconsFilesPath""/locolor/32x32/apps/net.sourceforge.ksensors5.png" "$iconsFilesPath""/locolor/32x32/apps/ksensors5.png"
+#	cp -a "$iconsFilesPath""/locolor/16x16/apps/net.sourceforge.ksensors5.png" "$iconsFilesPath""/locolor/16x16/apps/ksensors5.png"
 #
-#	cp -a "$iconsExportsPath""/hicolor/32x32/apps/org.kde.ksensors5.png" "$iconsExportsPath""/hicolor/32x32/apps/ksensors5.png"
-#	cp -a "$iconsExportsPath""/hicolor/16x16/apps/org.kde.ksensors5.png" "$iconsExportsPath""/hicolor/16x16/apps/ksensors5.png"
-#	cp -a "$iconsExportsPath""/locolor/32x32/apps/org.kde.ksensors5.png" "$iconsExportsPath""/locolor/32x32/apps/ksensors5.png"
-#	cp -a "$iconsExportsPath""/locolor/16x16/apps/org.kde.ksensors5.png" "$iconsExportsPath""/locolor/16x16/apps/ksensors5.png"
+#	cp -a "$iconsExportsPath""/hicolor/32x32/apps/net.sourceforge.ksensors5.png" "$iconsExportsPath""/hicolor/32x32/apps/ksensors5.png"
+#	cp -a "$iconsExportsPath""/hicolor/16x16/apps/net.sourceforge.ksensors5.png" "$iconsExportsPath""/hicolor/16x16/apps/ksensors5.png"
+#	cp -a "$iconsExportsPath""/locolor/32x32/apps/net.sourceforge.ksensors5.png" "$iconsExportsPath""/locolor/32x32/apps/ksensors5.png"
+#	cp -a "$iconsExportsPath""/locolor/16x16/apps/net.sourceforge.ksensors5.png" "$iconsExportsPath""/locolor/16x16/apps/ksensors5.png"
 #    fi # if ! [ -f "$testIconsFile" ] || ! [ -h "$testIconsFile" ] || [ $(expr "$options" : ".*SETUP") != 0 ]; then
 
 fi # if [ "$confHomeFile" ] && [ "$confAppFile" ]; then

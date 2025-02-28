@@ -19,9 +19,9 @@
 
 #include <qdebug.h>
 
-#include "sensor.h"
+#include "general.h"
 #include "sensorslist.h"
-
+#include "sensor.h"
 
 
 Sensor::Sensor(SensorsList *parent, const QString &name): QObject( /* parent */ /* ,name */)

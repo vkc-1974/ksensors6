@@ -15,12 +15,13 @@
  *                                                                         *
  ***************************************************************************/
 
-#include <qdebug.h>
-
 #include <string.h>
 
-#include "sensor.h"
+#include <qdebug.h>
+
+#include "general.h"
 #include "processexec.h"
+
 
 ProcessExec::ProcessExec(): KProcess()
 {

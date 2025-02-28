@@ -1,4 +1,3 @@
-#include <klocalizedstring.h>
 /****************************************************************************
 ** Form implementation generated from reading ui file './lmsensorscfgdesign.ui'
 **
@@ -7,8 +6,6 @@
 **
 ** WARNING! All changes made in this file will be lost!
 ****************************************************************************/
-
-#include "lmsensorscfgdesign.h"
 
 #include <qvariant.h>
 #include <qpushbutton.h>
@@ -27,6 +24,12 @@
 #include <qlayout.h>
 #include <qtooltip.h>
 #include <qwhatsthis.h>
+
+#include <klocalizedstring.h>
+
+#include "general.h"
+#include "lmsensorscfgdesign.h"
+
 
 /*
  *  Constructs a LMSensorsCfgDesign as a child of 'parent', with the
@@ -162,20 +165,32 @@ LMSensorsCfgDesign::LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent,
     tab_3 = new QWidget( SensorsTab );
     tabLayout_3 = new QVBoxLayout( tab_3 ); 
 
-    GroupBox13 = new QGroupBox( tab_3 );
-    GroupBox13->setMinimumSize( QSize( 0, 50 ) );
-    GroupBox13->setMaximumSize( QSize( 32767, 50 ) );
-    GroupBox13->setAlignment( Qt::Vertical );
+    qgbShowType = new QGroupBox( tab_3 );
+//    qgbShowType->setMinimumSize( QSize( 0, 50 ) );
+//    qgbShowType->setMaximumSize( QSize( 32767, 50 ) );
+    qgbShowType->setAlignment( Qt::Vertical );
 //    GroupBox13->layout()->setSpacing( 6 );
 //    GroupBox13->layout()->setMargin( 11 );
-    GroupBox13Layout = new QGridLayout( GroupBox13 );
+    GroupBox13Layout = new QGridLayout( qgbShowType );
     GroupBox13Layout->setAlignment( Qt::AlignVCenter );
 
-    checkShow = new QCheckBox( GroupBox13 );
-/*    checkShow->setCursor( QCursor( 0 ) ); */
+    qcbShowType = new QComboBox( qgbShowType );
+    
+    addShowType();
 
-    GroupBox13Layout->addWidget( checkShow, 0, 0 );
-    tabLayout_3->addWidget( GroupBox13 );
+    QLabel *qlShowType = new QLabel( qgbShowType );
+    qlShowType->setWordWrap ( true );
+    
+    qlShowType->setText( qsFL1( "Warning, panels with charts can cause alignment errors between the various panels" ) );
+
+    
+/*    qcbShowType->setCursor( QCursor( 0 ) ); */
+    qcbShowType->setMaximumSize( QSize( 170, 32767 ) );
+
+    GroupBox13Layout->addWidget( qcbShowType, 0, 0 );
+    GroupBox13Layout->addWidget( qlShowType, 1, 0, 1, 2 );
+    
+    tabLayout_3->addWidget( qgbShowType );
 
     boxPanelPalette = new QGroupBox( tab_3 );
     boxPanelPalette->setMinimumSize( QSize( 0, 90 ) );
@@ -318,7 +333,7 @@ LMSensorsCfgDesign::LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent,
     tabLayout->addWidget( listSensors, 0, 0 );
     MainTab->addTab( tab, QString() );
 
-    tab_6 = new QWidget( MainTab);
+    tab_6 = new QWidget( MainTab );
     tabLayout_6 = new QGridLayout( tab_6 ); 
 
     if ( sensorClass != Sensor::sysSensor )
@@ -445,9 +460,11 @@ void LMSensorsCfgDesign::languageChange()
     editMinValue->addItem( tr2i18n( "-40%" ) );
     editMinValue->addItem( tr2i18n( "-50%" ) );
     SensorsTab->setTabText(SensorsTab->indexOf( tab_2 ), tr2i18n( "General" ) );
-    GroupBox13->setTitle( QString() );
-    checkShow->setText( tr2i18n( "Visible" ) );
-    boxPanelPalette->setTitle( tr2i18n( "Colors" ) );    
+    
+    qgbShowType->setTitle( tr2i18n( "Visible" ) );
+    qcbShowType->setCurrentIndex( qcbShowType->findData ( qsFL1( "false" ), ( Qt::UserRole + 1 ) ) );
+    
+    boxPanelPalette->setTitle( tr2i18n( "Colors" ) );
     SensorsTab->setTabText(SensorsTab->indexOf( tab_3 ), tr2i18n( "Panel" ) );    
     GroupBox14->setTitle( QString() );
     checkShowInDock->setText( tr2i18n( "Visible" ) );
@@ -478,6 +495,21 @@ void LMSensorsCfgDesign::languageChange()
     SpinUpdateTime->setSuffix( tr2i18n( "s" ) );
     MainTab->setTabText(MainTab->indexOf( tab_6 ), tr2i18n( "Preferences" ) );   
 }
+
+/***************************************************************************
+    add show type
+ ***************************************************************************/
+
+void LMSensorsCfgDesign::addShowType()
+{
+    qcbShowType->insertItem( 0, tr2i18n( "No" ) );
+    qcbShowType->insertItem( 1, tr2i18n( "Gauge" ) );
+    qcbShowType->insertItem( 2, tr2i18n( "Chart (alpha version)" ) );
+    
+    qcbShowType->setItemData( 0, qsFL1( "false" ), ( Qt::UserRole + 1 ) );
+    qcbShowType->setItemData( 1, qsFL1( "gauge" ), ( Qt::UserRole + 1 ) );
+    qcbShowType->setItemData( 2, qsFL1( "chart" ), ( Qt::UserRole + 1 ) );
+} // void addShowType()
 
 void LMSensorsCfgDesign::slotUpdateTimeSliderValue( int value )
 {

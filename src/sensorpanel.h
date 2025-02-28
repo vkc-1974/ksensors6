@@ -1,11 +1,8 @@
 /***************************************************************************
-                          lmsensorpanel.h  -  description
-                             -------------------
-    begin                : Sat Aug 11 2001
-    Copyright	Giuseppe Della Bianca<giusdbg@gmail.com>
-
-    original author	 : Miguel Novas
-    email                : michaell@teleline.es
+    file:           sensorpanel.h
+    description:    sensors panel widget
+    begin:          09/06/2024
+    Copyright:      Giuseppe Della Bianca<giusdbg@gmail.com>
  ***************************************************************************/
 
 /***************************************************************************
@@ -17,28 +14,26 @@
  *                                                                         *
  ***************************************************************************/
 
-#ifndef LMSENSORPANEL_H
-#define LMSENSORPANEL_H
+#ifndef SENSORPANEL_H
+#define SENSORPANEL_H
 
 #include <qstring.h>
 
-#include "panel.h"
-#include "sensor.h"
 #include "qdialarc.h"
 #include "qbarmeter.h"
 #include "qlcdstring.h"
 
+#include "panel.h"
+#include "sensor.h"
+#include "qlchart.h"
 
-/**
-  *@author 
-  */
 
-class LMSensorPanel : public Panel  {
+class SensorPanel : public Panel  {
    Q_OBJECT
 public: 
 
-	LMSensorPanel(Sensor *newSensor, QWidget *parent = nullptr, const QString &name = QString() );
-	~LMSensorPanel();
+	SensorPanel(Sensor *newSensor, QWidget *parent = nullptr, const QString &name = QString() );
+	~SensorPanel();
 
 public Q_SLOTS:
 
@@ -64,6 +59,9 @@ protected:
 private:
 
   Sensor     *sensor;
+
+    QLineChart *qlChart;
+
   QDialArc   *arc;
   QBarMeter *barMeter;
   QLCDString *lcdDes;

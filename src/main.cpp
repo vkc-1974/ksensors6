@@ -15,22 +15,20 @@
 
 #include <qapplication.h>
 #include <qcommandlineparser.h>
-#include <qstandardpaths.h>
 #include <qdir.h>
 
 #include <kaboutdata.h>
 #include <klocalizedstring.h>
 #include <kdbusservice.h>
 
+#include "general.h"
 #include "ksensorssplash.h"
 #include "ksensorsmain.h"
 
-Q_DECLARE_LOGGING_CATEGORY(qlcMain)
-Q_LOGGING_CATEGORY(qlcMain, "ks5.Main")
 
-static const char *description = "A nice lmsensors frontend for KDE";
+static const char *description = "lmsensors and hddtemp frontend for KDE";
 
-int main(int argc, char *argv[])
+int main( int argc, char *argv[] )
 {
     if (!qEnvironmentVariableIsSet ( "QT_QPA_PLATFORM" ))
         qputenv( "QT_QPA_PLATFORM", "xcb" );
@@ -112,13 +110,15 @@ int main(int argc, char *argv[])
 //  parser.addHelpOption();
 //  parser.addVersionOption();  
     
-  QCommandLineOption autostartOpt( QStringList{ qsFL1( "autostart" ) }, i18n("Only start if autostart is enabled."));
-  QCommandLineOption nodockOpt( QStringList{ qsFL1( "nodock" ) }, i18n("Don't dock in KDE system tray."));
-  QCommandLineOption splashOpt( QStringList{ qsFL1( "splash" ) }, i18n("Show splash screen."));
+  QCommandLineOption autostartOpt( QStringList{ qsFL1( "autostart" ) }, i18n( "Only start if autostart is enabled." ));
+  QCommandLineOption nodockOpt( QStringList{ qsFL1( "nodock" ) }, i18n( "Don't dock in KDE system tray." ));
+  QCommandLineOption splashOpt( QStringList{ qsFL1( "splash" ) }, i18n( "Show splash screen." ));
+  QCommandLineOption chartTestOpt( QStringList{ qsFL1( "charttest" ) }, i18n( "Show chart test window" ));
 //  QCommandLineOption noforkOpt( QStringList{"nofork"}, i18n("none."));
   parser.addOption( autostartOpt );
   parser.addOption( nodockOpt );
   parser.addOption( splashOpt );
+  parser.addOption( chartTestOpt );
 //  parser.addOption( noforkOpt );
   
   parser.process (app);
@@ -145,9 +145,13 @@ int main(int argc, char *argv[])
         noDock = true;
   
     ksensorsMain *ksMain= new ksensorsMain();
+  
+    ksMain->setPar ( parser );
+
     ksMain->setPar ( qsFL1( "isAutoStartOpt" ), isAutoStart );
     ksMain->setPar ( qsFL1( "noDockOpt" ), noDock );
     ksMain->setPar ( qsFL1( "showSplashOpt" ), showSplash );
+
     ksMain->init();
 
 

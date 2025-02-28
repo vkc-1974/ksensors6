@@ -1,4 +1,4 @@
-/***************************************************************************                          
+/***************************************************************************
     file:           hdsensorslist.h
     description:    hard disk sensors list
     begin:          09/06/2024
@@ -18,9 +18,8 @@
 #define HDSENSORSLIST_H
 
 #include <sensorslist.h>
-
-#include "sensor.h"
 #include "processexec.h"
+
 
 /**
   *@original author Miguel Novas

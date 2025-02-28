@@ -30,3 +30,5 @@ moc_*
 !/flatpak/hddtemp/**
 !/flatpak/lm-sensors/**
 
+/package
+

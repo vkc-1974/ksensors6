@@ -17,19 +17,17 @@
  *                                                                         *
  ***************************************************************************/
 
-
 #include <stdlib.h>
 
 #include <qstring.h>
 #include <qapplication.h>
-#include <qstandardpaths.h>
 
 #include <kprocess.h>
 #include <kaboutdata.h>
 
+#include "general.h"
 #include "lmsensorsalarms.h"
 
-Q_LOGGING_CATEGORY(qlcLMSensorsAlarms, "ks5.LMSensorsAlarms")
 
 // Phonon::MediaObject *LMSensorsAlarms::media = nullptr;
 QMediaPlayer *LMSensorsAlarms::media = nullptr;

@@ -1,9 +1,8 @@
 /***************************************************************************
-                          lmsensordisplay.cpp  -  description
-                             -------------------
-    begin                : Sat Aug 11 2001
-    copyright            : (C) 2001 by 
-    email                : 
+    file:           sensorpanel.cpp
+    description:    sensors panel widget
+    begin:          09/06/2024
+    Copyright:      Giuseppe Della Bianca<giusdbg@gmail.com>
  ***************************************************************************/
 
 /***************************************************************************
@@ -15,21 +14,32 @@
  *                                                                         *
  ***************************************************************************/
 
-#include "lmsensorpanel.h"
-#include "sensorslist.h"
-
 #include <qevent.h>
+
+#include "general.h"
+#include "sensorslist.h"
+#include "sensorpanel.h"
+
 
 static QColor color2( 200, 0, 0);
 static QColor color3( 128,32,0 );
 
-LMSensorPanel::LMSensorPanel(Sensor *newSensor, QWidget *parent, const QString &name ) : Panel( /* parent */ nullptr, name)
+SensorPanel::SensorPanel(Sensor *newSensor, QWidget *parent, const QString &name ) : Panel( /* parent */ nullptr, name)
 {  
   idTimer = 0;
   
  alarm= false;
  //
  sensor= newSensor;
+
+    qlChart = nullptr;
+
+//  setGroupConf ( sensor->objectName() );
+    setSensorDevGroupConf ( sensor->getShortName(), sensor->getLongName(), sensor->getSubName() );
+    qsShowType = getEntryConf ( qsFL1( "show" ), qsFL1( "false" ), ksensorsSetting::AutoDefault );
+
+    if ( qsShowType == qsFL1( "chart" ) )
+        qlChart = new QLineChart ( this );
 
  //
  createTitleWidget();
@@ -47,11 +57,11 @@ LMSensorPanel::LMSensorPanel(Sensor *newSensor, QWidget *parent, const QString &
  //
 }
 
-LMSensorPanel::~LMSensorPanel()
+SensorPanel::~SensorPanel()
 {
 }
 
-void LMSensorPanel::slotUpdateConfig()
+void SensorPanel::slotUpdateConfig()
 {
     vMask.init();
     vMask.width = 0;
@@ -139,7 +149,7 @@ void LMSensorPanel::slotUpdateConfig()
 }
 
 
-void LMSensorPanel::setValue( /* double value, double value1, double value2, double value3, double value4 */ )
+void SensorPanel::setValue( /* double value, double value1, double value2, double value3, double value4 */ )
 {
   QString str, str1, str2, str3;
 
@@ -188,6 +198,12 @@ void LMSensorPanel::setValue( /* double value, double value1, double value2, dou
     break;
   }
 
+    if ( qlChart )
+    {      
+        qlChart->setValue ( str1 );
+        qlChart->addValue( value );
+    }
+  
   if ( lcdVal )
     lcdVal->display( str );
 
@@ -267,7 +283,7 @@ void LMSensorPanel::setValue( /* double value, double value1, double value2, dou
 //**********************************************************************
 
 
-void LMSensorPanel::createTitleWidget()
+void SensorPanel::createTitleWidget()
 {
   lcdDes = lcdDes1 = lcdDes2 = nullptr;
 
@@ -298,62 +314,71 @@ void LMSensorPanel::createTitleWidget()
 }
 
 
-void LMSensorPanel::createGraphicWidget()
+void SensorPanel::createGraphicWidget()
 {
-  arc = nullptr;
-  barMeter = nullptr;
-  
-  switch( sensor->getType() )
-  {
-  case Sensor::sysCpuInfo:
+    arc = nullptr;
+    barMeter = nullptr;
 
-    break;
-  case Sensor::sysCpuLoad:
-    barMeter= new QBarMeter(this);
-    barMeter->setGeometry(6,6,6,40);
-    barMeter->setDirection(QBarMeter::dirUp);
-    barMeter->setSteps(20);
-    barMeter->useValueMax(false);
-    barMeter->setValueColor( 0, Qt::red );
-    barMeter->setValueColor( 1, color2 );
-    barMeter->setValueColor( 2, color3 );
-    barMeter->setValueColor( 3, QColor(0,220,0) );
-    barMeter->setValueCount(4);
-    barMeter->installEventFilter(this);
- 
-    break;
-  case Sensor::sysRamUsed:
-  case Sensor::sysSwapUsed:    
-    arc = new QDialArc(this);
-    arc->installEventFilter(this);
-    arc->setAngles(180,-180);
-    
-    break;
-  case Sensor::sysUpTime:
+    switch( sensor->getType() )
+    {
+    case Sensor::sysCpuInfo:
 
-    break;
-  default:
-     arc = new QDialArc(this);
-     arc->installEventFilter(this);
-     arc->setAngles(180,-180);
-    
-    break;
-  }
+        break;
+    case Sensor::sysCpuLoad:
+        barMeter= new QBarMeter(this);
+        barMeter->setGeometry(6,6,6,40);
+        barMeter->setDirection(QBarMeter::dirUp);
+        barMeter->setSteps(20);
+        barMeter->useValueMax(false);
+        barMeter->setValueColor( 0, Qt::red );
+        barMeter->setValueColor( 1, color2 );
+        barMeter->setValueColor( 2, color3 );
+        barMeter->setValueColor( 3, QColor(0,220,0) );
+        barMeter->setValueCount(4);
+        barMeter->installEventFilter(this);
+
+        break;
+    case Sensor::sysRamUsed:
+    case Sensor::sysSwapUsed:
+        if ( !qlChart )
+        {
+            arc = new QDialArc(this);
+            arc->installEventFilter(this);
+            arc->setAngles(180,-180);
+        }
+
+        break;
+    case Sensor::sysUpTime:
+
+        break;
+    default:
+        if ( !qlChart )
+        {
+            arc = new QDialArc(this);
+            arc->installEventFilter(this);
+            arc->setAngles(180,-180);
+        }
+
+        break;
+    } // switch( sensor->getType() )
 }
 
-void LMSensorPanel::createValueWidget()
+void SensorPanel::createValueWidget()
 {
-  lcdVal = lcdVal1 = lcdVal2 = lcdVal3 = lcdVal4 = nullptr;
+    lcdVal = lcdVal1 = lcdVal2 = lcdVal3 = lcdVal4 = nullptr;
   
-  switch(sensor->getType())
-  {
-  case Sensor::sysCpuInfo:
-    lcdVal1 = new QLCDString(this);
-    lcdVal1->setGeometry(6,20,52,26);
-    lcdVal1->setShadow(true);
-    lcdVal1->setForeColor(Qt::red);
-    lcdVal1->setShadowColor(Qt::darkRed);
-    lcdVal1->installEventFilter(this);
+    switch(sensor->getType())
+    {
+    case Sensor::sysCpuInfo:
+        if (!qlChart)
+        {
+            lcdVal1 = new QLCDString(this);
+            lcdVal1->setGeometry(6,20,52,26);
+            lcdVal1->setShadow(true);
+            lcdVal1->setForeColor(Qt::red);
+            lcdVal1->setShadowColor(Qt::darkRed);
+            lcdVal1->installEventFilter(this);
+        }
 
     lcdVal2 = new QLCDString(this);    
     lcdVal2->setGeometry(6,25,52,15);
@@ -434,7 +459,7 @@ void LMSensorPanel::createValueWidget()
 }
 
 
-void LMSensorPanel::resizeEvent ( QResizeEvent *e )
+void SensorPanel::resizeEvent ( QResizeEvent *e )
 {
   Q_UNUSED(e);
 
@@ -452,7 +477,12 @@ void LMSensorPanel::resizeEvent ( QResizeEvent *e )
  
   int mw= w/10;
   int th= h-i2-h/11;
-  
+
+    if ( qlChart )
+    {
+        qlChart->setGeometry ( 0, 0, w, h );
+    }
+
   if ( lcdVal && sensor->getType() != Sensor::sysUpTime)
   {
       if(sensor->getType()==Sensor::lmVoltage)  lcdVal->setGeometry( 3 , h/8 , w -4  , h/5-h/32);
@@ -544,7 +574,7 @@ void LMSensorPanel::resizeEvent ( QResizeEvent *e )
   }  
 }
 
-void LMSensorPanel::timerEvent( QTimerEvent * )
+void SensorPanel::timerEvent( QTimerEvent * )
 {
   if ( lcdVal )
   {
@@ -556,7 +586,7 @@ void LMSensorPanel::timerEvent( QTimerEvent * )
 }
 
 
-void LMSensorPanel::changeEvent ( QEvent * event )
+void SensorPanel::changeEvent ( QEvent * event )
 {
   if ( event->type() == QEvent::PaletteChange )
   {

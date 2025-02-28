@@ -17,8 +17,6 @@
  *                                                                         *
  ***************************************************************************/
 
-#include "ksensorscfg.h"
-
 #include <qvariant.h>
 #include <qframe.h>
 #include <qlayout.h>
@@ -33,11 +31,14 @@
 #include <kaboutdata.h>
 #include <kpagedialog.h>
 
+#include "general.h"
 #include "sensordevsgroups.h"
 #include "sensorslist.h"
 #include "generalcfg.h"
 #include "lmsensorscfg.h"
 #include "aboutcfgdesign.h"
+#include "ksensorscfg.h"
+
 
 KSensorsCfg::KSensorsCfg( ksensorsMain *kmMainIn, const QString &name)
 : KPageDialog(/* IconList, name, Apply|Close, Close */)

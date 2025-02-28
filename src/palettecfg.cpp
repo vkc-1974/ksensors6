@@ -17,15 +17,17 @@
  *                                                                         *
  ***************************************************************************/
 
-#include "palettecfg.h"
-#include "lmsensorswidget.h"
-
 #include <qlabel.h>
 #include <qpalette.h>
 #include <qcombobox.h>
 #include <qdebug.h>
 
 #include <kcolorbutton.h>
+
+#include "general.h"
+#include "lmsensorswidget.h"
+#include "palettecfg.h"
+
 
 PaletteCfg::PaletteCfg( QWidget *parent, const QString &name ): PaletteCfgDesign(parent,name)
 {

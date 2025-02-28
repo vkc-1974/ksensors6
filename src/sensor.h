@@ -33,10 +33,6 @@
 
 //
 
-// #define Icon(x) KGlobal::instance()->iconLoader()->loadIcon( x, KIcon::NoGroup, KIcon::SizeMedium )
-#define findIcon(x) QStandardPaths::locate( QStandardPaths::AppDataLocation, QString::fromLatin1 ( "icons/" ) + QString::fromLatin1( x ) )
-#define qsFL1(x) QString::fromLatin1( x )
-
 class SensorsList;
 
 class Sensor : public QObject, public ksensorsSetting

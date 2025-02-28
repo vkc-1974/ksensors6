@@ -14,11 +14,6 @@
  *                                                                         *
  ***************************************************************************/
 
-#include <klocalizedstring.h>
-
-#include "sensor.h"
-#include "generalcfgdesign.h"
-
 #include <qvariant.h>
 #include <qpushbutton.h>
 #include <qbuttongroup.h>
@@ -31,6 +26,11 @@
 #include <qapplication.h>
 
 #include <kaboutdata.h>
+#include <klocalizedstring.h>
+
+#include "general.h"
+#include "generalcfgdesign.h"
+
 
 /*
  *  Constructs a GeneralCfgDesign as a child of 'parent', with the
@@ -39,8 +39,9 @@
 GeneralCfgDesign::GeneralCfgDesign( QWidget* parent, const QString &name, Qt::WindowFlags fl )
     : QWidget( parent /*, name */, fl )
 {
-    QGridLayout *qglAppea, *qglPref, *qglUpdTime;
-    QVBoxLayout *qvblPanelSize;
+    QGridLayout *qglAppear, *qglPref, *qglUpdTime;
+    QVBoxLayout *qvblGaugeSize, *qvblChartSize;
+    QHBoxLayout *qhblChartSize;
     
     if ( name.isEmpty() )
 	setObjectName( "GeneralCfgDesign" );
@@ -49,50 +50,64 @@ GeneralCfgDesign::GeneralCfgDesign( QWidget* parent, const QString &name, Qt::Wi
     
     qtwMain = new QTabWidget( this );
     
-    qwAppea = new QWidget( qtwMain );
-    qglAppea = new QGridLayout( qwAppea );
+    qwAppear = new QWidget( qtwMain );
+    qglAppear = new QGridLayout( qwAppear );
     
     qwPref = new QWidget( qtwMain );
     qglPref = new QGridLayout( qwPref );
         
-    ButtonGroup5 = new QGroupBox( qwAppea /*, "ButtonGroup5" */ );
-    ButtonGroup5->setAlignment( Qt::Vertical );
-//    ButtonGroup5->layout()->setSpacing( 6 );
-//    ButtonGroup5->layout()->setMargin( 11 ); 
-    ButtonGroup5Layout = new QGridLayout( ButtonGroup5 );
-    ButtonGroup5Layout->setAlignment( Qt::AlignTop );
-        
-    qvblPanelSize = new QVBoxLayout (); 
-    qlpanelSize = new QLabel( ButtonGroup5 );
-    qvblPanelSize->addWidget( qlpanelSize );    
-    qcbPanelSize = new QComboBox( ButtonGroup5 );
-    qvblPanelSize->addWidget( qcbPanelSize );
+    qgbMeterAppear = new QGroupBox( qwAppear /*, "qgbMeterAppear" */ );
+    qgbMeterAppear->setAlignment( Qt::Vertical );
+//    qgbMeterAppear->layout()->setSpacing( 6 );
+//    qgbMeterAppear->layout()->setMargin( 11 ); 
+    qglMeterAppear = new QGridLayout( qgbMeterAppear );
+    qglMeterAppear->setAlignment( Qt::AlignTop );
+
+
+    qvblGaugeSize = new QVBoxLayout();
+    qlGaugeSize = new QLabel( qgbMeterAppear );
+    qcbGaugeSize = new QComboBox( qgbMeterAppear );
+//    qcbGaugeSize->setGeometry( QRect(160, 50, 87, 32) );
+
+    qvblChartSize = new QVBoxLayout();
+    qhblChartSize = new QHBoxLayout();
+    qlChartSize = new QLabel( qgbMeterAppear );
+    qlChartSizeSep = new QLabel( qgbMeterAppear );
+    qlChartSizeSep->setSizePolicy( QSizePolicy::Maximum, QSizePolicy::Preferred );
+    qcbChartWidth = new QComboBox( qgbMeterAppear );
+    qcbChartHeight = new QComboBox( qgbMeterAppear );
+
+    addMeterSize();
     
-    QStringList qslPanelSize = QStringList() << qsFL1( "1" ) << qsFL1( "2" ) << qsFL1( "3" ) << qsFL1( "4" ) << qsFL1( "5" )
-    << qsFL1( "6" ) << qsFL1( "7" ) << qsFL1( "8" ) << qsFL1( "9" ) << qsFL1( "10" )
-    << qsFL1( "11" ) << qsFL1( "12" ) << qsFL1( "13" ) << qsFL1( "14" ) << qsFL1( "15" );
+    qvblGaugeSize->addWidget( qlGaugeSize );
+    qvblGaugeSize->addWidget( qcbGaugeSize );
 
-    qcbPanelSize->insertItems( 0, qslPanelSize );
-    qcbPanelSize->setGeometry( QRect(160, 50, 87, 32) );
+    qvblChartSize->addWidget( qlChartSize );
+    qvblChartSize->addLayout( qhblChartSize );
+    qhblChartSize->addWidget( qcbChartWidth );
+    qhblChartSize->addWidget( qlChartSizeSep );
+    qhblChartSize->addWidget( qcbChartHeight );
 
-    ButtonGroup5Layout->addLayout( qvblPanelSize, 0, 0, 1, 1 );    
-//    ButtonGroup5Layout->addWidget ( qcbPanelSize, 0, 0 );    
-    qglAppea->addWidget( ButtonGroup5, 0, 0 );
+    qglMeterAppear->addLayout( qvblGaugeSize, 0, 0, 1, 1 );
+    qglMeterAppear->addLayout( qvblChartSize, 0, 1, 1, 1 );
 
-    qcbPanelSolid = new QCheckBox ( qwAppea );
+//    qglMeterAppear->addWidget ( qcbPanelSize, 0, 0 );    
+    qglAppear->addWidget( qgbMeterAppear, 0, 0 );
+
+    qcbPanelSolid = new QCheckBox ( qwAppear );
     qcbPanelSolid->setChecked( true );
     
-    ButtonGroup5Layout->addWidget( qcbPanelSolid, 1, 0 );
+    qglMeterAppear->addWidget( qcbPanelSolid, 1, 0 );
     
-    qgbPanelOpacity = new QGroupBox( qwAppea );
+    qgbPanelOpacity = new QGroupBox( qwAppear );
     qgbPanelOpacity->setFlat( true );
     qhblPanelOpacity = new QHBoxLayout( qgbPanelOpacity );
     qhblPanelOpacity->setAlignment( Qt::AlignLeft );
     qhblPanelOpacity->setContentsMargins( 0, 0, 0, 0 );
     
-    qlPanelOpacityLabel = new QLabel ( qwAppea );
+    qlPanelOpacityLabel = new QLabel ( qwAppear );
     qlPanelOpacityLabel->setSizePolicy( QSizePolicy::Maximum, QSizePolicy::Preferred );
-    qdsbPanelOpacityValue = new QDoubleSpinBox ( qwAppea );
+    qdsbPanelOpacityValue = new QDoubleSpinBox ( qwAppear );
     qdsbPanelOpacityValue->setSizePolicy( QSizePolicy::Maximum, QSizePolicy::Preferred );
     qdsbPanelOpacityValue->setDecimals ( 0 );
     qdsbPanelOpacityValue->setMinimum( 0.0 );
@@ -103,21 +118,21 @@ GeneralCfgDesign::GeneralCfgDesign( QWidget* parent, const QString &name, Qt::Wi
     qhblPanelOpacity->addWidget ( qlPanelOpacityLabel );
     qhblPanelOpacity->addWidget ( qdsbPanelOpacityValue );    
     qhblPanelOpacity->addItem( qsiPanelOpacitySpacer );
-    ButtonGroup5Layout->addWidget( qgbPanelOpacity, 1, 1 );
+    qglMeterAppear->addWidget( qgbPanelOpacity, 1, 1 );
 
-    qcbWindowsSolid = new QCheckBox ( qwAppea );
+    qcbWindowsSolid = new QCheckBox ( qwAppear );
     qcbWindowsSolid->setChecked( true );
 
-    ButtonGroup5Layout->addWidget( qcbWindowsSolid, 2, 0 );
+    qglMeterAppear->addWidget( qcbWindowsSolid, 2, 0 );
     
-    qgbWindowsOpacity = new QGroupBox( qwAppea );
+    qgbWindowsOpacity = new QGroupBox( qwAppear );
     qgbWindowsOpacity->setFlat( true );
     qhblWindowsOpacity = new QHBoxLayout( qgbWindowsOpacity );
     qhblWindowsOpacity->setContentsMargins( 0, 0, 0, 0 );
     
-    qlWindowsOpacityLabel = new QLabel ( qwAppea );
+    qlWindowsOpacityLabel = new QLabel ( qwAppear );
     qlWindowsOpacityLabel->setSizePolicy( QSizePolicy::Maximum, QSizePolicy::Preferred );
-    qdsbWindowsOpacityValue = new QDoubleSpinBox ( qwAppea );
+    qdsbWindowsOpacityValue = new QDoubleSpinBox ( qwAppear );
     qdsbWindowsOpacityValue->setSizePolicy( QSizePolicy::Maximum, QSizePolicy::Preferred );
     qdsbWindowsOpacityValue->setDecimals ( 0 );
     qdsbWindowsOpacityValue->setMinimum( 0.0 );
@@ -128,13 +143,13 @@ GeneralCfgDesign::GeneralCfgDesign( QWidget* parent, const QString &name, Qt::Wi
     qhblWindowsOpacity->addWidget ( qlWindowsOpacityLabel );
     qhblWindowsOpacity->addWidget ( qdsbWindowsOpacityValue );    
     qhblWindowsOpacity->addItem( qsiWindowsOpacitySpacer );
-    ButtonGroup5Layout->addWidget( qgbWindowsOpacity, 2, 1 );
+    qglMeterAppear->addWidget( qgbWindowsOpacity, 2, 1 );
     
-    boxGeneralPalette = new QGroupBox( qwAppea );
+    boxGeneralPalette = new QGroupBox( qwAppear );
     boxGeneralPalette->setMinimumSize( QSize( 0, 90 ) );
-    qglAppea->addWidget( boxGeneralPalette, 1, 0 );
+    qglAppear->addWidget( boxGeneralPalette, 1, 0 );
     
-    GroupBox2 = new QGroupBox( qwAppea );
+    GroupBox2 = new QGroupBox( qwAppear );
     GroupBox2->setAlignment( Qt::Vertical );
 //    GroupBox2->layout()->setSpacing( 6 );
 //    GroupBox2->layout()->setMargin( 11 );
@@ -144,11 +159,11 @@ GeneralCfgDesign::GeneralCfgDesign( QWidget* parent, const QString &name, Qt::Wi
     CheckBoxAutoStart = new QCheckBox( GroupBox2 /*, "CheckBoxAutoStart" */ );
     GroupBox2Layout->addWidget( CheckBoxAutoStart );
 
-    qglAppea->addWidget( GroupBox2, 2, 0 );
+    qglAppear->addWidget( GroupBox2, 2, 0 );
     Spacer28 = new QSpacerItem( 20, 20, QSizePolicy::Minimum, QSizePolicy::Expanding );        
-    qglAppea->addItem( Spacer28, 3, 0 );
+    qglAppear->addItem( Spacer28, 3, 0 );
     
-    qtwMain->addTab( qwAppea, QString() );
+    qtwMain->addTab( qwAppear, QString() );
         
     qgbUpdTime = new QGroupBox( qwPref );
     qgbUpdTime->setAlignment( Qt::Vertical );
@@ -208,25 +223,15 @@ void GeneralCfgDesign::languageChange()
     
     setWindowTitle( tr2i18n( "GeneralCfg" ) );
         
-    ButtonGroup5->setTitle( tr2i18n( "Panels appearance" ) );
+    qgbMeterAppear->setTitle( tr2i18n( "Panels appearance" ) );
 
-    qlpanelSize->setText ( qsFL1( "Panels size" ) );
-    qcbPanelSize->setItemText( 0, tr2i18n ( "160 x 160" ) );
-    qcbPanelSize->setItemText( 1, tr2i18n ( "152 x 152" ) );
-    qcbPanelSize->setItemText( 2, tr2i18n ( "144 x 144" ) );
-    qcbPanelSize->setItemText( 3, tr2i18n ( "136 x 136" ) );
-    qcbPanelSize->setItemText( 4, tr2i18n ( "128 x 128" ) );
-    qcbPanelSize->setItemText( 5, tr2i18n ( "120 x 120" ) );
-    qcbPanelSize->setItemText( 6, tr2i18n ( "112 x 112" ) );
-    qcbPanelSize->setItemText( 7, tr2i18n ( "104 x 104" ) );
-    qcbPanelSize->setItemText( 8, tr2i18n ( "96 x 96" ) );
-    qcbPanelSize->setItemText( 9, tr2i18n ( "88 x 88" ) );  
-    qcbPanelSize->setItemText( 10, tr2i18n ( "80 x 80" ) );
-    qcbPanelSize->setItemText( 11, tr2i18n ( "72 x 72" ) );
-    qcbPanelSize->setItemText( 12, tr2i18n ( "64 x 64" ) );
-    qcbPanelSize->setItemText( 13, tr2i18n ( "56 x 56" ) );
-    qcbPanelSize->setItemText( 14, tr2i18n ( "48 x 48" ) );
-    qcbPanelSize->setCurrentText ( tr2i18n ( "64 x 64" ) );
+    qlGaugeSize->setText ( qsFL1( "Gauges size" ) );
+    qcbGaugeSize->setCurrentIndex( qcbGaugeSize->findData ( qsFL1( "64 x 64" ), ( Qt::UserRole + 1 ) ) );
+    
+    qlChartSize->setText ( qsFL1( "Chart size" ) );
+    qlChartSizeSep->setText ( qsFL1( " x " ) );
+    qcbChartWidth->setCurrentIndex( qcbChartWidth->findData ( qsFL1( "96" ), ( Qt::UserRole + 1 ) ) );
+    qcbChartHeight->setCurrentIndex ( qcbChartHeight->findData ( qsFL1( "96" ), ( Qt::UserRole + 1 ) ) );
 
     qcbPanelSolid->setText( qsFL1( "Solid" ) );
     qlPanelOpacityLabel->setText( qsFL1( "Opacity" ) );
@@ -241,12 +246,103 @@ void GeneralCfgDesign::languageChange()
     GroupBox2->setTitle( tr2i18n( "Startup" ) );
     CheckBoxAutoStart->setText( tr2i18n( ( qsFL1( "Autostart " ) + kadAboutData.displayName() + qsFL1( " on KDE startup" ) ).toLatin1().data() ) );
     
-    qtwMain->setTabText( qtwMain->indexOf( qwAppea ), tr2i18n( "Appearance" ) );
+    qtwMain->setTabText( qtwMain->indexOf( qwAppear ), tr2i18n( "Appearance" ) );
     qtwMain->setTabText( qtwMain->indexOf( qwPref ), tr2i18n( "Preferences" ) );
     
     qgbUpdTime->setTitle( tr2i18n( "Update interval" ) );
 
 }
+
+/***************************************************************************
+    add meter size
+ ***************************************************************************/
+
+void GeneralCfgDesign::addMeterSize()
+{
+    qcbGaugeSize->insertItem( 0, tr2i18n( "160 x 160" ) );
+    qcbGaugeSize->insertItem( 1, tr2i18n( "152 x 152" ) );
+    qcbGaugeSize->insertItem( 2, tr2i18n( "144 x 144" ) );
+    qcbGaugeSize->insertItem( 3, tr2i18n( "136 x 136" ) );
+    qcbGaugeSize->insertItem( 4, tr2i18n( "128 x 128" ) );
+    qcbGaugeSize->insertItem( 5, tr2i18n( "120 x 120" ) );
+    qcbGaugeSize->insertItem( 6, tr2i18n( "112 x 112" ) );
+    qcbGaugeSize->insertItem( 7, tr2i18n( "104 x 104" ) );
+    qcbGaugeSize->insertItem( 8, tr2i18n( "96 x 96" ) );
+    qcbGaugeSize->insertItem( 9, tr2i18n( "88 x 88" ) );
+    qcbGaugeSize->insertItem( 10, tr2i18n( "80 x 80" ) );
+    qcbGaugeSize->insertItem( 11, tr2i18n( "72 x 72" ) );
+    qcbGaugeSize->insertItem( 12, tr2i18n( "64 x 64" ) );
+    qcbGaugeSize->insertItem( 13, tr2i18n( "56 x 56" ) );
+    qcbGaugeSize->insertItem( 14, tr2i18n( "48 x 48" ) );
+
+    qcbGaugeSize->setItemData( 0, qsFL1( "160" ), ( Qt::UserRole + 1 ) );
+    qcbGaugeSize->setItemData( 1, qsFL1( "152" ), ( Qt::UserRole + 1 ) );
+    qcbGaugeSize->setItemData( 2, qsFL1( "144" ), ( Qt::UserRole + 1 ) );
+    qcbGaugeSize->setItemData( 3, qsFL1( "136" ), ( Qt::UserRole + 1 ) );
+    qcbGaugeSize->setItemData( 4, qsFL1( "128" ), ( Qt::UserRole + 1 ) );
+    qcbGaugeSize->setItemData( 5, qsFL1( "120" ), ( Qt::UserRole + 1 ) );
+    qcbGaugeSize->setItemData( 6, qsFL1( "112" ), ( Qt::UserRole + 1 ) );
+    qcbGaugeSize->setItemData( 7, qsFL1( "104" ), ( Qt::UserRole + 1 ) );
+    qcbGaugeSize->setItemData( 8, qsFL1( "96" ), ( Qt::UserRole + 1 ) );
+    qcbGaugeSize->setItemData( 9, qsFL1( "88" ), ( Qt::UserRole + 1 ) );
+    qcbGaugeSize->setItemData( 10, qsFL1( "80" ), ( Qt::UserRole + 1 ) );
+    qcbGaugeSize->setItemData( 11, qsFL1( "72" ), ( Qt::UserRole + 1 ) );
+    qcbGaugeSize->setItemData( 12, qsFL1( "64" ), ( Qt::UserRole + 1 ) );
+    qcbGaugeSize->setItemData( 13, qsFL1( "56" ), ( Qt::UserRole + 1 ) );
+    qcbGaugeSize->setItemData( 14, qsFL1( "48" ), ( Qt::UserRole + 1 ) );
+
+
+    qcbChartWidth->insertItem( 0, tr2i18n( "960" ) );
+    qcbChartWidth->insertItem( 1, tr2i18n( "864" ) );
+    qcbChartWidth->insertItem( 2, tr2i18n( "768" ) );
+    qcbChartWidth->insertItem( 3, tr2i18n( "672" ) );
+    qcbChartWidth->insertItem( 4, tr2i18n( "576" ) );
+    qcbChartWidth->insertItem( 5, tr2i18n( "480" ) );
+    qcbChartWidth->insertItem( 6, tr2i18n( "384" ) );
+    qcbChartWidth->insertItem( 7, tr2i18n( "288" ) );
+    qcbChartWidth->insertItem( 8, tr2i18n( "192" ) );
+    qcbChartWidth->insertItem( 9, tr2i18n( "160" ) );
+    qcbChartWidth->insertItem( 10, tr2i18n( "144" ) );
+    qcbChartWidth->insertItem( 11, tr2i18n( "128" ) );
+    qcbChartWidth->insertItem( 12, tr2i18n( "112" ) );
+    qcbChartWidth->insertItem( 13, tr2i18n( "96" ) );
+
+    qcbChartWidth->setItemData( 0, qsFL1( "960" ), ( Qt::UserRole + 1 ) );
+    qcbChartWidth->setItemData( 1, qsFL1( "864" ), ( Qt::UserRole + 1 ) );
+    qcbChartWidth->setItemData( 2, qsFL1( "768" ), ( Qt::UserRole + 1 ) );
+    qcbChartWidth->setItemData( 3, qsFL1( "672" ), ( Qt::UserRole + 1 ) );
+    qcbChartWidth->setItemData( 4, qsFL1( "576" ), ( Qt::UserRole + 1 ) );
+    qcbChartWidth->setItemData( 5, qsFL1( "480" ), ( Qt::UserRole + 1 ) );
+    qcbChartWidth->setItemData( 6, qsFL1( "384" ), ( Qt::UserRole + 1 ) );
+    qcbChartWidth->setItemData( 7, qsFL1( "288" ), ( Qt::UserRole + 1 ) );
+    qcbChartWidth->setItemData( 8, qsFL1( "192" ), ( Qt::UserRole + 1 ) );
+    qcbChartWidth->setItemData( 9, qsFL1( "160" ), ( Qt::UserRole + 1 ) );
+    qcbChartWidth->setItemData( 10, qsFL1( "144" ), ( Qt::UserRole + 1 ) );
+    qcbChartWidth->setItemData( 11, qsFL1( "128" ), ( Qt::UserRole + 1 ) );
+    qcbChartWidth->setItemData( 12, qsFL1( "112" ), ( Qt::UserRole + 1 ) );
+    qcbChartWidth->setItemData( 13, qsFL1( "96" ), ( Qt::UserRole + 1 ) );
+
+    qcbChartHeight->insertItem( 0, tr2i18n( "480" ) );
+    qcbChartHeight->insertItem( 1, tr2i18n( "384" ) );
+    qcbChartHeight->insertItem( 2, tr2i18n( "288" ) );
+    qcbChartHeight->insertItem( 3, tr2i18n( "192" ) );
+    qcbChartHeight->insertItem( 5, tr2i18n( "160" ) );
+    qcbChartHeight->insertItem( 5, tr2i18n( "144" ) );
+    qcbChartHeight->insertItem( 6, tr2i18n( "128" ) );
+    qcbChartHeight->insertItem( 7, tr2i18n( "112" ) );
+    qcbChartHeight->insertItem( 8, tr2i18n( "96" ) );
+
+    qcbChartHeight->setItemData( 0, qsFL1( "480" ), ( Qt::UserRole + 1 ) );
+    qcbChartHeight->setItemData( 1, qsFL1( "384" ), ( Qt::UserRole + 1 ) );
+    qcbChartHeight->setItemData( 2, qsFL1( "288" ), ( Qt::UserRole + 1 ) );
+    qcbChartHeight->setItemData( 3, qsFL1( "192" ), ( Qt::UserRole + 1 ) );
+    qcbChartHeight->setItemData( 4, qsFL1( "160" ), ( Qt::UserRole + 1 ) );
+    qcbChartHeight->setItemData( 5, qsFL1( "144" ), ( Qt::UserRole + 1 ) );
+    qcbChartHeight->setItemData( 6, qsFL1( "128" ), ( Qt::UserRole + 1 ) );
+    qcbChartHeight->setItemData( 7, qsFL1( "112" ), ( Qt::UserRole + 1 ) );
+    qcbChartHeight->setItemData( 8, qsFL1 ( "96" ), ( Qt::UserRole + 1 ) );
+
+} // void addMeterSize()
 
 void GeneralCfgDesign::slotPanelSolidToggled( bool checked )
 {

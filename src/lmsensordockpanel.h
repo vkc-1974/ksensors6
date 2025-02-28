@@ -23,13 +23,12 @@
 #include <qcolor.h>
 #include <qsystemtrayicon.h>
 #include <qmenu.h>
-
 #include "qlcddraw.h"
 
 #include <kstatusnotifieritem.h>
 
-#include "ksensorssetting.h"
 #include "sensor.h"
+#include "ksensorssetting.h"
 #include "ksensorsmain.h"
 
 class ksensorsMain;

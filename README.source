@@ -43,7 +43,7 @@ CONFIGURE, COMPILING, INSTALL
 
 tar -jxvf ksensors5-xxx.tar.bz2
 
-cd ksensors5-xxx
+cd ksensors5
 
 # remove cmake cache
 
@@ -127,7 +127,7 @@ git add .
 
 git commit -m 'Initial project.'
 
-# configure remte
+# configure remote
 
 git remote remove origin
 git remote add origin .............

@@ -15,11 +15,12 @@
  *                                                                         *
  ***************************************************************************/
 
+#include "stdio.h"
+
+#include "general.h"
+#include "lmsensorschip.h"
 #include "lmsensor.h"
 
-#include "lmsensorschip.h"
-
-#include "stdio.h"
 
 LMSensor::LMSensor(SensorsList *parent): Sensor(parent)
 {

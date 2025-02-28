@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.16 FATAL_ERROR)
 
 include(CMakePrintHelpers)
 
+#set(CMAKE_AUTOMOC ON)
+#set(CMAKE_AUTOUIC ON)
+
 set(KSENSORS_VERSION "0.0.1")
 set(KSENSORS_VERSION_RELEASE_SERVICE_MAJOR "0")
 set(KSENSORS_VERSION_RELEASE_SERVICE_MINOR "0")
@@ -71,6 +74,7 @@ find_package(Qt${KS_QTVERSION} ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS
     Widgets
     Gui
     Multimedia
+    Charts
     ${KS_QT_PACKAGE}
 )
 

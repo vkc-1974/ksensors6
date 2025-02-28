@@ -2,15 +2,15 @@
  * Copyright (C) 2003 noname <s@s.org>
  */
 
-#include "ksensors.h"
-
-#include "sensor.h"
 #include <qlabel.h>
 #include <qapplication.h>
 
 #include <kmainwindow.h>
 #include <klocalizedstring.h>
 #include <kaboutdata.h>
+
+#include "general.h"
+#include "ksensors.h"
 
 
 ksensors::ksensors()

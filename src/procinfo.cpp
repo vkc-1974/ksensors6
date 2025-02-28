@@ -17,15 +17,14 @@
  *                                                                         *
  ***************************************************************************/
 
-#include "sensor.h"
-#include "procinfo.h"
-
 #include <stdio.h>
 #include <unistd.h>
 #include <fcntl.h>
 #include <string.h>
 #include <sys/stat.h>
 
+#include "general.h"
+#include "procinfo.h"
 
 bool existsFile(const char *file)
 {

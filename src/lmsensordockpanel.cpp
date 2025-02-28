@@ -24,13 +24,14 @@
 #include <qpixmap.h>
 #include <qpixmapcache.h>
 #include <qapplication.h>
-#include <qstandardpaths.h>
 
 #include <kaboutdata.h>
 #include <klocalizedstring.h>
 
+#include "general.h"
 #include "lmsensorscfg.h"
 #include "lmsensordockpanel.h"
+
 
 static QColor color2( 200, 0, 0);
 static QColor color3( 128,32,0 );
@@ -62,7 +63,7 @@ LMSensorDockPanel::LMSensorDockPanel(Sensor *newSensor, ksensorsMain *lmsdKSenso
   else
   {
     setToolTipTitle( kadAboutData.displayName() );
-    setToolTipSubTitle( qsFL1( "Left clik for open/close windows panels." ) + QLatin1String("<br>") + qsFL1( "Right clik for Configure and Save Configuration and other." ) );
+    setToolTipSubTitle( qsFL1( "Left clik for open/close panels window." ) + QLatin1String(  "<br>"  ) + qsFL1( "Right click for Configure and Save Configuration and other." ) );
   }
   
   setStatus( KStatusNotifierItem::Active );
@@ -155,8 +156,8 @@ void LMSensorDockPanel::setValue( /* double value, double value1, double value2,
       }
       
       strToolTip = qsFL1( "CPU %1" ).arg ( descr1 );
-      strToolTip += QLatin1String("<br>")+ qsFL1( "SPEED %1" ).arg ( value , 5, 'f', 0, QChar::fromLatin1( ' ' ) );
-      strToolTip += QLatin1String("<br>")+ qsFL1( "BOGOMIPS %1" ).arg ( descr2 );
+      strToolTip += QLatin1String(  "<br>"  )+ qsFL1( "SPEED %1" ).arg ( value , 5, 'f', 0, QChar::fromLatin1( ' ' ) );
+      strToolTip += QLatin1String(  "<br>"  )+ qsFL1( "BOGOMIPS %1" ).arg ( descr2 );
       
       break;
     case Sensor::sysCpuLoad:
@@ -171,9 +172,9 @@ void LMSensorDockPanel::setValue( /* double value, double value1, double value2,
       }
 
       strToolTip = qsFL1( "IDLE%1" ).arg ( value4, 5, 'f', 1, QChar::fromLatin1 ( ' ' ) );
-      strToolTip += QLatin1String("<br>")+ qsFL1( "SYS %1" ).arg ( value3 , 5, 'f', 1, QChar::fromLatin1( ' ' ) );
-      strToolTip += QLatin1String("<br>")+ qsFL1( "NICE%1" ).arg ( value2 , 5, 'f', 1, QChar::fromLatin1( ' ' ) );
-      strToolTip += QLatin1String("<br>")+ qsFL1( "USER%1" ).arg ( value1 , 5, 'f', 1, QChar::fromLatin1( ' ' ) );
+      strToolTip += QLatin1String(  "<br>"  )+ qsFL1( "SYS %1" ).arg ( value3 , 5, 'f', 1, QChar::fromLatin1( ' ' ) );
+      strToolTip += QLatin1String(  "<br>"  )+ qsFL1( "NICE%1" ).arg ( value2 , 5, 'f', 1, QChar::fromLatin1( ' ' ) );
+      strToolTip += QLatin1String(  "<br>"  )+ qsFL1( "USER%1" ).arg ( value1 , 5, 'f', 1, QChar::fromLatin1( ' ' ) );
 
       break;
    case Sensor::sysRamUsed:
@@ -187,7 +188,7 @@ void LMSensorDockPanel::setValue( /* double value, double value1, double value2,
       }
 
       strToolTip = qsFL1( "AVAILABLE %1 M" ).arg ( value1, 8, 'f', 0, QChar::fromLatin1( ' ' ) );
-      strToolTip += QLatin1String("<br>")+ qsFL1( "USED %1 M" ).arg ( value , 8, 'f', 0, QChar::fromLatin1( ' ' ) );
+      strToolTip += QLatin1String(  "<br>"  )+ qsFL1( "USED %1 M" ).arg ( value , 8, 'f', 0, QChar::fromLatin1( ' ' ) );
 
       break;
    case Sensor::sysUpTime:

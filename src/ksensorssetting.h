@@ -18,6 +18,7 @@
 #define _KSENSORSSETTING_H_
 
 #include <qwidget.h>
+#include <qcommandlineparser.h>
 
 #include <KSharedConfig>
 #include <kconfiggroup.h>
@@ -48,8 +49,11 @@ public:
     double getSettingUpdateInterval ( const QString &key, double Minimum, bool returnDefault );
     void setSensorDevGroupConf ( const QString &shortName, const QString longName, const QString subName );
 
-    void setPar ( const QString &name,  const bool value );
-    bool getPar ( const QString &name );
+    void setPar ( QCommandLineParser &parser );
+    void setPar ( const QString &name, const bool value );
+    void setPar ( const QString &name, const int value );
+    bool getPar ( const QString &name, bool bDefault );
+    int getPar ( const QString &name, int iDefault );
 
     void setGroupConf ( const QString &group );
 
@@ -61,13 +65,13 @@ public:
     QPoint getEntryConf ( const QString &key, QPoint qpDefault, Type type );
     QRect getEntryConf ( const QString &key, QRect qrDefault, Type type );
 
-    void setEntryConf ( const QString &key, const bool value );
-    void setEntryConf ( const QString &key, const int value );
-    void setEntryConf ( const QString &key, const double value, double dDefault = -1.0, Type type = Type::Default );
-    void setEntryConf ( const QString &key, const QString &value);
-    void setEntryConf ( const QString &key, const QColor &value);
-    void setEntryConf ( const QString &key, const QPoint &value);
-    void setEntryConf ( const QString &key, const QRect &value);
+    bool setEntryConf ( const QString &key, const bool value );
+    bool setEntryConf ( const QString &key, const int value );
+    bool setEntryConf ( const QString &key, const double value, double dDefault = -1.0, Type type = Type::Default );
+    bool setEntryConf ( const QString &key, const QString &value);
+    bool setEntryConf ( const QString &key, const QColor &value);
+    bool setEntryConf ( const QString &key, const QPoint &value);
+    bool setEntryConf ( const QString &key, const QRect &value);
 
     bool syncConf();
 
@@ -75,9 +79,17 @@ private:
     KSharedConfig::Ptr kscpConfig;
     KConfigGroup kcgConfig;
 
-    static bool isAutoStartOpt;
+    static bool autoStartOpt;
     static bool noDockOpt;
     static bool showSplashOpt;
+    static bool chartTestOpt;
+
+    static int incrWidthSizeGlob;
+    static int incrHeightSizeGlob;
+    static int minWidthSizeGlob;
+    static int maxWidthSizeGlob;
+    static int minHeightSizeGlob;
+    static int maxHeightSizeGlob;
 };
 
 #endif // _KSENSORSSETTING_H_
