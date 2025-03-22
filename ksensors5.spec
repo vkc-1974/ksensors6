@@ -6,7 +6,7 @@
 
 # %global file_version 0.0.1_2025-02-22
 # %global version %(echo %file_version | sed -e 's/_\\([0-9]\\{4\\}-[0-9]\\{2\\}-[0-9]\\{2\\}\\)/^\\1/; s/\\([0-9]\\{4\\}\\)-\\([0-9]\\{2\\}\\)-\\([0-9]\\{2\\}\\)/\\1\\2\\3/')
-%global file_version 0.0.1-4
+%global file_version 0.0.1-5
 %global file_release %(echo %file_version | sed -e 's/\\(.*\\)\\(-\\)\\([0-9]\\{1,\\}\\)/\\3/')
 %global file_autorelease %autorelease
 %global version %(echo %file_version | sed -e 's/\\(.*\\)\\(-\\)\\([0-9]\\{1,\\}\\)/\\1/')

@@ -12,6 +12,15 @@ Please read README file.
 # install and configure lm_sensors and hddtemp packages from system's package manager
 
 
+# WARNING, The rpm packages in the tar file may not be updated to the latest version,
+# and are only for a specific version of Fedora
+
+Download rpm packages for your system from
+
+https://copr.fedorainfracloud.org/coprs/giusdbg/ksensors5/builds/
+
+
+
 # RPM INSTALLATION
 
 # unpack the ksensors5 source
