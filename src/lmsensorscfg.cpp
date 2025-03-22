@@ -282,7 +282,8 @@ void LMSensorsCfg::readPreferencesInfo()
         break;
     }
  }
- SpinUpdateTime->setValue( sensorsList->getConfUpdateInterval() );
+
+    setValueSpinUpdateTime ( sensorsList->getConfUpdateInterval() );
 }
 
 
@@ -389,8 +390,6 @@ void LMSensorsCfg::applySensorAlarmConfig(Sensor *sensor)
 
 void LMSensorsCfg::applyPreferencesChanges()
 {
-    double updateInterval;
-
     if ( qgbRadioTemp )
     {
         LMSensor::TempScale scale= LMSensor::dgCelsius;
@@ -400,13 +399,14 @@ void LMSensorsCfg::applyPreferencesChanges()
         sensorsList->setTempScale(scale);
     }
 
-    updateInterval = ( sensorsList->getClass() == Sensor::SensorClass::hdSensor ? 2.0 : -1.0 );
-
+/* warning, the time intervals are then realigned by the function SensorsList::readConfig(),
+   they should already be aligned at this point */
     sensorsList->setConfUpdateInterval( SpinUpdateTime->value() );
+    sensorsList->setSensorUpdateInterval ( getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, Type::AutoDefault ) );
+
     sensorsList->writeConfig();
     setSensorDevGroupConf ( sensorsList->getShortName(), sensorsList->getLongName(), sensorsList->getSubName() );
-    sensorsList->setSensorUpdateInterval( getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), updateInterval, true ) );
-    
+
     kmMain->updateSensorsPanelsDocks ( sensorsList->getLongName(), false );
 }
 
@@ -486,6 +486,8 @@ void LMSensorsCfg::showEvent ( QShowEvent *event )
 {
   Q_UNUSED(event);
   
+// qDebug() << "\033[91m" << "qDebug(): LMSensorsCfg::showEvent" << "event " << event << "\033[0m";
+
   int index = MainTab->currentIndex();
   
   if ( index >= 0 )

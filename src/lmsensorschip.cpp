@@ -136,7 +136,12 @@ void LMSensorsChip::updateSensors ( bool enabUpdate )
  
    if ( sensor )
    {
-      if(sensor->monitorized()) sensor->updateValue ( enabUpdate );
+      if(sensor->monitorized())
+      {
+// qDebug() << "\033[91m" << "qDebug(): " << QDateTime::currentDateTime() << " LMSensorsChip::updateSensors()" << "updateValue " << sensor->getLongName() << "\033[0m";
+
+          sensor->updateValue ( enabUpdate );
+      }
    }
    else
       break;

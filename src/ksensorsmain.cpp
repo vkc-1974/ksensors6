@@ -159,6 +159,12 @@ void ksensorsMain::updateConfig ( Updates updatesType, struct T_UpdateData &upda
 
     struct T_UpdateData updateSensorsData;
 
+    if ( updatesType & ksensorsMain::UpdateMeterSizeList )
+    {
+        if ( sensorsWidget && sensorsWidget->qlMess )
+            sensorsWidget->qlMess->setVisible ( false );
+    }
+
     updatesSensorsType = updatesType;
     
     updateSensorsData.init();
@@ -172,7 +178,7 @@ void ksensorsMain::updateConfig ( Updates updatesType, struct T_UpdateData &upda
 
 
     setGroupConf ( qsFL1( "General" ) );
-    updateSensorsData.genUpdateInterval = getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, true ) * 1000;
+    updateSensorsData.genUpdateInterval = getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, Type::AutoDefault ) * 1000;
 
     setGroupConf ( qsFL1( "ShowWidget" ) );
     if ( updatesType & ksensorsMain::UpdateMeterSizeList )
@@ -193,6 +199,12 @@ void ksensorsMain::updateConfig ( Updates updatesType, struct T_UpdateData &upda
     {
         maxCommonDivisor ( updateSensorsData.updateIntervalList, iMaxCommDiv, iMin, iMax );
         updateIntervalTimer = iMaxCommDiv;
+    }
+
+    if ( updatesType & ksensorsMain::UpdateMeterSizeList )
+    {
+        if ( sensorsWidget && sensorsWidget->qlMess && updateSensorsData.meterSizeHeightList.isEmpty() )
+            sensorsWidget->qlMess->setVisible ( true );
     }
 
 } // void updateConfig ( Updates updatesType, struct T_UpdateData &updateData )
@@ -220,7 +232,7 @@ void ksensorsMain::updateSensorsConfig ( Updates updatesType, struct T_UpdateDat
             SensorsList *chip = ( SensorsList * )( *it );
 
             if( chip )
-            {              
+            {
                 if ( sensorDevName.isEmpty() || ( chip->getLongName() ==  sensorDevName ) )
                 {
                     sensorName.clear();
@@ -425,11 +437,12 @@ void ksensorsMain::createShowWidget(int desktop)
 
     struct T_UpdateData updateData;
 
-    updatesType = ksensorsMain::Default | ksensorsMain::UpdateMeterSizeList;
+// warning, is need to check if any values ​​need to be set before calling the creation of the panel window and panels
+/*    updatesType = ksensorsMain::Default | ksensorsMain::UpdateMeterSizeList;
 
     updateData.init();
 
-    updateConfig ( updatesType, updateData );
+    updateConfig ( updatesType, updateData ); */
 
 
  if(!sensorsWidget)  {
@@ -439,6 +452,13 @@ void ksensorsMain::createShowWidget(int desktop)
  }
  if ((desktop != 0) && (desktop <= KX11Extras::numberOfDesktops())) KX11Extras::setOnDesktop(sensorsWidget->winId(), desktop);
  sensorsWidget->show();
+
+
+    updatesType = ksensorsMain::Default | ksensorsMain::UpdateMeterSizeList;
+
+    updateData.init();
+
+    updateConfig ( updatesType, updateData );
 }
 
 void ksensorsMain::createConfigWidget()
@@ -563,6 +583,8 @@ void ksensorsMain::updateSensorsPanelsDocks( const QString &name, bool withChang
         updateConfig ( updatesType, updateData );
 
 
+/* warning, it would be better not to have the global timer active without any sensor enabled,
+   since the sensor lists are monitored by default, the timer is activated) */
         if ( idTimer )
         {
             killTimer ( idTimer );

@@ -116,13 +116,13 @@ void GeneralCfg::readGeneralInfo()
 
     setGroupConf ( qsFL1( "General" ) );
     CheckBoxAutoStart->setChecked( getEntryConf ( qsFL1( "AutoStart" ), false, ksensorsSetting::AutoDefault ) );
-    qdsbUpdTime->setValue ( getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, true ) );    
+    qdsbUpdTime->setValue ( getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, Type::AutoDefault ) );
 }
 
 void GeneralCfg::readPreferencesInfo()
 {
     setGroupConf ( qsFL1( "General" ) );
-    qdsbUpdTime->setValue ( getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, true ) );
+    qdsbUpdTime->setValue ( getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, Type::AutoDefault ) );
 }
 
 void GeneralCfg::slotMainTabPageChanged( int index )

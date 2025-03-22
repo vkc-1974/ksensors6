@@ -118,30 +118,60 @@ double SensorsList::getSensorUpdateInterval( bool enabSec )
     return ( sensorUpdateInterval / ( enabSec ? 1000.0 : 1.0 ) );
 }
 
-void SensorsList::readConfig()
+/***************************************************************************
+    get update interval
+ ***************************************************************************/
+// warning, when called from the configuration window it should not take into account the configuration values
+void SensorsList::getUpdateInterval ( double &confUpdateInterval, double &sensorsUpdateInterval )
 {
-    double minSensorUpdateInterval, minConfUpdateInterval;
-    QString str;
+    bool enabDisk;
+    double confUpdateIntervalNew;
+
+    confUpdateIntervalNew = confUpdateInterval;
 
 //  setGroupConf ( objectName() );
     setSensorDevGroupConf ( getShortName(), getLongName(), getSubName() );
-    if ( sensorClass == Sensor::SensorClass::hdSensor )
-    {
-        minSensorUpdateInterval = getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, true );
-        minConfUpdateInterval = getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), 5.0, false );
-        if ( doubleCompare( minConfUpdateInterval,  minSensorUpdateInterval ) < 0 )
-            minConfUpdateInterval = 0.0;
-        else
-            minSensorUpdateInterval = minConfUpdateInterval;
 
-        setConfUpdateInterval ( minConfUpdateInterval );
-        setSensorUpdateInterval ( minSensorUpdateInterval );
-    }
-    else
+    if ( doubleCompare ( confUpdateInterval, -1.0 ) <= 0 )
+        confUpdateIntervalNew = getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, Type::Default );
+    if ( doubleCompare ( sensorsUpdateInterval, -1.0 ) <= 0 )
     {
-        setConfUpdateInterval ( getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, false ) );
-        setSensorUpdateInterval ( getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, true ) );
+        if ( qFuzzyIsNull ( confUpdateInterval ) )
+            sensorsUpdateInterval = getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, Type::OnlyDefault );
+        else
+            sensorsUpdateInterval = getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, Type::AutoDefault );
     }
+
+    enabDisk = false;
+
+    if ( !enabDisk )
+        enabDisk = sensorClass == Sensor::SensorClass::hdSensor;
+
+    if ( !enabDisk && sensorClass == Sensor::SensorClass::lmSensor )
+        enabDisk = getLongName().indexOf ( qsFL1( "drive" ) ) >= 0 || getLongName().indexOf ( qsFL1( "nvme" ) ) >= 0;
+
+    if ( enabDisk )
+    {
+        if ( qFuzzyIsNull ( confUpdateIntervalNew ) && doubleCompare ( sensorsUpdateInterval, 3.0 ) < 0 )
+            sensorsUpdateInterval = 3.0;
+    }
+
+    confUpdateInterval = confUpdateIntervalNew;
+}
+
+void SensorsList::readConfig()
+{
+    double confUpdateInterval, sensorsUpdateInterval;
+
+    QString str;
+
+    confUpdateInterval = sensorsUpdateInterval = -1.0;
+
+    getUpdateInterval ( confUpdateInterval, sensorsUpdateInterval );
+
+    setConfUpdateInterval ( confUpdateInterval );
+    setSensorUpdateInterval ( sensorsUpdateInterval );
+
 
     str = getEntryConf ( qsFL1( "Scale" ), QString(), ksensorsSetting::AutoDefault );
  

@@ -96,16 +96,19 @@ bool ksensorsSetting::getPalette ( QPalette &pal, const QString &name, bool retu
     get update interval
  ***************************************************************************/
 
-double ksensorsSetting::getSettingUpdateInterval ( const QString &key, double dMinimum, bool returnDefault )
+double ksensorsSetting::getSettingUpdateInterval ( const QString &key, double dMinimum, Type type )
 {
     double dCheckDefault, value;
     KConfigGroup kcgConfigGen;
 
     dCheckDefault = -1.0;
 
-    value = getEntryConf ( key, dCheckDefault, ksensorsSetting::Default );
+    value = 0.0;
 
-    if ( returnDefault )
+    if ( type != Type::OnlyDefault )
+        value = getEntryConf ( key, dCheckDefault, ksensorsSetting::Default );
+
+    if ( type == Type::AutoDefault || type == Type::OnlyDefault )
     {        
         if ( kcgConfig.name() != qsFL1( "General" ) && ( qFuzzyIsNull ( ( value - dCheckDefault ) ) || qFuzzyIsNull ( value ) ) )
         {

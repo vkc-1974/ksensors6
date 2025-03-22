@@ -46,6 +46,8 @@ public:
     LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent = nullptr, const QString &name = QString(), Qt::WindowFlags fl = Qt::Widget );
     ~LMSensorsCfgDesign();
 
+    void setValueSpinUpdateTime ( double value );
+
     QTabWidget* MainTab;
     QWidget* tab;
     QTabWidget* SensorsTab;
@@ -101,8 +103,8 @@ public:
 protected:
     QGroupBox* qgbShowType;
     QComboBox *qcbShowType;
-    
-    
+
+
     QGridLayout* LMSensorsCfgDesignLayout;
     QGridLayout* tabLayout;
     QGridLayout* tabLayout_2;
@@ -141,6 +143,9 @@ protected Q_SLOTS:
 
 private:
     void addShowType();
+    void viewUpdate();
+
+    SensorsList *chip;
 };
 
 #endif // LMSENSORSCFGDESIGN_H

@@ -73,6 +73,8 @@ public:
     void setSensorUpdateInterval( double seconds );
     double getSensorUpdateInterval( bool enabSec = true );
 
+    void getUpdateInterval ( double &confUpdateInterval, double &sensorsUpdateInterval );
+
     void globalTimerUpdate ( int updateIntervalIn, int updateIntervalTimerIn );
     void setWithGlobalTimerUpdate ( bool withGlobalTimerUpdateIn );
 

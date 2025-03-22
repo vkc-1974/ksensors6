@@ -174,7 +174,7 @@ GeneralCfgDesign::GeneralCfgDesign( QWidget* parent, const QString &name, Qt::Wi
     qdsbUpdTime = new QDoubleSpinBox( qgbUpdTime );
     qdsbUpdTime->setSuffix ( qsFL1( "s" ) );
     qdsbUpdTime->setDecimals( 1 );
-    qdsbUpdTime->setSingleStep( 0.5 );
+    qdsbUpdTime->setSingleStep( 0.1 );
     qdsbUpdTime->setMinimum( 0.5 );
     qdsbUpdTime->setValue( 5.0 );
 

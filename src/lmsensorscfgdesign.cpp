@@ -38,14 +38,12 @@
 LMSensorsCfgDesign::LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent,  const QString &name, Qt::WindowFlags fl )
     : QWidget( parent /*, name */, fl )
 {
-    Sensor::SensorClass sensorClass;
+    chip = lsensors;
 
     qgbRadioTemp = nullptr;
     
     if ( name.isEmpty() )
 	setObjectName( "LMSensorsCfgDesign" );
-
-    sensorClass = lsensors->getClass();
 
     setMinimumSize( QSize( 530, 360 ) );
     LMSensorsCfgDesignLayout = new QGridLayout( this ); 
@@ -336,7 +334,7 @@ LMSensorsCfgDesign::LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent,
     tab_6 = new QWidget( MainTab );
     tabLayout_6 = new QGridLayout( tab_6 ); 
 
-    if ( sensorClass != Sensor::sysSensor )
+    if ( chip->getClass() != Sensor::sysSensor )
     {
         qgbRadioTemp = new QGroupBox ( tab_6 );
 
@@ -376,7 +374,7 @@ LMSensorsCfgDesign::LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent,
     SpinUpdateTime = new QDoubleSpinBox( groupBox79 );
     SpinUpdateTime->setSuffix ( qsFL1( "s" ) );
     SpinUpdateTime->setDecimals( 1 );
-    SpinUpdateTime->setSingleStep( 0.5 );    
+    SpinUpdateTime->setSingleStep( 0.1 );
     SpinUpdateTime->setMinimum( 0.0 );
     SpinUpdateTime->setValue( 5.0 );
 
@@ -491,9 +489,48 @@ void LMSensorsCfgDesign::languageChange()
         RadioK->setText( tr2i18n( "Kelvin" ) );
     }
 
-    groupBox79->setTitle( tr2i18n( "Update interval (0s Default)" ) );
+    viewUpdate();
+
     SpinUpdateTime->setSuffix( tr2i18n( "s" ) );
     MainTab->setTabText(MainTab->indexOf( tab_6 ), tr2i18n( "Preferences" ) );   
+}
+
+/***************************************************************************
+    view update
+ ***************************************************************************/
+
+void LMSensorsCfgDesign::viewUpdate()
+{
+    double confUpdateInterval, sensorsUpdateInterval;
+
+    QString qsStr, qsStrDef;
+
+    qsStrDef.clear();
+
+    confUpdateInterval = sensorsUpdateInterval = -1.0;
+
+    confUpdateInterval = SpinUpdateTime->value();
+// warning, when called from the configuration window it should not take into account the configuration values
+    chip->getUpdateInterval ( confUpdateInterval, sensorsUpdateInterval );
+
+    if ( qFuzzyIsNull( confUpdateInterval ) )
+        qsStrDef = qsFL1( " ( %1s )" ).arg( sensorsUpdateInterval, 0, 'f', 1 );
+
+
+    qsStr = tr2i18n( "Update interval%1" ).arg ( qsStrDef );
+
+    groupBox79->setTitle( qsStr );
+}
+
+/***************************************************************************
+    add show type
+ ***************************************************************************/
+
+void LMSensorsCfgDesign::setValueSpinUpdateTime ( double value )
+{
+    SpinUpdateTime->setValue( value );
+
+    viewUpdate();
 }
 
 /***************************************************************************
@@ -513,12 +550,14 @@ void LMSensorsCfgDesign::addShowType()
 
 void LMSensorsCfgDesign::slotUpdateTimeSliderValue( int value )
 {
-    SpinUpdateTime->setValue( ( value / 10.0 ) );        
+    SpinUpdateTime->setValue( ( value / 10.0 ) );
 }
 
 void LMSensorsCfgDesign::slotUpdateTimeSpinValue( double value )
 {
-    SliderUpdateTime->setValue( ( value * 10.0 ) );        
+    SliderUpdateTime->setValue( ( value * 10.0 ) );
+
+    viewUpdate();
 }
 
 //#include "lmsensorscfgdesign.moc"

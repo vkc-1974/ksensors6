@@ -405,10 +405,7 @@ void LMSensorsWidget::saveDisplayConfig(Panel *display)
 
 void LMSensorsWidget::createSensorPanels()
 {
-    bool withPanel;
     QString qsShowType;
-
-    withPanel = false;
     
  const QObjectList *chips= sensors->getSensorsChips();
  if(chips)
@@ -434,14 +431,9 @@ void LMSensorsWidget::createSensorPanels()
 //              setGroupConf ( sensor->objectName() );
                 setSensorDevGroupConf ( sensor->getShortName(), sensor->getLongName(), sensor->getSubName() );
                 qsShowType = getEntryConf ( qsFL1( "show" ), qsFL1( "false" ), ksensorsSetting::AutoDefault );
-                
+
                 if ( qsShowType != qsFL1( "false" ) )
-                {
-                    withPanel = true;
-                  
-                    (void) new SensorPanel(sensor, this, sensor->getLongName() );                    
-                }
-              
+                    (void) new SensorPanel(sensor, this, sensor->getLongName() );
             }
             else
               break;
@@ -455,12 +447,6 @@ void LMSensorsWidget::createSensorPanels()
     }
     
  }
-
-    if ( withPanel )
-    {
-        delete qlMess;
-        qlMess = nullptr;
-    }
 }
 
 void LMSensorsWidget::updatePanels()

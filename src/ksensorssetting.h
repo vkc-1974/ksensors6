@@ -31,7 +31,8 @@ public:
     {
         Default = 0,
         AutoDefault = 1,
-        DeleteDefault = 2
+        OnlyDefault = 2,
+        DeleteDefault = 3
     };
 
     enum Actions 
@@ -46,7 +47,7 @@ public:
 
     void getDefaultPalette ( QPalette &pal );
     bool getPalette ( QPalette &pal, const QString &name, bool returnDefault );
-    double getSettingUpdateInterval ( const QString &key, double Minimum, bool returnDefault );
+    double getSettingUpdateInterval ( const QString &key, double Minimum, Type type );
     void setSensorDevGroupConf ( const QString &shortName, const QString longName, const QString subName );
 
     void setPar ( QCommandLineParser &parser );

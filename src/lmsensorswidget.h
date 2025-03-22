@@ -44,7 +44,9 @@ public:
     void updateWidget( const QString &name, bool withChange );
         
     void saveGeometry();
-  
+
+    QLabel *qlMess;
+
 /* public:
   QTimer qtResize;
   
@@ -65,8 +67,6 @@ private:
 
   sensorDevsGroups  *sensors;
   SYSSensorsList *sysPanels;
-
-  QLabel *qlMess;
 
   int gaugeSize;
   int chartWidth;
