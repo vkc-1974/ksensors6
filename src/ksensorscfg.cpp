@@ -35,7 +35,7 @@
 #include "sensordevsgroups.h"
 #include "sensorslist.h"
 #include "generalcfg.h"
-#include "lmsensorscfg.h"
+#include "sensorscfg.h"
 #include "aboutcfgdesign.h"
 #include "ksensorscfg.h"
 
@@ -54,6 +54,7 @@ KSensorsCfg::KSensorsCfg( ksensorsMain *kmMainIn, const QString &name)
 
     const KAboutData kadAboutData = KAboutData::applicationData();
 
+    setWindowFlags( Qt::WindowStaysOnTopHint );
 //   setWindowTitle( i18n( kadAboutData.displayName().toLatin1() + " Configuration") );
     setWindowTitle( i18n( "Configuration") );
     setModal( true );
@@ -77,14 +78,14 @@ KSensorsCfg::KSensorsCfg( ksensorsMain *kmMainIn, const QString &name)
 //   const QObjectList *list= sensors->getSensorsChips();
 //   if(list) 
    {
-    sensorDGList = kmMain->getSensorDGList();
+    sensorDGList = kmMain->sensorDGList;
 
     for ( multiMapSensorsList::iterator it = sensorDGList->sensorsList.begin(); it != sensorDGList->sensorsList.end(); ++it )
     {
         SensorsList *chip = *it;
 
         if ( chip )
-            cfgWidget = new LMSensorsCfg( this, kmMain, chip );
+            cfgWidget = new sensorsCfg( this, kmMain, chip );
         else
             std::abort();
     }

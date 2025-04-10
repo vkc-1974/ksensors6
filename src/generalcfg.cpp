@@ -20,7 +20,7 @@
 #include <qradiobutton.h>
 #include <qcheckbox.h>
 
-#include "lmsensorswidget.h"
+#include "panelswindow.h"
 #include "ksensorsmain.h"
 #include "klocalizedstring.h"
 
@@ -28,10 +28,8 @@
 #include "generalcfg.h"
 
 
-GeneralCfg::GeneralCfg( ksensorsMain *kmMainIn, QWidget *parent, const QString &name) : GeneralCfgDesign(parent,name)
+GeneralCfg::GeneralCfg( ksensorsMain *kmMainIn, QWidget *parent, const QString &name) : GeneralCfgDesign ( kmMainIn, parent, name )
 {
-    kmMain = kmMainIn;
-
     palPanelCfg= new PaletteCfg( boxGeneralPalette );
 
  boxGeneralPalette->setAlignment( Qt::Vertical );

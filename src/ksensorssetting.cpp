@@ -25,13 +25,6 @@ bool ksensorsSetting::noDockOpt = false;
 bool ksensorsSetting::showSplashOpt = false;
 bool ksensorsSetting::chartTestOpt = false;
 
-int ksensorsSetting::incrWidthSizeGlob = -1;
-int ksensorsSetting::incrHeightSizeGlob = -1;
-int ksensorsSetting::minWidthSizeGlob = -1;
-int ksensorsSetting::maxWidthSizeGlob = -1;
-int ksensorsSetting::minHeightSizeGlob = -1;
-int ksensorsSetting::maxHeightSizeGlob = -1;
-
 /***************************************************************************
     constructor
  ***************************************************************************/
@@ -207,22 +200,6 @@ void ksensorsSetting::setPar ( const QString &name, const bool value )
         chartTestOpt = value;
 }
 
-void ksensorsSetting::setPar ( const QString &name, const int value )
-{
-    if ( name == qsFL1( "incrwidthsizeglob" ) )
-        incrWidthSizeGlob = value;
-    else if ( name == qsFL1( "incrheightsizeglob" ) )
-        incrHeightSizeGlob = value;
-    else if ( name == qsFL1( "minwidthsizeglob" ) )
-        minWidthSizeGlob = value;
-    else if ( name == qsFL1( "maxwidthsizeglob" ) )
-        maxWidthSizeGlob = value;
-    else if ( name == qsFL1( "minheightsizeglob" ) )
-        minHeightSizeGlob = value;
-    else if ( name == qsFL1( "maxheightsizeglob" ) )
-        maxHeightSizeGlob = value;
-}
-
 /***************************************************************************
     get the parameter
  ***************************************************************************/
@@ -245,31 +222,6 @@ bool ksensorsSetting::getPar ( const QString &name, bool bDefault )
     return value;
 }
 
-int ksensorsSetting::getPar ( const QString &name, int iDefault )
-{
-    int value;
-
-    value = iDefault;
-
-    if ( name == qsFL1( "incrwidthsizeglob" ) )
-        value = incrWidthSizeGlob;
-    else if ( name == qsFL1( "incrheightsizeglob" ) )
-        value = incrHeightSizeGlob;
-    else if ( name == qsFL1( "minwidthsizeglob" ) )
-        value = minWidthSizeGlob;
-    else if ( name == qsFL1( "maxwidthsizeglob" ) )
-        value = maxWidthSizeGlob;
-    else if ( name == qsFL1( "minheightsizeglob" ) )
-        value = minHeightSizeGlob;
-    else if ( name == qsFL1( "maxheightsizeglob" ) )
-        value = maxHeightSizeGlob;
-
-    if ( value <= 0 )
-        value = iDefault;
-    
-    return value;
-}
-
 /***************************************************************************
     set the config group
  ***************************************************************************/
@@ -283,6 +235,88 @@ void ksensorsSetting::setGroupConf ( const QString &group )
     get the config entry value
  ***************************************************************************/
 
+int ksensorsSetting::getEntryConf ( const QString &keyIn, MeterTypes meterTypes, int iDefault, Type type )
+{
+    QString qsKey;
+
+    qsKey = keyIn;
+
+    if ( meterTypes & MeterTypes::Gauge )
+    {
+        if ( keyIn == qsFL1( "meterWidth" ) || keyIn == qsFL1( "meterHeight" ) )
+            qsKey = qsFL1( "PanelsSize" );
+    }
+    else if ( meterTypes & MeterTypes::Chart )
+    {
+        if ( keyIn == qsFL1( "meterWidth" ) || keyIn == qsFL1( "meterHeight" ) )
+            qsKey.replace( qsFL1( "meter" ), qsFL1( "chart" ) );
+        else
+        {
+            qsKey = qsFL1( "chart" );
+            qsKey.append( keyIn.left( 1 ).toUpper() ).append ( keyIn.mid( 1 ) );
+        }
+    }
+
+    return getEntryConf ( qsKey, iDefault, type );
+}
+
+QString ksensorsSetting::getEntryConf ( const QString &keyIn, MeterTypes meterTypes, QString qsDefault, Type type )
+{
+    QString qsKey;
+
+    qsKey = keyIn;
+
+    if ( meterTypes & MeterTypes::Chart )
+    {
+        qsKey = qsFL1( "chart" );
+        qsKey.append( keyIn.left( 1 ).toUpper() ).append ( keyIn.mid( 1 ) );
+    }
+
+    return getEntryConf ( qsKey, qsDefault, type );
+}
+
+QPoint ksensorsSetting::getEntryConf ( const QString &keyIn, MeterTypes meterTypes, QPoint qpDefault, Type type )
+{
+    QString qsKey;
+
+    qsKey = keyIn;
+
+    if ( meterTypes & MeterTypes::Chart )
+    {
+        qsKey = qsFL1( "chart" );
+        qsKey.append( keyIn.left( 1 ).toUpper() ).append ( keyIn.mid( 1 ) );
+    }
+
+    return getEntryConf ( qsKey, qpDefault, type ); 
+}
+
+QRect ksensorsSetting::getEntryConf ( const QString &keyIn, MeterTypes meterTypes, QRect qrDefault, Type type )
+{
+    QString qsKey;
+
+    qsKey = keyIn;
+
+    if ( type == Type::AutoDefault )
+    {
+        if ( keyIn == qsFL1( "geometry" ) )
+        {
+            qrDefault = QRect ( 32, 32, 64*4, 64*3 );
+
+            if ( meterTypes & MeterTypes::Chart )
+                qrDefault.moveTo( ( qrDefault.x() * 2 ), ( qrDefault.y() * 2 ) );
+        }
+    }
+
+    if ( meterTypes & MeterTypes::Chart )
+    {
+        qsKey = qsFL1( "chart" );
+        qsKey.append( keyIn.left( 1 ).toUpper() ).append ( keyIn.mid( 1 ) );
+    }
+
+    return getEntryConf ( qsKey, qrDefault, type );
+}
+
+
 bool ksensorsSetting::getEntryConf ( const QString &key, bool bDefault, Type type )
 {
     bool value;
@@ -293,9 +327,9 @@ bool ksensorsSetting::getEntryConf ( const QString &key, bool bDefault, Type typ
         qslTrueList << qsFL1( "AutoStart" ) << qsFL1( "showWidget" ) << qsFL1( "windowsSolid" );
         qslFalseList << qsFL1( "show" ) << qsFL1( "showInDock" ) << qsFL1( "panelSolid" ) << qsFL1( "PaletteActive" );
 
-        if ( qslTrueList.indexOf (key) >= 0  )
+        if ( qslTrueList.indexOf ( key ) >= 0 )
             bDefault = true;
-        else if ( qslFalseList.indexOf (key) >= 0 )
+        else if ( qslFalseList.indexOf ( key ) >= 0 )
             bDefault = false;
     }
 
@@ -441,8 +475,8 @@ QColor ksensorsSetting::getEntryConf ( const QString &key, QColor qcDefault, Typ
 QPoint ksensorsSetting::getEntryConf ( const QString &key, QPoint qpDefault, Type type )
 {
     if ( type == Type::AutoDefault )
-    {
-        if ( key == qsFL1( "showPos" ) )
+    {                
+        if ( key.indexOf ( qsFL1( "showPos" ), 0, Qt::CaseInsensitive ) >= 0 )
             qpDefault = QPoint (-1, -1);
     }
 
@@ -453,16 +487,85 @@ QRect ksensorsSetting::getEntryConf ( const QString &key, QRect qrDefault, Type 
 {
     if ( type == Type::AutoDefault )
     {
-        if ( key == qsFL1( "geometry" ) )
-            qrDefault = QRect ( 32, 32, 64*4, 64*3 );
     }
-
-    return  ( kcgConfig.readEntry ( key, qrDefault ) );
+    
+    return ( kcgConfig.readEntry ( key, qrDefault ) );
 } // QRect getEntryConf ( const QString &key, QRect qrDefault, Type type )
 
 /***************************************************************************
     set the config entry value
  ***************************************************************************/
+
+bool ksensorsSetting::setEntryConf ( const QString &keyIn, MeterTypes meterTypes, const int value )
+{
+    QString qsKey;
+
+    qsKey = keyIn;
+
+    if ( meterTypes & MeterTypes::Gauge )
+    {
+        if ( keyIn == qsFL1( "meterWidth" ) || keyIn == qsFL1( "meterHeight" ) )
+            qsKey = qsFL1( "PanelsSize" );
+    }
+    else if ( meterTypes & MeterTypes::Chart )
+    {
+        if ( keyIn == qsFL1( "meterWidth" ) || keyIn == qsFL1( "meterHeight" ) )
+            qsKey.replace( qsFL1( "meter" ), qsFL1( "chart" ) );
+        else
+        {
+            qsKey = qsFL1( "chart" );
+            qsKey.append( keyIn.left( 1 ).toUpper() ).append ( keyIn.mid( 1 ) );
+        }
+    }
+
+    return setEntryConf ( qsKey, value );
+}
+
+bool ksensorsSetting::setEntryConf ( const QString &keyIn, MeterTypes meterTypes, const QString &value  )
+{
+    QString qsKey;
+
+    qsKey = keyIn;
+
+    if ( meterTypes & MeterTypes::Chart )
+    {
+        qsKey = qsFL1( "chart" );
+        qsKey.append( keyIn.left( 1 ).toUpper() ).append ( keyIn.mid( 1 ) );
+    }
+
+    return setEntryConf ( qsKey, value );
+}
+
+bool ksensorsSetting::setEntryConf ( const QString &keyIn, MeterTypes meterTypes, const QPoint &value )
+{
+    QString qsKey;
+
+    qsKey = keyIn;
+
+    if ( meterTypes & MeterTypes::Chart )
+    {
+        qsKey = qsFL1( "chart" );
+        qsKey.append( keyIn.left( 1 ).toUpper() ).append ( keyIn.mid( 1 ) );
+    }
+
+    return setEntryConf ( qsKey, value );
+}
+
+bool ksensorsSetting::setEntryConf ( const QString &keyIn, MeterTypes meterTypes, const QRect &value  )
+{
+    QString qsKey;
+
+    qsKey = keyIn;
+
+    if ( meterTypes & MeterTypes::Chart )
+    {
+        qsKey = qsFL1( "chart" );
+        qsKey.append( keyIn.left( 1 ).toUpper() ).append ( keyIn.mid( 1 ) );
+    }
+
+    return setEntryConf ( qsKey, value );
+}
+
 
 bool ksensorsSetting::setEntryConf ( const QString &key, const bool value )
 {

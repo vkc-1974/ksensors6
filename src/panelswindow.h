@@ -1,5 +1,5 @@
 /***************************************************************************
-                          lmsensorswidget.h  -  description
+                          panelswindow.h  -  description
                              -------------------
     begin                : Mon Aug 6 2001
     Copyright	Giuseppe Della Bianca<giusdbg@gmail.com>
@@ -17,35 +17,41 @@
  *                                                                         *
  ***************************************************************************/
 
-#ifndef LMSENSORSWIDGET_H
-#define LMSENSORSWIDGET_H
+#ifndef PANELSWINDOW_H
+#define PANELSWINDOW_H
 
 #include <qwidget.h>
 #include <qpixmap.h>
+#include <qlabel.h>
 
-#include "ksensorssetting.h"
-
+#include "general.h"
+#include "ksensorsmain.h"
 #include "sensordevsgroups.h"
 #include "sensorpanel.h"
 #include "syssensorslist.h"
+#include "ksensorssetting.h"
+
+
+class ksensorsMain;
 
 /**
   *@original author Miguel Novas
   */
 
-class LMSensorsWidget : public QWidget, public ksensorsSetting
+class PanelsWindow : public QWidget, public ksensorsSetting
 {
    Q_OBJECT
-public:
-
-	LMSensorsWidget(sensorDevsGroups *lsensors,QWidget *parent = nullptr, const QString &name = QString() );
-	~LMSensorsWidget();
+public:  
+    PanelsWindow ( ksensorsMain *kmMainIn, MeterTypes meterTypeIns, QWidget *parent = nullptr, const QString &name = QString() );
+    ~PanelsWindow();
 
     void updateWidget( const QString &name, bool withChange );
         
     void saveGeometry();
 
-    QLabel *qlMess;
+    void setMeterTypes( MeterTypes meterTypesIn ) { meterTypes = meterTypesIn; };
+    MeterTypes getMeterTypes() { return ( meterTypes ); };
+
 
 /* public:
   QTimer qtResize;
@@ -64,20 +70,23 @@ Q_SIGNALS:
    void rightMouseClicked(QMouseEvent *);
 
 private:
+    ksensorsMain *kmMain;
 
-  sensorDevsGroups  *sensors;
-  SYSSensorsList *sysPanels;
+    MeterTypes meterTypes;
 
-  int gaugeSize;
-  int chartWidth;
-  int chartHeight;
-  
+    QLabel *qlMess;
+
+    int meterWidth;
+    int meterHeight;
+
   QWidget    *childDraging;  
   QPoint			origMousePt;
 
   bool windowsSolid;
   QPixmap qpmBackGround;
-  QPalette qpLMSensorsWidget;
+  QPalette qpPanelWindow;
+
+  void updateMessLabel( bool enabView );
 
   void loadPalette(Panel *panel = nullptr);
 //  void setBackgroundPixmap ( const QPixmap &qpmBackGround );
@@ -90,7 +99,7 @@ private:
   void findUnusedPosition(int *px,int *py);
   void startDragChild(QMouseEvent *m, QWidget *w);
   void endDragChild();
-  void updatePanels();
+  void updatePanels( bool enabForce );
   void loadGeneralOptions( bool enabForce );
 
 private Q_SLOTS:

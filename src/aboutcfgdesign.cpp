@@ -21,7 +21,6 @@
 #include <kcolorbutton.h>
 #include <kaboutdata.h>
 
-
 #include "general.h"
 #include "aboutcfgdesign.h"
 

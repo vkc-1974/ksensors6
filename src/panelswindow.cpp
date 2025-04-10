@@ -1,5 +1,5 @@
 /***************************************************************************
-                          lmsensorswidget.cpp  -  description
+                          panelswindow.cpp  -  description
                              -------------------
     begin                : Mon Aug 6 2001
     copyright            : (C) 2001 by 
@@ -23,18 +23,19 @@
 #include <qapplication.h>
 #include <qdebug.h>
 
+#include <klocalizedstring.h>
 #include <kaboutdata.h>
 
 #include "general.h"
-#include "lmsensorscfg.h"
-#include "lmsensorswidget.h"
+#include "sensorscfg.h"
+#include "panelswindow.h"
 
 
 /***************************************************************************
  *  Public methods                                                         *
  ***************************************************************************/
 
-LMSensorsWidget::LMSensorsWidget(sensorDevsGroups *lsensors,QWidget *parent, const QString &name ) : QWidget( parent, Qt::WindowStaysOnTopHint /* ,name */)
+PanelsWindow::PanelsWindow ( ksensorsMain *kmMainIn, MeterTypes meterTypesIn, QWidget *parent, const QString &name ) : QWidget( parent, Qt::WindowStaysOnTopHint /* ,name */)
 {
     Q_UNUSED(name);
   
@@ -42,26 +43,34 @@ LMSensorsWidget::LMSensorsWidget(sensorDevsGroups *lsensors,QWidget *parent, con
 //  setWindowFlags( Qt::Widget );
     setAttribute( Qt::WA_DeleteOnClose );  
 
-    sysPanels = nullptr;
+    kmMain = kmMainIn;
+    
+    meterTypes = MeterTypes::None;
+
     qlMess = nullptr;
-  
-    gaugeSize = chartWidth = chartHeight = 64;
- 
- setMinimumSize(0,0);
-/* setSizeIncrement(64,64);
- setBaseSize(64,64); */
- //
- sensors= lsensors;
+
+    meterWidth = meterHeight = 64;
+
+    setMinimumSize(0,0);
+/*  setSizeIncrement(64,64);
+    setBaseSize(64,64); */
+
+    meterTypes = meterTypesIn;
+
  //
  childDraging = nullptr;
  //
  const KAboutData kadAboutData = KAboutData::applicationData();
  
- setWindowTitle( kadAboutData.displayName() );
+//    setWindowTitle( kadAboutData.displayName() );
+    setWindowTitle( i18n( "Gauge") );
+    if ( meterTypes & MeterTypes::Chart )
+        setWindowTitle( i18n( "Chart") );
+ 
  //
  windowsSolid = true;
  qpmBackGround = QPixmap ( findIcon ("ksensorsbackground.png") );
- qpLMSensorsWidget = palette();
+ qpPanelWindow = palette();
  loadPalette();
 
 //    setSizeIncrement( 64, 64 );
@@ -69,16 +78,7 @@ LMSensorsWidget::LMSensorsWidget(sensorDevsGroups *lsensors,QWidget *parent, con
  //
 
     setGroupConf ( qsFL1( "ShowWidget" ) );
-    QRect rect = getEntryConf ( qsFL1( "geometry" ) , QRect(), ksensorsSetting::AutoDefault );
-
-    qlMess = new QLabel ( this );
-    qlMess->setDisabled ( true );
-    qlMess->setMargin( 5 );
-    qlMess->setWordWrap ( true );
-    qlMess->setText( qsFL1( "In this panels window or in panels docked to the system tray" ) + QLatin1String( "<br>" ) + qsFL1( "Right click for Configure and Save Configuration and other." ) + QLatin1String( "<br>" ) + QLatin1String( "<br>" ) + qsFL1 ( "Left clik on panels docked to the system tray for open/close panels window." ) );
-    
-
-    qlMess->resize( rect.size() );
+    QRect rect = getEntryConf ( qsFL1( "geometry" ), meterTypes, QRect(), ksensorsSetting::AutoDefault );
 
     move( rect.topLeft() );
     resize( rect.size() );
@@ -101,30 +101,40 @@ LMSensorsWidget::LMSensorsWidget(sensorDevsGroups *lsensors,QWidget *parent, con
 
 }
 
-LMSensorsWidget::~LMSensorsWidget()
+PanelsWindow::~PanelsWindow()
 {  
   saveGeometry();
 }
 
-void LMSensorsWidget::updateWidget ( const QString &name, bool withChange )
+void PanelsWindow::updateWidget ( const QString &name, bool withChange )
 {
     bool withShow;
     
-    QString qsShowType;
+    QString qsSensorShowType;
 
+    MeterTypes sensorMeterTypes;
+    
     if ( !name.isEmpty() && name != qsFL1( "General" ) )
     {
         Panel *panel= findChild<Panel *>(name);
-        Sensor *sensor= sensors->getSensor(name);
+        Sensor *sensor = kmMain->sensorDGList->getSensor(name);
 
         if( sensor )
         {
 //          setGroupConf ( name );
             setSensorDevGroupConf ( sensor->getShortName(), sensor->getLongName(), sensor->getSubName() );
 
-            qsShowType = getEntryConf ( qsFL1( "show" ), qsFL1( "false" ), ksensorsSetting::AutoDefault );
+            qsSensorShowType = getEntryConf ( qsFL1( "show" ), qsFL1( "false" ), ksensorsSetting::AutoDefault );
 
-            withShow = qsShowType != qsFL1( "false" );
+            
+            sensorMeterTypes = MeterTypes::None;
+            if ( qsSensorShowType.indexOf ( qsFL1( "gauge" ) ) >= 0 )
+                sensorMeterTypes = (MeterTypes)( sensorMeterTypes | MeterTypes::Gauge );
+            if ( qsSensorShowType.indexOf ( qsFL1( "chart" ) ) >= 0 )
+                sensorMeterTypes = (MeterTypes)( sensorMeterTypes | MeterTypes::Chart );
+
+            
+            withShow = sensorMeterTypes & meterTypes;
 
             if ( withShow != (bool)panel )
                 withChange = true;
@@ -147,14 +157,61 @@ void LMSensorsWidget::updateWidget ( const QString &name, bool withChange )
     loadPalette();
     loadGeneralOptions( false );
     }
+    
+    
+    updateMessLabel ( true );
+}
+
+/***************************************************************************
+    update message label
+ ***************************************************************************/
+
+void PanelsWindow::updateMessLabel( bool enabView )
+{
+    bool newVisible;
+  
+    QRect qrWin, qrMess;
+
+    if ( !qlMess )
+    {
+        qlMess = new QLabel ( this );
+        qlMess->setDisabled ( true );
+        qlMess->setMargin( 5 );
+        qlMess->setWordWrap ( true );
+        qlMess->setText( i18n( "In this panels window or in panels docked to the system tray" ) + QLatin1String( "<br>" ) + i18n( "Right click for Configure and Save Configuration and other." ) + QLatin1String( "<br>" ) + QLatin1String( "<br>" ) + i18n( "Left clik on panels docked to the system tray for open/close panels window." ) );
+        
+        qlMess->setVisible ( false );        
+    }
+
+
+    newVisible = enabView && children().size() <= 1;
+
+    if ( newVisible != qlMess->isVisible() )
+    {
+        if ( newVisible )
+        {
+            qlMess->setVisible ( true );
+
+            qlMess->adjustSize();
+            qrMess = qlMess->geometry();
+            qrMess.setWidth( qrMess.width() * 1.5 );
+            qrMess.setHeight( qrMess.height() * 1.5 );
+            qlMess->setGeometry( qrMess );
+
+//            resize( qrMess.size() );
+            adjustSize();
+        }
+        else
+            qlMess->setVisible ( false );
+    }
 }
 
 // ******************* Protected Q_SLOTS ******************************
 
 
-/* bool LMSensorsWidget::event(QEvent *event)
+/* bool PanelsWindow::event(QEvent *event)
 {
-//    qDebug() << "\033[91m" << "qDebug(): LMSensorsWidget::event event->type()" << event->type() <<"\033[0m";
+//    qDebug() << "\033[91m" << "qDebug(): PanelWindow::event event->type()" << event->type() <<"\033[0m";
   
     switch (event->type())
     {
@@ -174,7 +231,7 @@ void LMSensorsWidget::updateWidget ( const QString &name, bool withChange )
   return QWidget::event (event);
 }
 
-void LMSensorsWidget::resizeDone()
+void PanelsWindow::resizeDone()
 {
     QSize qsResize, qsSnap, qsObj;
     QRect qrGeom;
@@ -195,7 +252,7 @@ void LMSensorsWidget::resizeDone()
  * Private methods                                                         *
  ***************************************************************************/
 
-void LMSensorsWidget::childEvent(QChildEvent *e)
+void PanelsWindow::childEvent(QChildEvent *e)
 {
     if (e->added()) 
     {
@@ -207,7 +264,7 @@ void LMSensorsWidget::childEvent(QChildEvent *e)
 
 // ************* Draging panels and show menu ************************
 
-void LMSensorsWidget::childEventReceived(QEvent *e)
+void PanelsWindow::childEventReceived(QEvent *e)
 {
 QMouseEvent *m = (QMouseEvent*)e;
 
@@ -228,7 +285,7 @@ QMouseEvent *m = (QMouseEvent*)e;
 }
 
 
-void LMSensorsWidget::startDragChild(QMouseEvent *m, QWidget *w)
+void PanelsWindow::startDragChild(QMouseEvent *m, QWidget *w)
 {
 	if(childDraging == nullptr )
 	{
@@ -245,9 +302,9 @@ void LMSensorsWidget::startDragChild(QMouseEvent *m, QWidget *w)
 	}
 }
 
-void LMSensorsWidget::endDragChild()
+void PanelsWindow::endDragChild()
 {
-    int meterWitdhSize, meterHeightSize, meterX, meterY;
+    int meterX, meterY;
 
 int x= childDraging->x();
 int y= childDraging->y();
@@ -262,14 +319,10 @@ int y= childDraging->y();
     meterX = ((x+childDraging->width() /2) / meterWitdhSize) * meterWitdhSize;
     meterY = ((y+childDraging->height()/2) / meterHeightSize) * meterHeightSize; */
 
+    meterX = ( ( x + meterWidth / 2 ) / meterWidth ) * meterWidth;
+    meterY = ( ( y + meterHeight / 2 ) / meterHeight ) * meterHeight;
 
-    meterWitdhSize = getPar ( qsFL1( "incrwidthsizeglob" ), gaugeSize );
-    meterHeightSize = getPar ( qsFL1( "incrheightsizeglob" ), gaugeSize );
-
-    meterX = ( ( x + meterWitdhSize / 2 ) / meterWitdhSize ) * meterWitdhSize;
-    meterY = ( ( y + meterHeightSize / 2 ) / meterHeightSize ) * meterHeightSize;
-
-qDebug() << "\033[91m" << "qDebug(): LMSensorsWidget::endDragChild() " << meterX << meterY <<"\033[0m";
+qDebug() << "\033[91m" << "qDebug(): PanelWindow::endDragChild() " << meterX << meterY <<"\033[0m";
 
  childDraging->move( meterX, meterY );
  
@@ -277,7 +330,7 @@ qDebug() << "\033[91m" << "qDebug(): LMSensorsWidget::endDragChild() " << meterX
  childDraging= nullptr;
 }
 
-void LMSensorsWidget::mouseMoveEvent ( QMouseEvent *m )
+void PanelsWindow::mouseMoveEvent ( QMouseEvent *m )
 {
 	if(childDraging) 
 	{ 
@@ -287,7 +340,7 @@ void LMSensorsWidget::mouseMoveEvent ( QMouseEvent *m )
 }
 
 
-void LMSensorsWidget::mouseReleaseEvent ( QMouseEvent *m )
+void PanelsWindow::mouseReleaseEvent ( QMouseEvent *m )
 {
  if(childDraging && m->button()==Qt::LeftButton)  endDragChild();
  else
@@ -296,15 +349,10 @@ void LMSensorsWidget::mouseReleaseEvent ( QMouseEvent *m )
 
 // ********************** Panels creation ************************
 
-void LMSensorsWidget::findUnusedPosition(int *px,int *py)
+void PanelsWindow::findUnusedPosition(int *px,int *py)
 {
-    int meterWitdhSize, meterHeightSize;
-
 bool found;
 uint mx,my,x,y,a[32];
-
-    meterWitdhSize = getPar ( qsFL1( "incrwidthsizeglob" ), gaugeSize );
-    meterHeightSize = getPar ( qsFL1( "incrheightsizeglob" ), gaugeSize );
 
   const QObjectList *list= &children();
 
@@ -319,8 +367,8 @@ uint mx,my,x,y,a[32];
        if ( obj )
        {
 
-       y=obj->y() / gaugeSize /* meterWitdhSize */ ;
-       x=obj->x() / gaugeSize /* meterHeightSize */ ;
+       y=obj->y() / meterWidth;
+       x=obj->x() / meterHeight;
        if(x<32 && y<32) a[y]|=  (1 << x);
        if(x>mx) mx= x;
        if(y>my) my= y;
@@ -340,7 +388,7 @@ uint mx,my,x,y,a[32];
  }
 
  if(!found) {
-    x= (width()-1) / gaugeSize /* meterWitdhSize */;
+    x= (width()-1) / meterWidth;
     if(x>mx) { x= mx+1; y= 0;    }
     else     { x= 0;    y= my+1; }
  }
@@ -349,32 +397,29 @@ uint mx,my,x,y,a[32];
  *py= y;
 }
 
-void LMSensorsWidget::loadDisplayConfig(Panel *display)
+void PanelsWindow::loadDisplayConfig(Panel *display)
 {
-    int meterWitdhSize, meterHeightSize;
-
  if( display == nullptr ) return;
 
-    meterWitdhSize = getPar ( qsFL1( "incrwidthsizeglob" ), gaugeSize );
-    meterHeightSize = getPar ( qsFL1( "incrheightsizeglob" ), gaugeSize );
-
+    updateMessLabel( false );
+ 
  loadPalette(display);
 
  bool fNoCfg;
  QPoint p;
  
-    Sensor *sensor= sensors->getSensor( display->objectName() );
+    Sensor *sensor = kmMain->sensorDGList->getSensor( display->objectName() );
 //  setGroupConf ( display->objectName() );
     setSensorDevGroupConf ( sensor->getShortName(), sensor->getLongName(), sensor->getSubName() );
-    p = getEntryConf ( qsFL1( "showPos" ) , QPoint(), ksensorsSetting::AutoDefault );
+    p = getEntryConf ( qsFL1( "showPos" ), meterTypes, QPoint(), ksensorsSetting::AutoDefault );
  
  fNoCfg= (p.x()<0 || p.y()<0);
  if(fNoCfg) findUnusedPosition(&p.rx(),&p.ry());
 
-    display->move(p.x()*gaugeSize,p.y()*gaugeSize);
+    display->move(p.x()*meterWidth,p.y()*meterHeight);
 //    display->move(p.x() * meterWitdhSize, p.y() * meterHeightSize);
 
-  display->resizePanel ( gaugeSize, chartWidth, chartHeight );
+  display->resizePanel ( meterWidth, meterHeight );
  
  display->show();
  if(fNoCfg) {
@@ -385,29 +430,29 @@ void LMSensorsWidget::loadDisplayConfig(Panel *display)
  connect(display, SIGNAL(eventReceived(QEvent *)), this, SLOT(childEventReceived(QEvent *)) );
 }
 
-void LMSensorsWidget::saveDisplayConfig(Panel *display)
+void PanelsWindow::saveDisplayConfig(Panel *display)
 {
-    int meterWitdhSize, meterHeightSize;
-
-    meterWitdhSize = getPar ( qsFL1( "incrwidthsizeglob" ), gaugeSize );
-    meterHeightSize = getPar ( qsFL1( "incrheightsizeglob" ), gaugeSize );
-
-
  setGroupConf ( display->objectName() );
- setEntryConf ( qsFL1( "show" ) , display->getShowType() );
+// setEntryConf ( qsFL1( "show" ), display->getShowType() );
 
-    QPoint p= display->pos()/gaugeSize;
-//    QPoint p = QPoint ( display->pos().x() / meterWitdhSize, display->pos().y() / meterHeightSize ) ;
+//    QPoint p= display->pos()/gaugeSize;
+    QPoint p = QPoint ( display->pos().x() / meterWidth, display->pos().y() / meterHeight ) ;
  
- setEntryConf ( qsFL1( "showPos" ) ,p);
+ setEntryConf ( qsFL1( "showPos" ), meterTypes, p);
 }
 
 
-void LMSensorsWidget::createSensorPanels()
+void PanelsWindow::createSensorPanels()
 {
-    QString qsShowType;
-    
- const QObjectList *chips= sensors->getSensorsChips();
+    bool withMeter;
+
+    QString qsSensorShowType;
+
+    MeterTypes sensorMeterTypes;
+
+    withMeter = false;
+
+ const QObjectList *chips = kmMain->sensorDGList->getSensorsChips();
  if(chips)
  {
     for ( QObjectList::ConstIterator it = chips->begin(); it != chips->end(); ++it )       
@@ -416,8 +461,6 @@ void LMSensorsWidget::createSensorPanels()
        
       if ( chip )
       {
-        if ( chip->getClass() == Sensor::sysSensor )
-          sysPanels = (SYSSensorsList *)chip;
         
        QObjectList *list= (QObjectList *)chip->getSensors();
        if(list) 
@@ -430,10 +473,20 @@ void LMSensorsWidget::createSensorPanels()
             {
 //              setGroupConf ( sensor->objectName() );
                 setSensorDevGroupConf ( sensor->getShortName(), sensor->getLongName(), sensor->getSubName() );
-                qsShowType = getEntryConf ( qsFL1( "show" ), qsFL1( "false" ), ksensorsSetting::AutoDefault );
+                qsSensorShowType = getEntryConf ( qsFL1( "show" ), qsFL1( "false" ), ksensorsSetting::AutoDefault );
 
-                if ( qsShowType != qsFL1( "false" ) )
-                    (void) new SensorPanel(sensor, this, sensor->getLongName() );
+                sensorMeterTypes = MeterTypes::None;
+                if ( qsSensorShowType.indexOf ( qsFL1( "gauge" ) ) >= 0 )
+                    sensorMeterTypes = (MeterTypes)( sensorMeterTypes | MeterTypes::Gauge );
+                if ( qsSensorShowType.indexOf ( qsFL1( "chart" ) ) >= 0 )
+                    sensorMeterTypes = (MeterTypes)( sensorMeterTypes | MeterTypes::Chart );
+
+                if ( sensorMeterTypes & meterTypes )
+                {
+                    withMeter = true;
+
+                    (void) new SensorPanel( sensor, this, sensor->getLongName() );
+                }
             }
             else
               break;
@@ -447,28 +500,41 @@ void LMSensorsWidget::createSensorPanels()
     }
     
  }
+
+/* warning, a generic panel window is not managed,
+ * if necessary it is necessary to review the whole flow of creating the panels window, panels, deleting panels, readd panels etc. */
+    if ( withMeter )
+        meterTypes = (MeterTypes)( meterTypes & ~MeterTypes::Empty );
+    else
+        meterTypes = (MeterTypes)( meterTypes | MeterTypes::Empty );
+
+    updateMessLabel ( true );
 }
 
-void LMSensorsWidget::updatePanels()
+void PanelsWindow::updatePanels( bool enabForce )
 {
     bool enabSize;
-    int newGaugeSize, newChartWidth, newChartHeight;
+    int newMeterWidth, newMeterHeight;
 
     setGroupConf ( qsFL1( "ShowWidget" )  );
-    newGaugeSize = getEntryConf ( qsFL1( "PanelsSize" ) , -1, ksensorsSetting::AutoDefault );
-    newChartWidth = getEntryConf ( qsFL1( "chartWidth" ) , -1, ksensorsSetting::AutoDefault );
-    newChartHeight = getEntryConf ( qsFL1( "chartHeight" ) , -1, ksensorsSetting::AutoDefault );
+    newMeterWidth = getEntryConf ( qsFL1( "meterWidth" ), meterTypes, -1, ksensorsSetting::AutoDefault );
+    newMeterHeight = getEntryConf ( qsFL1( "meterHeight" ), meterTypes, -1, ksensorsSetting::AutoDefault );
 
   const QObjectList *panels= &children();
 
   enabSize = false;
 
-  if (gaugeSize != newGaugeSize || chartWidth != newChartWidth || chartHeight != newChartHeight ) 
+  if ( enabForce || meterWidth != newMeterWidth || meterHeight != newMeterHeight ) 
   {
       int sizeIncrWitdh, sizeIncrHeight;
       
-      sizeIncrWitdh = getPar ( qsFL1( "incrwidthsizeglob" ), newGaugeSize ); 
-      sizeIncrHeight = getPar ( qsFL1( "incrheightsizeglob" ), newGaugeSize );
+      sizeIncrWitdh = kmMain->gaugeIncrWidth; 
+      sizeIncrHeight = kmMain->gaugeIncrHeight;
+      if ( meterTypes & MeterTypes::Chart )
+      {
+          sizeIncrWitdh = kmMain->chartIncrWidth; 
+          sizeIncrHeight = kmMain->chartIncrHeight;
+      }
 
       setSizeIncrement( sizeIncrWitdh, sizeIncrHeight );
       setBaseSize ( sizeIncrWitdh, sizeIncrHeight );
@@ -492,9 +558,9 @@ void LMSensorsWidget::updatePanels()
 
         if ( enabSize )
         {
-          qwPanel->move( (qwPanel->x()/gaugeSize)*newGaugeSize, (qwPanel->y()/gaugeSize)*newGaugeSize);
+          qwPanel->move( (qwPanel->x()/meterWidth)*newMeterWidth, (qwPanel->y()/meterHeight)*newMeterHeight);
           
-          /* qwPanel */ panel->resizePanel ( newGaugeSize, newChartWidth, newChartHeight );
+          /* qwPanel */ panel->resizePanel ( newMeterWidth, newMeterHeight );
         }
       
         loadPalette ( panel ) ;
@@ -506,19 +572,18 @@ void LMSensorsWidget::updatePanels()
       
     }      
   } // if ( panels )
-   
-  if ( enabSize )
-  {
-    gaugeSize = newGaugeSize;
-    chartWidth = newChartWidth;
-    chartHeight = newChartHeight;
-	
-    adjustSize();
-  }
+
+    if ( enabSize )
+    {
+        meterWidth = newMeterWidth;
+        meterHeight = newMeterHeight;
+
+        adjustSize();
+    }
 } // void updatePanels()
 
 
-void LMSensorsWidget::saveGeometry()
+void PanelsWindow::saveGeometry()
 {
   QRect geometry ( pos(), size() );
   
@@ -528,14 +593,17 @@ void LMSensorsWidget::saveGeometry()
     geometry.setY( 0 );
   }
 
+  if ( meterTypes != MeterTypes::None )
+  {
   setGroupConf ( qsFL1( "ShowWidget" )  );
-  setEntryConf ( qsFL1( "geometry" ) , geometry );
+  setEntryConf ( qsFL1( "geometry" ), meterTypes, geometry );
+  }
 
-//  void LMSensorsWidget::cfgWriteGeometry( QRect geometry )
+//  void PanelWindow::cfgWriteGeometry( QRect geometry )
 
 }
 
-void LMSensorsWidget::loadGeneralOptions( bool enabForce )
+void PanelsWindow::loadGeneralOptions( bool enabForce )
 {
   bool newWindowsSolid;
   double windowsOpacityValue;
@@ -544,7 +612,7 @@ void LMSensorsWidget::loadGeneralOptions( bool enabForce )
   newWindowsSolid = getEntryConf ( qsFL1( "windowsSolid" ) , false, ksensorsSetting::AutoDefault );
   windowsOpacityValue = getEntryConf ( qsFL1( "windowsOpacityValue" ) , -1.0, ksensorsSetting::AutoDefault );
 
-  if ( newWindowsSolid != windowsSolid  || enabForce )
+  if ( enabForce || newWindowsSolid != windowsSolid )
   {
     windowsSolid = newWindowsSolid;
 
@@ -558,34 +626,34 @@ void LMSensorsWidget::loadGeneralOptions( bool enabForce )
   setWindowOpacity( ( windowsOpacityValue / 100.0 ) );
 
 
-  updatePanels();
+  updatePanels ( enabForce );
 }
 
 // ************************+******** Palettes stuff ****************************
 
-void LMSensorsWidget::loadPalette(Panel *panel)
+void PanelsWindow::loadPalette(Panel *panel)
 {
-  QPalette pal = qpLMSensorsWidget;
+  QPalette pal = qpPanelWindow;
   if(panel) 
   {
     if(getPalette(pal, panel->objectName() ,false)) 
       panel->setPalette(pal);
     else  
-      panel->setPalette( qpLMSensorsWidget /* QPalette() */ );
+      panel->setPalette( qpPanelWindow /* QPalette() */ );
     
     panel->updateFrame();
   } 
   else 
   {
     getPalette(pal, QString(), true);
-    qpLMSensorsWidget = pal;
+    qpPanelWindow = pal;
     setPalette(pal);
     pal.setBrush( backgroundRole(), QBrush( qpmBackGround ));    
     setPalette(pal);
   }
 }
 
-/* void LMSensorsWidget::setBackgroundPixmap( const QPixmap &qpmBackGround )
+/* void PanelWindow::setBackgroundPixmap( const QPixmap &qpmBackGround )
 {  
   QPalette pal = palette();
   pal.setBrush( backgroundRole(), QBrush( qpmBackGround ));

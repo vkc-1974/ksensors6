@@ -30,15 +30,15 @@
 
 #include "sensordevsgroups.h"
 #include "sensorpanel.h"
-#include "lmsensorswidget.h"
+#include "panelswindow.h"
 #include "lmsensordockpanel.h"
 #include "lmsensorsalarms.h"
 
 #include "ksensorscfg.h"
 
 class KSensorsCfg;
-
 class LMSensorDockPanel;
+class PanelsWindow;
 
 /**
   *@original author Miguel Novas
@@ -57,8 +57,8 @@ public:
         GlobalTimer = 0x00000002,
         ReadConfig = 0x00000004,
         UpdateIntervalList = 0x00000008,
-        UpdateSensorsList = 0x00000010,
-        UpdateMeterSizeList = 0x00000020
+        UpdateSensorsList = 0x00000010
+//                    = 0x00000020
 //                    = 0x00000040
     };
 
@@ -69,28 +69,17 @@ public:
         bool withChange;
 
         int genUpdateInterval;
-        int genGaugeSize;
-        int genChartWidth;
-        int genChartHeight;
 
         QString sensorName;
         QList<int> updateIntervalList;
-        QList<int> meterSizeWidthList;
-        QList<int> meterSizeHeightList;
 
         void init()
         {
             withChange = false;
 
             genUpdateInterval = 0;
-            genGaugeSize = 0;
-            genChartWidth = 0;
-            genChartHeight = 0;
-
             sensorName.clear();
             updateIntervalList.clear();
-            meterSizeWidthList.clear();
-            meterSizeHeightList.clear();
         }
     };
 
@@ -100,7 +89,18 @@ public:
   void init();
   void createMenu ( QMenu *&qmMenu, QAction *&qaMinRest );
 
-    sensorDevsGroups *getSensorDGList();
+    int gaugeIncrWidth;
+    int gaugeIncrHeight;
+    int chartIncrWidth;
+    int chartIncrHeight;
+
+    QList<int> qlIGaugeSizeList;
+    QList<int> qlIChartWidthList;
+    QList<int> qlIChartHeightList;
+
+    QPointer<sensorDevsGroups> sensorDGList;
+    QPointer<PanelsWindow> gaugePanelsWindow;
+    QPointer<PanelsWindow> chartPanelsWindow;
 
 public Q_SLOTS:
   void saveConfig ( bool enabSync );	
@@ -112,18 +112,15 @@ protected Q_SLOTS:
   void mouseEventReceived(QMouseEvent *e);
   void minimizeRestoreWidget();
   void createConfigWidget();
-  void updateMenu ( bool enabMinimize );
+  void updateMenu ( bool withGauge, bool withChart );
   void showAbout();
   void close();
 
 private:
 
     int countSensors;
-
-    sensorDevsGroups *sensorDGList;
-
+   
   QPointer<KSensorsCfg>     sensorsCfg;
-  QPointer<LMSensorsWidget> sensorsWidget;
   QPointer<LMSensorsAlarms> sensorsAlarm;
 
   QMenu *qmContext;
@@ -136,13 +133,16 @@ private:
     void updateConfig ( Updates updatesType, struct T_UpdateData &updateData );
     void updateSensorsConfig ( Updates updatesType, struct T_UpdateData &updateData );
 
-  void createWidgets();
   void createDockWidgets();  
   void createDockSensor(Sensor *sensor);
   void deleteDockSensor(LMSensorDockPanel *sensor);
-  void createShowWidget(int desktop=0);
+
+    void createShowWidget( Updates updatesType );
+
   void createAlarmControl();
 
+  void setMeterSizeList();
+  
   void maxCommonDivisor ( QList<int> &iList, int &iMaxCommDiv, int &iMin, int &iMax );
   
   void timerEvent( QTimerEvent * ) override;

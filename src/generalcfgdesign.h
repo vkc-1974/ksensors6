@@ -25,6 +25,9 @@
 #include <qtabwidget.h>
 #include <qcombobox.h>
 
+#include "ksensorsmain.h"
+
+
 class QVBoxLayout;
 class QHBoxLayout;
 class QGridLayout;
@@ -39,7 +42,7 @@ class GeneralCfgDesign : public QWidget
     Q_OBJECT
 
 public:
-    GeneralCfgDesign( QWidget* parent = nullptr, const QString &name = QString(), Qt::WindowFlags fl = Qt::Widget );
+    GeneralCfgDesign( ksensorsMain *kmMainIn, QWidget *parent = nullptr, const QString &name = QString(), Qt::WindowFlags fl = Qt::Widget );
     ~GeneralCfgDesign();
 
     QGroupBox* boxGeneralPalette;
@@ -83,6 +86,8 @@ protected:
     QSpacerItem* Spacer28;
     
     QVBoxLayout* GroupBox2Layout;
+
+    ksensorsMain *kmMain;
 
 protected Q_SLOTS:
     virtual void languageChange();

@@ -21,7 +21,7 @@
 #include <qdebug.h>
 
 #include "general.h"
-#include "lmsensorswidget.h"
+#include "panelswindow.h"
 #include "sensorslist.h"
 
 

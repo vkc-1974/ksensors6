@@ -20,6 +20,16 @@
 #include <qglobal.h>
 #include <qloggingcategory.h>
 
+    enum MeterType
+    {
+        None = 0x00000000,
+        Empty = 0x00000001,
+        Gauge = 0x00000002,
+        Chart = 0x00000004,
+    };
+    
+//    Q_DECLARE_FLAGS(MeterTypes, MeterType)
+    typedef enum MeterType MeterTypes;
 
 Q_DECLARE_LOGGING_CATEGORY(qlcMain)
 Q_DECLARE_LOGGING_CATEGORY(qlcLMSensorsAlarms)

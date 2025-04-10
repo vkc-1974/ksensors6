@@ -34,7 +34,7 @@
 //class QIconViewItem;
 class KPageDialog;
 class GeneralCfg;
-class LMSensorsCfg;
+class sensorsCfg;
 class SystemCfg;
 
 class ksensorsMain;
@@ -61,7 +61,7 @@ private:
     ksensorsMain *kmMain;
    
    GeneralCfg   *m_generalcfg;
-   LMSensorsCfg *m_lmsensorscfg;
+   sensorsCfg *m_sensorscfg;
 
    QWidget     *cfgWidget;
 

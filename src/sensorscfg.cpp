@@ -1,5 +1,5 @@
 /***************************************************************************
-                          lmsensorscfg.cpp  -  description
+                          sensorscfg.cpp  -  description
                              -------------------
     begin                : Mon Aug 13 2001
     copyright            : (C) 2001 by 
@@ -38,13 +38,13 @@
 #include "lmsensorsalarms.h"
 #include "sensorpanel.h"
 #include "lmsensordockpanel.h"
-#include "lmsensorswidget.h"
-#include "lmsensorscfg.h"
+#include "panelswindow.h"
+#include "sensorscfg.h"
 
 
-// LMSensorsCfg::LMSensorsCfg ( QFrame *page, SensorsList *lsensors,QWidget *parent, const char *name) : LMSensorsCfgDesign ( lsensors, parent,name /* ,Qt::WDestructiveClose */)
+// sensorsCfg::sensorsCfg ( QFrame *page, SensorsList *lsensors,QWidget *parent, const char *name) : sensorsCfgDesign ( lsensors, parent,name /* ,Qt::WDestructiveClose */)
 
-LMSensorsCfg::LMSensorsCfg ( KPageDialog *kpdKSensorsCfgIn, ksensorsMain *kmMainIn, SensorsList *sensorsListIn, const QString &name ) : LMSensorsCfgDesign ( sensorsListIn, kpdKSensorsCfgIn, name /*, Qt::WDestructiveClose */ )
+sensorsCfg::sensorsCfg ( KPageDialog *kpdKSensorsCfgIn, ksensorsMain *kmMainIn, SensorsList *sensorsListIn, const QString &name ) : sensorsCfgDesign ( sensorsListIn, kpdKSensorsCfgIn, name /*, Qt::WDestructiveClose */ )
 {
     QFrame *page;
     QVBoxLayout *lay;
@@ -109,11 +109,11 @@ LMSensorsCfg::LMSensorsCfg ( KPageDialog *kpdKSensorsCfgIn, ksensorsMain *kmMain
  readSensorsList();
 }
 
-LMSensorsCfg::~LMSensorsCfg()
+sensorsCfg::~sensorsCfg()
 {
 }
 
-void LMSensorsCfg::readSensorsList()
+void sensorsCfg::readSensorsList()
 {
  const QObjectList *list= sensorsList->getSensors();
  if(list) {
@@ -153,7 +153,7 @@ void LMSensorsCfg::readSensorsList()
 }
 
 
-void LMSensorsCfg::readSensorInfo(int index)
+void sensorsCfg::readSensorInfo(int index)
 {
     QString qsHeader;
     QString qsShowType;
@@ -269,7 +269,7 @@ void LMSensorsCfg::readSensorInfo(int index)
 }
 
 
-void LMSensorsCfg::readPreferencesInfo()
+void sensorsCfg::readPreferencesInfo()
 {
     if ( qgbRadioTemp )
     {
@@ -287,7 +287,7 @@ void LMSensorsCfg::readPreferencesInfo()
 }
 
 
-void LMSensorsCfg::applySensorChanges()
+void sensorsCfg::applySensorChanges()
 {
     bool withChange;
 
@@ -366,7 +366,7 @@ void LMSensorsCfg::applySensorChanges()
 }
 
 
-void LMSensorsCfg::applySensorAlarmConfig(Sensor *sensor)
+void sensorsCfg::applySensorAlarmConfig(Sensor *sensor)
 {
  const QString &name= sensor->getLongName();
  
@@ -383,12 +383,12 @@ void LMSensorsCfg::applySensorAlarmConfig(Sensor *sensor)
  
     setEntryConf ( qsFL1( "Alarm" ), code );
    
-//  qDebug() << "\033[91m" << "qDebug(): LMSensorsCfg::applySensorAlarmConfig() " << name <<"\033[0m";
+//  qDebug() << "\033[91m" << "qDebug(): sensorsCfg::applySensorAlarmConfig() " << name <<"\033[0m";
   
 }
 
 
-void LMSensorsCfg::applyPreferencesChanges()
+void sensorsCfg::applyPreferencesChanges()
 {
     if ( qgbRadioTemp )
     {
@@ -411,12 +411,12 @@ void LMSensorsCfg::applyPreferencesChanges()
 }
 
 
-void LMSensorsCfg::slotCurrentSensorChanged(int currentRow)
+void sensorsCfg::slotCurrentSensorChanged(int currentRow)
 {
    readSensorInfo(currentRow);
 }
 
-void LMSensorsCfg::slotApplyChanges()
+void sensorsCfg::slotApplyChanges()
 {
   if (!isVisible())
 	  return;
@@ -434,13 +434,13 @@ void LMSensorsCfg::slotApplyChanges()
     }    
 }
 
-void LMSensorsCfg::slotAccept()
+void sensorsCfg::slotAccept()
 {
  slotApplyChanges();
  close();
 }
 
-void LMSensorsCfg::slotTestAlarm()
+void sensorsCfg::slotTestAlarm()
 {
   if( radioAlarm2->isChecked() ) {
     LMSensorsAlarms::playSound( editPlay->text() );
@@ -450,7 +450,7 @@ void LMSensorsCfg::slotTestAlarm()
   }
 }
 
-void LMSensorsCfg::slotMainTabPageChanged(int index)
+void sensorsCfg::slotMainTabPageChanged(int index)
 {
   Q_UNUSED(index);
   
@@ -461,7 +461,7 @@ void LMSensorsCfg::slotMainTabPageChanged(int index)
   }
 }
 
-void LMSensorsCfg::slotComboMinMaxSelected(int index)
+void sensorsCfg::slotComboMinMaxSelected(int index)
 {
  QComboBox *combo  = (QComboBox*)sender();
  QString       str = combo->itemText(index);
@@ -482,11 +482,11 @@ void LMSensorsCfg::slotComboMinMaxSelected(int index)
  combo->setEditText(str);
 }
 
-void LMSensorsCfg::showEvent ( QShowEvent *event )
+void sensorsCfg::showEvent ( QShowEvent *event )
 {
   Q_UNUSED(event);
   
-// qDebug() << "\033[91m" << "qDebug(): LMSensorsCfg::showEvent" << "event " << event << "\033[0m";
+// qDebug() << "\033[91m" << "qDebug(): sensorsCfg::showEvent" << "event " << event << "\033[0m";
 
   int index = MainTab->currentIndex();
   

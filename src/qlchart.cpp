@@ -318,7 +318,7 @@ void QLineChart::resizeEvent ( QResizeEvent *qreEvent )
 
 testChart::testChart() : QWidget()
 {
-    setWindowTitle ( qsFL1 ( "Chart (only for alpha test)" ) );
+    setWindowTitle ( qsFL1 ( "Chart (only for test)" ) );
     
         QPalette palette3, palette4;
         QBrush brush3, brush4;

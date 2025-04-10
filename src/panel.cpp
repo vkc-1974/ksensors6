@@ -21,7 +21,7 @@
 #include <qbitmap.h>
 
 #include "general.h"
-#include "lmsensorswidget.h"
+#include "panelswindow.h"
 #include "panel.h"
 
 
@@ -33,7 +33,7 @@ Panel::Panel(QWidget *parent, const QString &name) : QFrame(/* parent */ /* ,nam
    
  //resize(64,64);
 
-   qsShowType = qsFL1( "false" );
+   meterTypes = MeterTypes::None;
    
    updateFrame();
   
@@ -51,19 +51,9 @@ Panel::~Panel()
     resize panel
  ***************************************************************************/
 
-void Panel::resizePanel ( int gaugeSize, int chartWitdh, int chartHeight )
+void Panel::resizePanel ( int newMeterWidth, int newMeterHeight )
 {
-    int panelWidht, panelHeight;
-
-    panelWidht = panelHeight = gaugeSize;
-
-    if ( qsShowType == qsFL1( "chart" ) )
-    {
-        panelWidht = chartWitdh;
-        panelHeight = chartHeight;
-    }
-
-    resize ( panelWidht, panelHeight );
+    resize ( newMeterWidth, newMeterHeight );
 }
 
 void Panel::updateFrame()

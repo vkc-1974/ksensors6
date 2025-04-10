@@ -24,6 +24,9 @@
 #include <kconfiggroup.h>
 #include <kconfig.h>
 
+#include <general.h>
+
+
 class ksensorsSetting
 {
 public:
@@ -58,6 +61,11 @@ public:
 
     void setGroupConf ( const QString &group );
 
+    int getEntryConf ( const QString &keyIn, MeterTypes meterTypes, int iDefault, Type type );
+    QString getEntryConf ( const QString &keyIn, MeterTypes meterTypes, QString qsDefault, Type type );
+    QPoint getEntryConf ( const QString &keyIn, MeterTypes meterTypes, QPoint qpDefault, Type type );
+    QRect getEntryConf ( const QString &keyIn, MeterTypes meterTypes, QRect qrDefault, Type type );
+
     bool getEntryConf ( const QString &key, bool bDefault, Type type );
     int getEntryConf ( const QString &key, int iDefault, Type type );
     double getEntryConf ( const QString &key, double dDefault, Type type );
@@ -66,13 +74,18 @@ public:
     QPoint getEntryConf ( const QString &key, QPoint qpDefault, Type type );
     QRect getEntryConf ( const QString &key, QRect qrDefault, Type type );
 
+    bool setEntryConf ( const QString &keyIn, MeterTypes meterTypes, const int value );
+    bool setEntryConf ( const QString &keyIn, MeterTypes meterTypes, const QString &value );
+    bool setEntryConf ( const QString &keyIn, MeterTypes meterTypes, const QPoint &value );
+    bool setEntryConf ( const QString &keyIn, MeterTypes meterTypes, const QRect &value  );
+
     bool setEntryConf ( const QString &key, const bool value );
     bool setEntryConf ( const QString &key, const int value );
     bool setEntryConf ( const QString &key, const double value, double dDefault = -1.0, Type type = Type::Default );
-    bool setEntryConf ( const QString &key, const QString &value);
-    bool setEntryConf ( const QString &key, const QColor &value);
-    bool setEntryConf ( const QString &key, const QPoint &value);
-    bool setEntryConf ( const QString &key, const QRect &value);
+    bool setEntryConf ( const QString &key, const QString &value );
+    bool setEntryConf ( const QString &key, const QColor &value );
+    bool setEntryConf ( const QString &key, const QPoint &value );
+    bool setEntryConf ( const QString &key, const QRect &value );
 
     bool syncConf();
 
@@ -84,13 +97,6 @@ private:
     static bool noDockOpt;
     static bool showSplashOpt;
     static bool chartTestOpt;
-
-    static int incrWidthSizeGlob;
-    static int incrHeightSizeGlob;
-    static int minWidthSizeGlob;
-    static int maxWidthSizeGlob;
-    static int minHeightSizeGlob;
-    static int maxHeightSizeGlob;
 };
 
 #endif // _KSENSORSSETTING_H_

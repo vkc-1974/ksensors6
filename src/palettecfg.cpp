@@ -25,7 +25,7 @@
 #include <kcolorbutton.h>
 
 #include "general.h"
-#include "lmsensorswidget.h"
+#include "panelswindow.h"
 #include "palettecfg.h"
 
 

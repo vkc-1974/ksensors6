@@ -24,17 +24,13 @@ set(ksensors_bin_SRCS
     ksensorscfg.cpp
     lmsensor.cpp
     lmsensordockpanel.cpp
-    sensorpanel.cpp
     lmsensorsalarms.cpp
-    lmsensorscfg.cpp
-    lmsensorscfgdesign.cpp
     lmsensorschip.cpp
-    sensordevsgroups.cpp
-    lmsensorswidget.cpp
     main.cpp
     palettecfg.cpp
     palettecfgdesign.cpp
     panel.cpp
+    panelswindow.cpp
 #    panelsgroup.cpp
     processexec.cpp
     procinfo.cpp
@@ -42,13 +38,17 @@ set(ksensors_bin_SRCS
     qdialarc.cpp
     qlcdraw.cpp
     qlcdstring.cpp
+    qlchart.cpp
 #    rampanel.cpp
     sensor.cpp
+    sensordevsgroups.cpp
+    sensorpanel.cpp
+    sensorscfg.cpp
+    sensorscfgdesign.cpp
     sensorslist.cpp
 #    systemcfg.cpp
 #    systemcfgdesign.cpp
 #    uptimepanel.cpp
-    qlchart.cpp
 )
 
 set(ksensors_bin_h_MOC
@@ -69,16 +69,12 @@ set(ksensors_bin_h_MOC
     ksensorscfg.h
     lmsensordockpanel.h
     lmsensor.h
-    sensorpanel.h
     lmsensorsalarms.h
-    lmsensorscfgdesign.h
-    lmsensorscfg.h
     lmsensorschip.h
-    sensordevsgroups.h
-    lmsensorswidget.h
     palettecfgdesign.h
     palettecfg.h
     panel.h
+    panelsindow.h
 #    panelsgroup.h
     processexec.h
     procinfo.h
@@ -86,13 +82,17 @@ set(ksensors_bin_h_MOC
     qdialarc.h
     qlcddraw.h
     qlcdstring.h
+    qlchart.h
 #    rampanel.h
     sensor.h
+    sensordevsgroups.h
+    sensorpanel.h
+    sensorscfg.h
+    sensorscfgdesign.h
     sensorslist.h
 #    systemcfgdesign.h
 #    systemcfg.h
 #    uptimepanel.h
-    qlchart.h
 )
 
 

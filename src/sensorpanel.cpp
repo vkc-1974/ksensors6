@@ -24,21 +24,22 @@
 static QColor color2( 200, 0, 0);
 static QColor color3( 128,32,0 );
 
-SensorPanel::SensorPanel(Sensor *newSensor, QWidget *parent, const QString &name ) : Panel( /* parent */ nullptr, name)
+SensorPanel::SensorPanel(Sensor *newSensor, PanelsWindow *panelsWindowIn, const QString &name ) : Panel( /* parent */ nullptr, name)
 {  
   idTimer = 0;
   
  alarm= false;
  //
- sensor= newSensor;
+    sensor = newSensor;
+    panelsWindow = panelsWindowIn;
 
     qlChart = nullptr;
 
 //  setGroupConf ( sensor->objectName() );
     setSensorDevGroupConf ( sensor->getShortName(), sensor->getLongName(), sensor->getSubName() );
-    qsShowType = getEntryConf ( qsFL1( "show" ), qsFL1( "false" ), ksensorsSetting::AutoDefault );
+//    qsShowType = getEntryConf ( qsFL1( "show" ), qsFL1( "false" ), ksensorsSetting::AutoDefault );
 
-    if ( qsShowType == qsFL1( "chart" ) )
+    if ( panelsWindow->getMeterTypes() & MeterTypes::Chart )
         qlChart = new QLineChart ( this );
 
  //
@@ -48,7 +49,7 @@ SensorPanel::SensorPanel(Sensor *newSensor, QWidget *parent, const QString &name
  //
  slotUpdateConfig();
  
- setParent( parent );
+ setParent( panelsWindowIn );
  show();
  
  //
@@ -68,8 +69,8 @@ void SensorPanel::slotUpdateConfig()
     vMask.prec = 0;
     vMask.formType = 'f';
     
- switch(sensor->getType())
- {
+    switch(sensor->getType())
+    {
    case Sensor::lmTemp:
      if(arc) {
        arc->setValueRanges(sensor->celsiusTo(0),sensor->celsiusTo(100));
@@ -89,8 +90,8 @@ void SensorPanel::slotUpdateConfig()
 
         break;
      }
-     break;
 
+     break;
    case Sensor::lmFan :
      if(arc) {
        arc->setValueRanges(0,10000);
@@ -122,9 +123,10 @@ void SensorPanel::slotUpdateConfig()
    case Sensor::sysCpuLoad:
 
      break;
-   case Sensor::sysRamUsed:
-   case Sensor::sysSwapUsed:
-      arc->setColorRanges(Qt::red,Qt::red,QColor(0,200,150)); // QColor(0,200,0));
+    case Sensor::sysRamUsed:
+    case Sensor::sysSwapUsed:
+        if ( arc )
+            arc->setColorRanges(Qt::red,Qt::red,QColor(0,200,150)); // QColor(0,200,0));
      
      break;
    case Sensor::sysUpTime:

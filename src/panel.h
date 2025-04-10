@@ -1,11 +1,8 @@
 /***************************************************************************
-                          display.h  -  description
-                             -------------------
-    begin                : Sun Nov 11 2001
-    Copyright	Giuseppe Della Bianca<giusdbg@gmail.com>
-
-    original author	 : Miguel Novas
-    email                : michaell@teleline.es
+    file:           ksensorssetting.h
+    description:    settings management
+    begin:          09/06/2024
+    Copyright:      Giuseppe Della Bianca<giusdbg@gmail.com>
  ***************************************************************************/
 
 /***************************************************************************
@@ -23,26 +20,24 @@
 #include <qframe.h>
 #include <qpalette.h>
 
+#include "general.h"
 #include "ksensorssetting.h"
 
-/**
-  *@original author Miguel Novas
-  */
 
 class Panel : public QFrame, public ksensorsSetting
 {
 Q_OBJECT
 public:
-
 	Panel(QWidget *parent, const QString &name);
 	~Panel();
 
-    QString &getShowType() { return ( qsShowType ); };
+    MeterTypes getMeterTypes() { return ( meterTypes ); };
+    void setMeterTypes( MeterTypes meterTypesIn ) { meterTypes = meterTypesIn; };
         
   inline const QColor &getColorTitle() { return palette().color ( QPalette::Text ); };
   inline const QColor &getColorValue() { return palette().color ( QPalette::WindowText ); };
 
-    void resizePanel( int gaugeSize, int chartWitdh, int chartHeight );
+    void resizePanel( int newMeterWidth, int newMeterHeight );
   
   void updateFrame();
   
@@ -62,7 +57,7 @@ protected:
 
   void paintEvent( QPaintEvent *e ) override;
 
-    QString qsShowType;
+    MeterTypes meterTypes;
   
 private:
 

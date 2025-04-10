@@ -1,22 +1,23 @@
-# %if 0%{?fedora} || 0%{?rhel} >= 10
-# %global QTVERSION 6
-# %else
-# %global QTVERSION 5
-# %endif
+# %%if 0%%{?fedora} || 0%%{?rhel} >= 10
+# %%global QTVERSION 6
+# %%else
+# %%global QTVERSION 5
+# %%endif
 
 %global QTVERSION 6
 
-# %global file_version 0.0.1_2025-02-22
-# %global version %(echo %file_version | sed -e 's/_\\([0-9]\\{4\\}-[0-9]\\{2\\}-[0-9]\\{2\\}\\)/^\\1/; s/\\([0-9]\\{4\\}\\)-\\([0-9]\\{2\\}\\)-\\([0-9]\\{2\\}\\)/\\1\\2\\3/')
-%global file_version 0.0.1-5
+# %%global file_version 0.0.1_2025-02-22
+# %%global version %%(echo %%file_version | sed -e 's/_\\([0-9]\\{4\\}-[0-9]\\{2\\}-[0-9]\\{2\\}\\)/^\\1/; s/\\([0-9]\\{4\\}\\)-\\([0-9]\\{2\\}\\)-\\([0-9]\\{2\\}\\)/\\1\\2\\3/')
+%global file_version 0.0.1-7
 %global file_release %(echo %file_version | sed -e 's/\\(.*\\)\\(-\\)\\([0-9]\\{1,\\}\\)/\\3/')
 %global file_autorelease %autorelease
 %global version %(echo %file_version | sed -e 's/\\(.*\\)\\(-\\)\\([0-9]\\{1,\\}\\)/\\1/')
 %global release %(echo %file_autorelease | sed -e 's/\\(.*\\)\\(\\.\\)\\(.*\\)/%file_release\\2\\3/')
+%global package_version %file_version
 
 Name:           ksensors5
 Version:        %version
-# Release:        %autorelease
+# Release:        %%autorelease
 Release:        %release
 Summary:        Front-end for lm-sensors and hddtemp
 

@@ -1,5 +1,5 @@
 /***************************************************************************
-                          lmsensorscfg.h  -  description
+                          sensorscfg.h  -  description
                              -------------------
     begin                : Mon Aug 13 2001
     Copyright	Giuseppe Della Bianca<giusdbg@gmail.com>
@@ -17,8 +17,8 @@
  *                                                                         *
  ***************************************************************************/
 
-#ifndef LMSENSORSCFG_H
-#define LMSENSORSCFG_H
+#ifndef SENSORSCFG_H
+#define SENSORSCFG_H
 
 //#include <qobject.h>
 
@@ -28,19 +28,19 @@
 #include "ksensorssetting.h"
 
 #include "sensorslist.h"
-#include "lmsensorscfgdesign.h"
+#include "sensorscfgdesign.h"
 #include "palettecfg.h"
 
 /**
   *@author 
   */
 
-class LMSensorsCfg : public LMSensorsCfgDesign, public ksensorsSetting
+class sensorsCfg : public sensorsCfgDesign, public ksensorsSetting
 {
 Q_OBJECT
 public:
-	LMSensorsCfg( KPageDialog *kpdKSensorsCfgIn, ksensorsMain *kmMainIn, SensorsList *sensorsListIn, const QString &name = QString() );
-	~LMSensorsCfg();
+	sensorsCfg( KPageDialog *kpdKSensorsCfgIn, ksensorsMain *kmMainIn, SensorsList *sensorsListIn, const QString &name = QString() );
+	~sensorsCfg();
 
 protected Q_SLOTS:
 

@@ -29,7 +29,7 @@
 #include <klocalizedstring.h>
 
 #include "general.h"
-#include "lmsensorscfg.h"
+#include "sensorscfg.h"
 #include "lmsensordockpanel.h"
 
 

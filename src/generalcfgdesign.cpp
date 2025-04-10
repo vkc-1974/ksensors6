@@ -36,9 +36,10 @@
  *  Constructs a GeneralCfgDesign as a child of 'parent', with the
  *  name 'name' and widget flags set to 'f'.
  */
-GeneralCfgDesign::GeneralCfgDesign( QWidget* parent, const QString &name, Qt::WindowFlags fl )
-    : QWidget( parent /*, name */, fl )
+GeneralCfgDesign::GeneralCfgDesign( ksensorsMain *kmMainIn, QWidget *parent, const QString &name, Qt::WindowFlags fl ) : QWidget( parent /*, name */, fl )
 {
+    kmMain = kmMainIn;
+    
     QGridLayout *qglAppear, *qglPref, *qglUpdTime;
     QVBoxLayout *qvblGaugeSize, *qvblChartSize;
     QHBoxLayout *qhblChartSize;
@@ -259,88 +260,45 @@ void GeneralCfgDesign::languageChange()
 
 void GeneralCfgDesign::addMeterSize()
 {
-    qcbGaugeSize->insertItem( 0, tr2i18n( "160 x 160" ) );
-    qcbGaugeSize->insertItem( 1, tr2i18n( "152 x 152" ) );
-    qcbGaugeSize->insertItem( 2, tr2i18n( "144 x 144" ) );
-    qcbGaugeSize->insertItem( 3, tr2i18n( "136 x 136" ) );
-    qcbGaugeSize->insertItem( 4, tr2i18n( "128 x 128" ) );
-    qcbGaugeSize->insertItem( 5, tr2i18n( "120 x 120" ) );
-    qcbGaugeSize->insertItem( 6, tr2i18n( "112 x 112" ) );
-    qcbGaugeSize->insertItem( 7, tr2i18n( "104 x 104" ) );
-    qcbGaugeSize->insertItem( 8, tr2i18n( "96 x 96" ) );
-    qcbGaugeSize->insertItem( 9, tr2i18n( "88 x 88" ) );
-    qcbGaugeSize->insertItem( 10, tr2i18n( "80 x 80" ) );
-    qcbGaugeSize->insertItem( 11, tr2i18n( "72 x 72" ) );
-    qcbGaugeSize->insertItem( 12, tr2i18n( "64 x 64" ) );
-    qcbGaugeSize->insertItem( 13, tr2i18n( "56 x 56" ) );
-    qcbGaugeSize->insertItem( 14, tr2i18n( "48 x 48" ) );
+    int itemNum;
 
-    qcbGaugeSize->setItemData( 0, qsFL1( "160" ), ( Qt::UserRole + 1 ) );
-    qcbGaugeSize->setItemData( 1, qsFL1( "152" ), ( Qt::UserRole + 1 ) );
-    qcbGaugeSize->setItemData( 2, qsFL1( "144" ), ( Qt::UserRole + 1 ) );
-    qcbGaugeSize->setItemData( 3, qsFL1( "136" ), ( Qt::UserRole + 1 ) );
-    qcbGaugeSize->setItemData( 4, qsFL1( "128" ), ( Qt::UserRole + 1 ) );
-    qcbGaugeSize->setItemData( 5, qsFL1( "120" ), ( Qt::UserRole + 1 ) );
-    qcbGaugeSize->setItemData( 6, qsFL1( "112" ), ( Qt::UserRole + 1 ) );
-    qcbGaugeSize->setItemData( 7, qsFL1( "104" ), ( Qt::UserRole + 1 ) );
-    qcbGaugeSize->setItemData( 8, qsFL1( "96" ), ( Qt::UserRole + 1 ) );
-    qcbGaugeSize->setItemData( 9, qsFL1( "88" ), ( Qt::UserRole + 1 ) );
-    qcbGaugeSize->setItemData( 10, qsFL1( "80" ), ( Qt::UserRole + 1 ) );
-    qcbGaugeSize->setItemData( 11, qsFL1( "72" ), ( Qt::UserRole + 1 ) );
-    qcbGaugeSize->setItemData( 12, qsFL1( "64" ), ( Qt::UserRole + 1 ) );
-    qcbGaugeSize->setItemData( 13, qsFL1( "56" ), ( Qt::UserRole + 1 ) );
-    qcbGaugeSize->setItemData( 14, qsFL1( "48" ), ( Qt::UserRole + 1 ) );
+    QString qsItem;
 
+    QList<int>::iterator iQlInt;
 
-    qcbChartWidth->insertItem( 0, tr2i18n( "960" ) );
-    qcbChartWidth->insertItem( 1, tr2i18n( "864" ) );
-    qcbChartWidth->insertItem( 2, tr2i18n( "768" ) );
-    qcbChartWidth->insertItem( 3, tr2i18n( "672" ) );
-    qcbChartWidth->insertItem( 4, tr2i18n( "576" ) );
-    qcbChartWidth->insertItem( 5, tr2i18n( "480" ) );
-    qcbChartWidth->insertItem( 6, tr2i18n( "384" ) );
-    qcbChartWidth->insertItem( 7, tr2i18n( "288" ) );
-    qcbChartWidth->insertItem( 8, tr2i18n( "192" ) );
-    qcbChartWidth->insertItem( 9, tr2i18n( "160" ) );
-    qcbChartWidth->insertItem( 10, tr2i18n( "144" ) );
-    qcbChartWidth->insertItem( 11, tr2i18n( "128" ) );
-    qcbChartWidth->insertItem( 12, tr2i18n( "112" ) );
-    qcbChartWidth->insertItem( 13, tr2i18n( "96" ) );
+    itemNum = -1;
+    for ( iQlInt = kmMain->qlIGaugeSizeList.begin(); iQlInt != kmMain->qlIGaugeSizeList.end(); iQlInt++)
+    {
+        itemNum++;
 
-    qcbChartWidth->setItemData( 0, qsFL1( "960" ), ( Qt::UserRole + 1 ) );
-    qcbChartWidth->setItemData( 1, qsFL1( "864" ), ( Qt::UserRole + 1 ) );
-    qcbChartWidth->setItemData( 2, qsFL1( "768" ), ( Qt::UserRole + 1 ) );
-    qcbChartWidth->setItemData( 3, qsFL1( "672" ), ( Qt::UserRole + 1 ) );
-    qcbChartWidth->setItemData( 4, qsFL1( "576" ), ( Qt::UserRole + 1 ) );
-    qcbChartWidth->setItemData( 5, qsFL1( "480" ), ( Qt::UserRole + 1 ) );
-    qcbChartWidth->setItemData( 6, qsFL1( "384" ), ( Qt::UserRole + 1 ) );
-    qcbChartWidth->setItemData( 7, qsFL1( "288" ), ( Qt::UserRole + 1 ) );
-    qcbChartWidth->setItemData( 8, qsFL1( "192" ), ( Qt::UserRole + 1 ) );
-    qcbChartWidth->setItemData( 9, qsFL1( "160" ), ( Qt::UserRole + 1 ) );
-    qcbChartWidth->setItemData( 10, qsFL1( "144" ), ( Qt::UserRole + 1 ) );
-    qcbChartWidth->setItemData( 11, qsFL1( "128" ), ( Qt::UserRole + 1 ) );
-    qcbChartWidth->setItemData( 12, qsFL1( "112" ), ( Qt::UserRole + 1 ) );
-    qcbChartWidth->setItemData( 13, qsFL1( "96" ), ( Qt::UserRole + 1 ) );
+        qsItem.clear();
+        qsItem.append ( QString::number( *iQlInt ) ).append ( qsFL1( " x " ) ).append ( QString::number( *iQlInt ) );
 
-    qcbChartHeight->insertItem( 0, tr2i18n( "480" ) );
-    qcbChartHeight->insertItem( 1, tr2i18n( "384" ) );
-    qcbChartHeight->insertItem( 2, tr2i18n( "288" ) );
-    qcbChartHeight->insertItem( 3, tr2i18n( "192" ) );
-    qcbChartHeight->insertItem( 5, tr2i18n( "160" ) );
-    qcbChartHeight->insertItem( 5, tr2i18n( "144" ) );
-    qcbChartHeight->insertItem( 6, tr2i18n( "128" ) );
-    qcbChartHeight->insertItem( 7, tr2i18n( "112" ) );
-    qcbChartHeight->insertItem( 8, tr2i18n( "96" ) );
+        qcbGaugeSize->insertItem( itemNum, tr2i18n( qsItem.toLatin1().data() ) );
+        qcbGaugeSize->setItemData( itemNum, QString::number( *iQlInt ), ( Qt::UserRole + 1 ) );
+    }
 
-    qcbChartHeight->setItemData( 0, qsFL1( "480" ), ( Qt::UserRole + 1 ) );
-    qcbChartHeight->setItemData( 1, qsFL1( "384" ), ( Qt::UserRole + 1 ) );
-    qcbChartHeight->setItemData( 2, qsFL1( "288" ), ( Qt::UserRole + 1 ) );
-    qcbChartHeight->setItemData( 3, qsFL1( "192" ), ( Qt::UserRole + 1 ) );
-    qcbChartHeight->setItemData( 4, qsFL1( "160" ), ( Qt::UserRole + 1 ) );
-    qcbChartHeight->setItemData( 5, qsFL1( "144" ), ( Qt::UserRole + 1 ) );
-    qcbChartHeight->setItemData( 6, qsFL1( "128" ), ( Qt::UserRole + 1 ) );
-    qcbChartHeight->setItemData( 7, qsFL1( "112" ), ( Qt::UserRole + 1 ) );
-    qcbChartHeight->setItemData( 8, qsFL1 ( "96" ), ( Qt::UserRole + 1 ) );
+    itemNum = -1;
+    for ( iQlInt = kmMain->qlIChartWidthList.begin(); iQlInt != kmMain->qlIChartWidthList.end(); iQlInt++)
+    {
+        itemNum++;
+
+        qsItem = QString::number( *iQlInt );
+
+        qcbChartWidth->insertItem( itemNum, tr2i18n( qsItem.toLatin1().data() ) );
+        qcbChartWidth->setItemData( itemNum, QString::number( *iQlInt ), ( Qt::UserRole + 1 ) );
+    }
+
+    itemNum = -1;
+    for ( iQlInt = kmMain->qlIChartHeightList.begin(); iQlInt != kmMain->qlIChartHeightList.end(); iQlInt++)
+    {
+        itemNum++;
+
+        qsItem = QString::number( *iQlInt );
+
+        qcbChartHeight->insertItem( itemNum, tr2i18n( qsItem.toLatin1().data() ) );
+        qcbChartHeight->setItemData( itemNum, QString::number( *iQlInt ), ( Qt::UserRole + 1 ) );
+    }
 
 } // void addMeterSize()
 

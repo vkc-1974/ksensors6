@@ -1,5 +1,5 @@
 /****************************************************************************
-** Form interface generated from reading ui file './lmsensorscfgdesign.ui'
+** Form interface generated from reading ui file './sensorscfgdesign.ui'
 **
 ** Created: mer aoû 18 23:39:01 2004
 **      by: The User Interface Compiler ($Id: qt/main.cpp   3.3.3   edited Nov 24 2003 $)
@@ -7,8 +7,8 @@
 ** WARNING! All changes made in this file will be lost!
 ****************************************************************************/
 
-#ifndef LMSENSORSCFGDESIGN_H
-#define LMSENSORSCFGDESIGN_H
+#ifndef SENSORSCFGDESIGN_H
+#define SENSORSCFGDESIGN_H
 
 #include <qvariant.h>
 #include <qwidget.h>
@@ -38,13 +38,13 @@ class QListBoxItem;
 class QButtonGroup;
 class QSlider;
 
-class LMSensorsCfgDesign : public QWidget
+class sensorsCfgDesign : public QWidget
 {
     Q_OBJECT
 
 public:
-    LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent = nullptr, const QString &name = QString(), Qt::WindowFlags fl = Qt::Widget );
-    ~LMSensorsCfgDesign();
+    sensorsCfgDesign ( SensorsList *lsensors, QWidget* parent = nullptr, const QString &name = QString(), Qt::WindowFlags fl = Qt::Widget );
+    ~sensorsCfgDesign();
 
     void setValueSpinUpdateTime ( double value );
 
@@ -105,7 +105,7 @@ protected:
     QComboBox *qcbShowType;
 
 
-    QGridLayout* LMSensorsCfgDesignLayout;
+    QGridLayout* sensorsCfgDesignLayout;
     QGridLayout* tabLayout;
     QGridLayout* tabLayout_2;
 /*    QGridLayout* GroupBoxDesLayout; */
@@ -148,4 +148,4 @@ private:
     SensorsList *chip;
 };
 
-#endif // LMSENSORSCFGDESIGN_H
+#endif // SENSORSCFGDESIGN_H

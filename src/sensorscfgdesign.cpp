@@ -1,5 +1,5 @@
 /****************************************************************************
-** Form implementation generated from reading ui file './lmsensorscfgdesign.ui'
+** Form implementation generated from reading ui file './sensorscfgdesign.ui'
 **
 ** Created: mer aoû 18 23:39:03 2004
 **      by: The User Interface Compiler ($Id: qt/main.cpp   3.3.3   edited Nov 24 2003 $)
@@ -28,14 +28,14 @@
 #include <klocalizedstring.h>
 
 #include "general.h"
-#include "lmsensorscfgdesign.h"
+#include "sensorscfgdesign.h"
 
 
 /*
- *  Constructs a LMSensorsCfgDesign as a child of 'parent', with the
+ *  Constructs a sensorsCfgDesign as a child of 'parent', with the
  *  name 'name' and widget flags set to 'f'.
  */
-LMSensorsCfgDesign::LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent,  const QString &name, Qt::WindowFlags fl )
+sensorsCfgDesign::sensorsCfgDesign ( SensorsList *lsensors, QWidget* parent,  const QString &name, Qt::WindowFlags fl )
     : QWidget( parent /*, name */, fl )
 {
     chip = lsensors;
@@ -43,10 +43,10 @@ LMSensorsCfgDesign::LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent,
     qgbRadioTemp = nullptr;
     
     if ( name.isEmpty() )
-	setObjectName( "LMSensorsCfgDesign" );
+	setObjectName( "sensorsCfgDesign" );
 
     setMinimumSize( QSize( 530, 360 ) );
-    LMSensorsCfgDesignLayout = new QGridLayout( this ); 
+    sensorsCfgDesignLayout = new QGridLayout( this ); 
 
     MainTab = new QTabWidget( this );
     MainTab->setMinimumSize( QSize( 422, 295 ) );
@@ -175,18 +175,11 @@ LMSensorsCfgDesign::LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent,
     qcbShowType = new QComboBox( qgbShowType );
     
     addShowType();
-
-    QLabel *qlShowType = new QLabel( qgbShowType );
-    qlShowType->setWordWrap ( true );
-    
-    qlShowType->setText( qsFL1( "Warning, panels with charts can cause alignment errors between the various panels" ) );
-
     
 /*    qcbShowType->setCursor( QCursor( 0 ) ); */
     qcbShowType->setMaximumSize( QSize( 170, 32767 ) );
 
     GroupBox13Layout->addWidget( qcbShowType, 0, 0 );
-    GroupBox13Layout->addWidget( qlShowType, 1, 0, 1, 2 );
     
     tabLayout_3->addWidget( qgbShowType );
 
@@ -393,7 +386,7 @@ LMSensorsCfgDesign::LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent,
     tabLayout_6->addWidget( groupBox79, 1, 0 );
     MainTab->addTab( tab_6, QString() );
 
-    LMSensorsCfgDesignLayout->addWidget( MainTab, 0, 0 );
+    sensorsCfgDesignLayout->addWidget( MainTab, 0, 0 );
     languageChange();
     resize( QSize(438, 344).expandedTo(minimumSizeHint()) );
 //    clearWState( WState_Polished );
@@ -409,7 +402,7 @@ LMSensorsCfgDesign::LMSensorsCfgDesign ( SensorsList *lsensors, QWidget* parent,
 /*
  *  Destroys the object and frees any allocated resources
  */
-LMSensorsCfgDesign::~LMSensorsCfgDesign()
+sensorsCfgDesign::~sensorsCfgDesign()
 {
     // no need to delete child widgets, Qt does it all for us
 }
@@ -418,9 +411,9 @@ LMSensorsCfgDesign::~LMSensorsCfgDesign()
  *  Sets the strings of the subwidgets using the current
  *  language.
  */
-void LMSensorsCfgDesign::languageChange()
+void sensorsCfgDesign::languageChange()
 {
-    setWindowTitle( tr2i18n( "LMSensorsCfgDesign" ) );
+    setWindowTitle( tr2i18n( "sensorsCfgDesign" ) );
     GroupBoxDes->setTitle( QString() );
     TextLabel2_2->setText( tr2i18n( "Description" ) );
     editDescription->setText( QString() );
@@ -499,7 +492,7 @@ void LMSensorsCfgDesign::languageChange()
     view update
  ***************************************************************************/
 
-void LMSensorsCfgDesign::viewUpdate()
+void sensorsCfgDesign::viewUpdate()
 {
     double confUpdateInterval, sensorsUpdateInterval;
 
@@ -526,7 +519,7 @@ void LMSensorsCfgDesign::viewUpdate()
     add show type
  ***************************************************************************/
 
-void LMSensorsCfgDesign::setValueSpinUpdateTime ( double value )
+void sensorsCfgDesign::setValueSpinUpdateTime ( double value )
 {
     SpinUpdateTime->setValue( value );
 
@@ -537,27 +530,29 @@ void LMSensorsCfgDesign::setValueSpinUpdateTime ( double value )
     add show type
  ***************************************************************************/
 
-void LMSensorsCfgDesign::addShowType()
+void sensorsCfgDesign::addShowType()
 {
     qcbShowType->insertItem( 0, tr2i18n( "No" ) );
     qcbShowType->insertItem( 1, tr2i18n( "Gauge" ) );
-    qcbShowType->insertItem( 2, tr2i18n( "Chart (alpha version)" ) );
+    qcbShowType->insertItem( 2, tr2i18n( "Chart (beta version)" ) );
+    qcbShowType->insertItem( 3, tr2i18n( "Gauge + Chart (beta vers.)" ) );
     
     qcbShowType->setItemData( 0, qsFL1( "false" ), ( Qt::UserRole + 1 ) );
     qcbShowType->setItemData( 1, qsFL1( "gauge" ), ( Qt::UserRole + 1 ) );
     qcbShowType->setItemData( 2, qsFL1( "chart" ), ( Qt::UserRole + 1 ) );
+    qcbShowType->setItemData( 3, qsFL1( "gauge+chart" ), ( Qt::UserRole + 1 ) );
 } // void addShowType()
 
-void LMSensorsCfgDesign::slotUpdateTimeSliderValue( int value )
+void sensorsCfgDesign::slotUpdateTimeSliderValue( int value )
 {
     SpinUpdateTime->setValue( ( value / 10.0 ) );
 }
 
-void LMSensorsCfgDesign::slotUpdateTimeSpinValue( double value )
+void sensorsCfgDesign::slotUpdateTimeSpinValue( double value )
 {
     SliderUpdateTime->setValue( ( value * 10.0 ) );
 
     viewUpdate();
 }
 
-//#include "lmsensorscfgdesign.moc"
+//#include "sensorscfgdesign.moc"

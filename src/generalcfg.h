@@ -32,7 +32,7 @@ class GeneralCfg : public GeneralCfgDesign, public ksensorsSetting
 {
 Q_OBJECT
 public:
-	GeneralCfg( ksensorsMain * kmMainIn, QWidget *parent = nullptr, const QString &name = QString() );
+	GeneralCfg( ksensorsMain *kmMainIn, QWidget *parent = nullptr, const QString &name = QString() );
 	~GeneralCfg();
 
 public Q_SLOTS:
@@ -52,8 +52,7 @@ protected:
   virtual void showEvent ( QShowEvent *event ) override;
     
 private:
-    ksensorsMain *kmMain;
-  
+
   PaletteCfg *palPanelCfg;  
 };
 

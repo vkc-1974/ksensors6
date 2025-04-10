@@ -26,13 +26,16 @@
 #include "panel.h"
 #include "sensor.h"
 #include "qlchart.h"
+#include "panelswindow.h"
 
+
+class PanelsWindow;
 
 class SensorPanel : public Panel  {
    Q_OBJECT
 public: 
 
-	SensorPanel(Sensor *newSensor, QWidget *parent = nullptr, const QString &name = QString() );
+	SensorPanel(Sensor *newSensor, PanelsWindow *panelsWindowIn, const QString &name = QString() );
 	~SensorPanel();
 
 public Q_SLOTS:
@@ -59,6 +62,7 @@ protected:
 private:
 
   Sensor     *sensor;
+  PanelsWindow *panelsWindow;
 
     QLineChart *qlChart;
 
