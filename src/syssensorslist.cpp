@@ -14,6 +14,8 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <qglobal.h>
+
 #include <klocalizedstring.h>
 
 #include "general.h"
@@ -165,8 +167,8 @@ void SYSSensorsList::updateSensors ( bool enabUpdate )
     old_idle  = idle;
 
 
-    newMemTotal = newRamTotal / 1024;
-    newMemUsed = newRamUsed / 1024;
+    newMemTotal = qRound ( newRamTotal / 1024.0 );
+    newMemUsed = qRound (newRamUsed / 1024.0 );
 
     sRamUsed->setValueMin ( 0.0 );
     sRamUsed->setValueMax ( newMemTotal );
@@ -176,11 +178,11 @@ void SYSSensorsList::updateSensors ( bool enabUpdate )
 
     sRamUsed->setValue ( valRam );
 
-    newMemTotal = newSwapTotal / 1024;
-    newMemUsed = newSwapUsed / 1024;
+    newMemTotal = qRound ( newSwapTotal / 1024.0 );
+    newMemUsed = qRound ( newSwapUsed / 1024.0 );
 
-    valRam.val = newMemUsed;
-    valRam.val1 = newMemTotal;
+    valSwap.val = newMemUsed;
+    valSwap.val1 = newMemTotal;
     
     sSwapUsed->setValueMin ( 0.0 );
     sSwapUsed->setValueMax ( newMemTotal );

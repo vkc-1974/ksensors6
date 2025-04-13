@@ -15,7 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 
-
+#include <qdebug.h>
 #include "qdialarc.h"
 
 #include <qpainter.h>
@@ -30,6 +30,8 @@
 QDialArc::QDialArc(QWidget *parent, const QString &name ) : QWidget(parent /* ,name */)
 {
   Q_UNUSED(name);
+  
+    setObjectName ( name );
   
  val            = 0;
  valMin         = 0;
@@ -78,6 +80,8 @@ void QDialArc::setValueMin(double value)
 
 void QDialArc::setValueMax(double value)
 {
+    qDebug() << "\033[91m" << "qDebug(): QDialArc::setValueMax " << objectName() << " value " << value <<"\033[0m";  
+  
  valMax= value;
  paramsChanged();
 }

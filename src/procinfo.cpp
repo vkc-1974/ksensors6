@@ -97,8 +97,12 @@ char buf[128];
 int getMemInfo(int *RamTotal,int *RamUsed,int *SwapTotal, int *SwapUsed)
 {
 char buf[4096];
-int mem_free,mem_buffers,mem_cached;
+int mem_free, mem_buffers,mem_cached;
 char *p;
+
+    int MemAvailable;
+
+    MemAvailable = 0;
 
     // read memory info
     if(read_file("/proc/meminfo", buf, sizeof(buf)) <= 0) return -1;
@@ -110,6 +114,9 @@ char *p;
     p = strstr(buf, "MemFree:");
     if(p) sscanf(p, "MemFree: %d kB", &mem_free);
     else	mem_free= 0;
+
+    p = strstr(buf, "MemAvailable:");
+    if(p) sscanf(p, "MemAvailable: %d kB", &MemAvailable);
 
     p = strstr(buf, "Buffers:");
     if(p) sscanf(p, "Buffers: %d kB", &mem_buffers);
@@ -128,7 +135,8 @@ char *p;
     else  *SwapUsed= 0;
 
    *SwapUsed= *SwapTotal - *SwapUsed;
-   *RamUsed = *RamTotal - mem_free - mem_buffers - mem_cached;
+//   *RamUsed = *RamTotal - mem_free - mem_buffers - mem_cached;
+   *RamUsed = *RamTotal - MemAvailable;
 
    return 0;
 }

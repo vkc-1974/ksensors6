@@ -127,6 +127,22 @@ git add .
 
 git commit -m 'Initial project.'
 
+# view log
+
+git push origin master
+
+# add version tag
+
+git tag -a v0.0.1 -m "version 0.0.1" 09404c
+
+git push origin v0.0.1
+
+# view diff
+
+git diff
+
+git diff --staged
+
 # configure remote
 
 git remote remove origin

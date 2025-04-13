@@ -242,6 +242,8 @@ void Sensor::readConfig()
     description = getEntryConf ( qsFL1 ( "description" ), description, ksensorsSetting::Default );
     valIdeal = getEntryConf ( qsFL1 ( "valueIdeal" ), valIdeal, ksensorsSetting::Default );
     setMonitorized ( getEntryConf ( qsFL1 ( "monitorize" ), monitorize, ksensorsSetting::Default ) );
+    
+    qDebug() << "\033[91m" << "qDebug(): Sensor::readConfig " << objectName() << " valMax " << valMax <<"\033[0m";  
 }
 
 double Sensor::toCelsius(double val, TempScale scale)
