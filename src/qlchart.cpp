@@ -49,12 +49,12 @@ QLineChart::QLineChart ( QWidget *parent ): QWidget( parent )
 
 //  qvaAxisY.setLabelsFont( qfLabel );
     qvaYAxis.setTickCount( tickYAxis + 1 );
-    qvaYAxis.setLabelFormat( "%g" );
+    qvaYAxis.setLabelFormat( qsFL1( "%g" ) );
     qvaYAxis.setRange ( -5.0, 1.0 );
 
 //  qvaAxisX.setLabelsFont( qfLabel );
     qvaXAxis.setTickCount( tickXAxis + 1 );
-    qvaXAxis.setLabelFormat( "%g" );
+    qvaXAxis.setLabelFormat( qsFL1 ( "%g" ) );
     qvaXAxis.setRange( 0.0, 10.0 );
     qvaXAxis.setReverse ( true );
 
@@ -89,12 +89,12 @@ QLineChart::QLineChart ( QWidget *parent ): QWidget( parent )
 
     setValueVisible( parData );
 
-    parData.qvValue1 = qsFL1 ( "val. 1" );
-    parData.qvValue2 = qsFL1 ( "val. 2" );
-    parData.qvValue3 = qsFL1 ( "val. 3" );
-    parData.qvValue4 = qsFL1 ( "val. 4" );
-    parData.qvDescr1 = qsFL1 ( "descr. 1" );
-    parData.qvDescr2 = qsFL1 ( "descr. 2" );
+    parData.qvValue1 = qsFL1( "val. 1" );
+    parData.qvValue2 = qsFL1( "val. 2" );
+    parData.qvValue3 = qsFL1( "val. 3" );
+    parData.qvValue4 = qsFL1( "val. 4" );
+    parData.qvDescr1 = qsFL1( "descr. 1" );
+    parData.qvDescr2 = qsFL1( "descr. 2" );
 
     setValue( parData );
 
