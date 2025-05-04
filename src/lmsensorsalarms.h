@@ -29,19 +29,21 @@
 
 #include "ksensorssetting.h"
 
-#include "sensordevsgroups.h"
+#include "sensordevslist.h"
 
 
 /**
   *@original author Miguel Novas
   */
 
+class SensorDevsList;
+
 class LMSensorsAlarms : public QObject, public ksensorsSetting
 {
 Q_OBJECT
 public:
-	LMSensorsAlarms(sensorDevsGroups *sensors, QObject *parent = nullptr, const QString &name = QString());
-	~LMSensorsAlarms();
+    LMSensorsAlarms( SensorDevsList *sensors, QObject *parent = nullptr, const QString &name = QString() );
+    ~LMSensorsAlarms();
 
   static void    runSensorCommand( const QString &name, const QString &value, const QString &cmd );
   static void    playSound( const QString &sound );

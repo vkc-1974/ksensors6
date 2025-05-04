@@ -41,11 +41,11 @@ set(ksensors_bin_SRCS
     qlchart.cpp
 #    rampanel.cpp
     sensor.cpp
-    sensordevsgroups.cpp
+    sensordevslist.cpp
     sensorpanel.cpp
     sensorscfg.cpp
     sensorscfgdesign.cpp
-    sensorslist.cpp
+    sensordev.cpp
 #    systemcfg.cpp
 #    systemcfgdesign.cpp
 #    uptimepanel.cpp
@@ -85,11 +85,11 @@ set(ksensors_bin_h_MOC
     qlchart.h
 #    rampanel.h
     sensor.h
-    sensordevsgroups.h
+    sensordevslist.h
     sensorpanel.h
     sensorscfg.h
     sensorscfgdesign.h
-    sensorslist.h
+    sensordev.h
 #    systemcfgdesign.h
 #    systemcfg.h
 #    uptimepanel.h

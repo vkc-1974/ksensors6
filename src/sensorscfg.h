@@ -26,8 +26,7 @@
 
 #include "ksensorsmain.h"
 #include "ksensorssetting.h"
-
-#include "sensorslist.h"
+#include "sensordev.h"
 #include "sensorscfgdesign.h"
 #include "palettecfg.h"
 
@@ -39,7 +38,7 @@ class sensorsCfg : public sensorsCfgDesign, public ksensorsSetting
 {
 Q_OBJECT
 public:
-	sensorsCfg( KPageDialog *kpdKSensorsCfgIn, ksensorsMain *kmMainIn, SensorsList *sensorsListIn, const QString &name = QString() );
+	sensorsCfg( KPageDialog *kpdKSensorsCfgIn, KsensorsMain *ksensorsMainIn, SensorDev *sensorsListIn, const QString &name = QString() );
 	~sensorsCfg();
 
 protected Q_SLOTS:
@@ -75,8 +74,8 @@ private:
     bool disabSetHeader;
 
     KPageDialog *kpdKSensorsCfg;
-    ksensorsMain *kmMain;
-    SensorsList *sensorsList;
+    KsensorsMain *ksensorsMain;
+    SensorDev *sensorsList;
 
   Sensor      *curSensor;
 };

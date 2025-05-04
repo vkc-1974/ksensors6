@@ -31,7 +31,7 @@
 #include "ksensorssetting.h"
 #include "ksensorsmain.h"
 
-class ksensorsMain;
+class KsensorsMain;
 
 /**
   *@original author Miguel Novas
@@ -41,7 +41,7 @@ class LMSensorDockPanel : public KStatusNotifierItem /* KSystemTrayIcon */, publ
 {
 Q_OBJECT
 public:
-	LMSensorDockPanel(Sensor *newSensor = nullptr, ksensorsMain *lmsdKSensors = nullptr, const QString &name = QString() );
+	LMSensorDockPanel(Sensor *newSensor = nullptr, KsensorsMain *lmsdKSensors = nullptr, const QString &name = QString() );
 	~LMSensorDockPanel();
 
   void updateMenu( QString qsActionMinRest );

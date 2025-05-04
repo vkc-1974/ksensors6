@@ -21,7 +21,6 @@
 #define PALETTECFG_H
 
 #include "ksensorssetting.h"
-
 #include <palettecfgdesign.h>
 
 /**

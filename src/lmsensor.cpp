@@ -22,7 +22,7 @@
 #include "lmsensor.h"
 
 
-LMSensor::LMSensor(SensorsList *parent): Sensor(parent)
+LMSensor::LMSensor( SensorDev *parent ): Sensor( parent )
 {
   feature= -1;
 }

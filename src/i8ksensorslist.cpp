@@ -25,7 +25,7 @@
 #include "procinfo.h"
 
 
-I8KSensorsList::I8KSensorsList(QObject *parent, const QString &name ): SensorsList(parent,name)
+I8KSensorsList::I8KSensorsList( SensorDevsList *sensorDevsList, const QString &name ): SensorDev( sensorDevsList, name )
 {
     struct Sensor::T_ValData valTemp, valFan;
 
@@ -44,7 +44,7 @@ I8KSensorsList::I8KSensorsList(QObject *parent, const QString &name ): SensorsLi
 
   if ( (i8kAvail = (I8KOnlyAvailable()==0)) )
   {
-	cpuTemp= new Sensor(this);
+	cpuTemp= new Sensor( this );
 	cpuTemp->setType(Sensor::lmTemp);
 	cpuTemp->setObjectName( qsFL1( "cputemp" ) );
 	cpuTemp->setDescription( qsFL1( "CPU Temp" ) );
@@ -54,7 +54,7 @@ I8KSensorsList::I8KSensorsList(QObject *parent, const QString &name ): SensorsLi
 	cpuTemp->setValue( valTemp );
 	cpuTemp->readConfig();
 
-	leftFan= new Sensor(this);
+	leftFan= new Sensor( this );
 	leftFan->setType(Sensor::lmFan);
 	leftFan->setObjectName( qsFL1( "fan1" ) );
 	leftFan->setDescription( qsFL1( "Left Fan" ) );
@@ -64,7 +64,7 @@ I8KSensorsList::I8KSensorsList(QObject *parent, const QString &name ): SensorsLi
 	leftFan->setValue( valFan );
 	leftFan->readConfig();
 
-	rightFan= new Sensor(this);
+	rightFan= new Sensor( this );
 	rightFan->setType(Sensor::lmFan);
 	rightFan->setObjectName( qsFL1( "fan2" ) );
 	rightFan->setDescription( qsFL1( "Right Fan") );
@@ -77,7 +77,7 @@ I8KSensorsList::I8KSensorsList(QObject *parent, const QString &name ): SensorsLi
 
   if ( (acpiAvail=(AcpiAvailable()==0)) )
   {
-	cpuTempAcpi= new Sensor(this);
+	cpuTempAcpi= new Sensor( this );
 	cpuTempAcpi->setType(Sensor::lmTemp);
 	cpuTempAcpi->setObjectName( qsFL1( "cputemp" ) );
 	cpuTempAcpi->setDescription( qsFL1( "CPU Temp" ) );

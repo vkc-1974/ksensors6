@@ -42,7 +42,7 @@ class GeneralCfgDesign : public QWidget
     Q_OBJECT
 
 public:
-    GeneralCfgDesign( ksensorsMain *kmMainIn, QWidget *parent = nullptr, const QString &name = QString(), Qt::WindowFlags fl = Qt::Widget );
+    GeneralCfgDesign( KsensorsMain *ksensorsMainIn, QWidget *parent = nullptr, const QString &name = QString(), Qt::WindowFlags fl = Qt::Widget );
     ~GeneralCfgDesign();
 
     QGroupBox* boxGeneralPalette;
@@ -87,7 +87,7 @@ protected:
     
     QVBoxLayout* GroupBox2Layout;
 
-    ksensorsMain *kmMain;
+    KsensorsMain *ksensorsMain;
 
 protected Q_SLOTS:
     virtual void languageChange();

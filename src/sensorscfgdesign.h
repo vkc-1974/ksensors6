@@ -17,7 +17,7 @@
 
 #include <kcolorbutton.h>
 
-#include "sensorslist.h"
+#include "sensordev.h"
 
 class QVBoxLayout;
 class QHBoxLayout;
@@ -43,7 +43,7 @@ class sensorsCfgDesign : public QWidget
     Q_OBJECT
 
 public:
-    sensorsCfgDesign ( SensorsList *lsensors, QWidget* parent = nullptr, const QString &name = QString(), Qt::WindowFlags fl = Qt::Widget );
+    sensorsCfgDesign ( SensorDev *lsensors, QWidget* parent = nullptr, const QString &name = QString(), Qt::WindowFlags fl = Qt::Widget );
     ~sensorsCfgDesign();
 
     void setValueSpinUpdateTime ( double value );
@@ -145,7 +145,7 @@ private:
     void addShowType();
     void viewUpdate();
 
-    SensorsList *chip;
+    SensorDev *chip;
 };
 
 #endif // SENSORSCFGDESIGN_H

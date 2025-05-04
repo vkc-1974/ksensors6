@@ -22,8 +22,7 @@
 #include "procinfo.h"
 #include "syssensorslist.h"
 
-
-SYSSensorsList::SYSSensorsList( QObject *parent, const QString &name ): SensorsList( parent, name )
+SYSSensorsList::SYSSensorsList( SensorDevsList *sensorDevsList, const QString &name ): SensorDev( sensorDevsList, name )
 {
     struct Sensor::T_ValData valData;
 

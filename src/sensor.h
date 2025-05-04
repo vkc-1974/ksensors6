@@ -33,13 +33,13 @@
 
 //
 
-class SensorsList;
+class SensorDev;
 
 class Sensor : public QObject, public ksensorsSetting
 {
   Q_OBJECT
 
-  friend class SensorsList;
+  friend class SensorDev;
 
 public:
 
@@ -71,7 +71,7 @@ public:
     {
         double val, val1, val2, val3, val4;
         TempScale scale;
-        bool adjust, enabUpdate;
+        bool adjust, enabUpdate, valueChanged;
 
         void init()
         {
@@ -79,11 +79,14 @@ public:
           scale = dgDefault;
           adjust = true;
           enabUpdate = false;
+          valueChanged = false;
         }
     };
 
-  Sensor(SensorsList *parent = nullptr, const QString &name = QString() );
-	~Sensor();
+    Sensor( SensorDev *parent = nullptr, const QString &name = QString() );
+    ~Sensor();
+
+    SensorDev *getSensorDev() { return ( (SensorDev *)parent() ); };
 
   inline void setType(SensorType newType)    { type= newType; };
   void setValue( struct T_ValData & valData );
@@ -104,6 +107,8 @@ public:
     const QString &getDescription();
 
     void setObjectName( const QString &name );
+    
+    bool getValueChanged() { return ( valSensors.valueChanged ); };
     
   inline double getValue() { return celsiusTo( valSensors.val ); };
   inline double getValue1() { return celsiusTo( valSensors.val1 ); };
@@ -134,8 +139,6 @@ public:
   void setCompensation (double value, TempScale scale= dgDefault);
   void setMultiplicator(double value);
 
-  SensorClass getClass();
-  TempScale getTempScale();
   double toCelsius(double val, TempScale scale= dgDefault);
   double celsiusTo(double val, TempScale scale= dgDefault);
   double toCelsiusDiff(double val, TempScale scale= dgDefault);
@@ -150,7 +153,7 @@ public Q_SLOTS:
 
 Q_SIGNALS:
 
-  void valueChanged ( /* double, double, double, double, double */ );
+  void valueChanged();
   
   void panelDockConfigChanged();
 

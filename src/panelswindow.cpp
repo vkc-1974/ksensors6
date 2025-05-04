@@ -35,7 +35,7 @@
  *  Public methods                                                         *
  ***************************************************************************/
 
-PanelsWindow::PanelsWindow ( ksensorsMain *kmMainIn, MeterTypes meterTypesIn, QWidget *parent, const QString &name ) : QWidget( parent, Qt::WindowStaysOnTopHint /* ,name */)
+PanelsWindow::PanelsWindow ( KsensorsMain *ksensorsMainIn, MeterTypes meterTypesIn, QWidget *parent, const QString &name ) : QWidget( parent, Qt::WindowStaysOnTopHint /* ,name */)
 {
     Q_UNUSED(name);
   
@@ -43,7 +43,7 @@ PanelsWindow::PanelsWindow ( ksensorsMain *kmMainIn, MeterTypes meterTypesIn, QW
 //  setWindowFlags( Qt::Widget );
     setAttribute( Qt::WA_DeleteOnClose );  
 
-    kmMain = kmMainIn;
+    ksensorsMain = ksensorsMainIn;
     
     meterTypes = MeterTypes::None;
 
@@ -117,7 +117,7 @@ void PanelsWindow::updateWidget ( const QString &name, bool withChange )
     if ( !name.isEmpty() && name != qsFL1( "General" ) )
     {
         Panel *panel= findChild<Panel *>(name);
-        Sensor *sensor = kmMain->sensorDGList->getSensor(name);
+        Sensor *sensor = ksensorsMain->sensorDevsList->getSensor(name);
 
         if( sensor )
         {
@@ -145,7 +145,7 @@ void PanelsWindow::updateWidget ( const QString &name, bool withChange )
                   delete panel; 
             
               if ( withShow )
-                (void)new SensorPanel( sensor, this, sensor->getLongName() );
+                (void)new SensorPanel( this, sensor, sensor->getLongName() );
           }
       } 
 
@@ -160,6 +160,91 @@ void PanelsWindow::updateWidget ( const QString &name, bool withChange )
     
     
     updateMessLabel ( true );
+}
+
+void PanelsWindow::updatePanels( bool enabForce )
+{
+    bool enabSize;
+    int newMeterWidth, newMeterHeight;
+
+    setGroupConf ( qsFL1( "ShowWidget" )  );
+    newMeterWidth = getEntryConf ( qsFL1( "meterWidth" ), meterTypes, -1, ksensorsSetting::AutoDefault );
+    newMeterHeight = getEntryConf ( qsFL1( "meterHeight" ), meterTypes, -1, ksensorsSetting::AutoDefault );
+
+  const QObjectList *panels= &children();
+
+  enabSize = false;
+
+  if ( enabForce || meterWidth != newMeterWidth || meterHeight != newMeterHeight ) 
+  {
+      int sizeIncrWitdh, sizeIncrHeight;
+      
+      sizeIncrWitdh = ksensorsMain->gaugeIncrWidth; 
+      sizeIncrHeight = ksensorsMain->gaugeIncrHeight;
+      if ( meterTypes & MeterTypes::Chart )
+      {
+          sizeIncrWitdh = ksensorsMain->chartIncrWidth; 
+          sizeIncrHeight = ksensorsMain->chartIncrHeight;
+      }
+
+      setSizeIncrement( sizeIncrWitdh, sizeIncrHeight );
+      setBaseSize ( sizeIncrWitdh, sizeIncrHeight );
+
+    enabSize = true;
+  }
+    
+  if ( panels )
+  {
+    for ( QObjectList::ConstIterator it = panels->begin(); it != panels->end(); ++it )       
+    {
+//      Panel *panel = (Panel *)(*it);
+      Panel *panel = qobject_cast<Panel *>( *it );
+      QWidget *qwPanel = (QWidget *)(*it);
+       
+      if ( panel )
+      {
+      
+      if ( qwPanel )
+      {
+
+        if ( enabSize )
+        {
+          qwPanel->move( (qwPanel->x()/meterWidth)*newMeterWidth, (qwPanel->y()/meterHeight)*newMeterHeight);
+          
+          /* qwPanel */ panel->resizePanel ( newMeterWidth, newMeterHeight );
+        }
+      
+        loadPalette ( panel ) ;
+      }
+      else
+        break;
+        
+      }
+      
+    }      
+  } // if ( panels )
+
+    if ( enabSize )
+    {
+        meterWidth = newMeterWidth;
+        meterHeight = newMeterHeight;
+
+        adjustSize();
+    }
+} // void updatePanels()
+
+/***************************************************************************
+    update value
+ ***************************************************************************/
+
+void PanelsWindow::updateValue( const QString & name )
+{
+    SensorPanel *sensorPanel;
+
+    sensorPanel = findChild<SensorPanel *>(name);
+
+    if ( sensorPanel )
+        sensorPanel->updateValue();
 }
 
 /***************************************************************************
@@ -408,7 +493,7 @@ void PanelsWindow::loadDisplayConfig(Panel *display)
  bool fNoCfg;
  QPoint p;
  
-    Sensor *sensor = kmMain->sensorDGList->getSensor( display->objectName() );
+    Sensor *sensor = ksensorsMain->sensorDevsList->getSensor( display->objectName() );
 //  setGroupConf ( display->objectName() );
     setSensorDevGroupConf ( sensor->getShortName(), sensor->getLongName(), sensor->getSubName() );
     p = getEntryConf ( qsFL1( "showPos" ), meterTypes, QPoint(), ksensorsSetting::AutoDefault );
@@ -452,12 +537,12 @@ void PanelsWindow::createSensorPanels()
 
     withMeter = false;
 
- const QObjectList *chips = kmMain->sensorDGList->getSensorsChips();
+ const QObjectList *chips = ksensorsMain->sensorDevsList->getSensorsChips();
  if(chips)
  {
     for ( QObjectList::ConstIterator it = chips->begin(); it != chips->end(); ++it )       
     {
-      SensorsList *chip = (SensorsList *)(*it);
+      SensorDev *chip = (SensorDev *)(*it);
        
       if ( chip )
       {
@@ -485,7 +570,7 @@ void PanelsWindow::createSensorPanels()
                 {
                     withMeter = true;
 
-                    (void) new SensorPanel( sensor, this, sensor->getLongName() );
+                    (void) new SensorPanel( this, sensor, sensor->getLongName() );
                 }
             }
             else
@@ -510,78 +595,6 @@ void PanelsWindow::createSensorPanels()
 
     updateMessLabel ( true );
 }
-
-void PanelsWindow::updatePanels( bool enabForce )
-{
-    bool enabSize;
-    int newMeterWidth, newMeterHeight;
-
-    setGroupConf ( qsFL1( "ShowWidget" )  );
-    newMeterWidth = getEntryConf ( qsFL1( "meterWidth" ), meterTypes, -1, ksensorsSetting::AutoDefault );
-    newMeterHeight = getEntryConf ( qsFL1( "meterHeight" ), meterTypes, -1, ksensorsSetting::AutoDefault );
-
-  const QObjectList *panels= &children();
-
-  enabSize = false;
-
-  if ( enabForce || meterWidth != newMeterWidth || meterHeight != newMeterHeight ) 
-  {
-      int sizeIncrWitdh, sizeIncrHeight;
-      
-      sizeIncrWitdh = kmMain->gaugeIncrWidth; 
-      sizeIncrHeight = kmMain->gaugeIncrHeight;
-      if ( meterTypes & MeterTypes::Chart )
-      {
-          sizeIncrWitdh = kmMain->chartIncrWidth; 
-          sizeIncrHeight = kmMain->chartIncrHeight;
-      }
-
-      setSizeIncrement( sizeIncrWitdh, sizeIncrHeight );
-      setBaseSize ( sizeIncrWitdh, sizeIncrHeight );
-
-    enabSize = true;
-  }
-    
-  if ( panels )
-  {
-    for ( QObjectList::ConstIterator it = panels->begin(); it != panels->end(); ++it )       
-    {
-//      Panel *panel = (Panel *)(*it);
-      Panel *panel = qobject_cast<Panel *>( *it );
-      QWidget *qwPanel = (QWidget *)(*it);
-       
-      if ( panel )
-      {
-      
-      if ( qwPanel )
-      {
-
-        if ( enabSize )
-        {
-          qwPanel->move( (qwPanel->x()/meterWidth)*newMeterWidth, (qwPanel->y()/meterHeight)*newMeterHeight);
-          
-          /* qwPanel */ panel->resizePanel ( newMeterWidth, newMeterHeight );
-        }
-      
-        loadPalette ( panel ) ;
-      }
-      else
-        break;
-        
-      }
-      
-    }      
-  } // if ( panels )
-
-    if ( enabSize )
-    {
-        meterWidth = newMeterWidth;
-        meterHeight = newMeterHeight;
-
-        adjustSize();
-    }
-} // void updatePanels()
-
 
 void PanelsWindow::saveGeometry()
 {

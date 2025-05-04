@@ -1,5 +1,5 @@
 /***************************************************************************
-                          LMSensors.cpp  -  description
+                          sensorDevsList.cpp  -  description
                              -------------------
     begin                : Mon Aug 6 2001
     copyright            : (C) 2001 by
@@ -30,19 +30,20 @@
 #include <kaboutdata.h>
 
 #include "general.h"
-#include "sensordevsgroups.h"
+#include "sensordevslist.h"
 
 
 //****************************************************************************
 // Public methods
 //****************************************************************************
 
-sensorDevsGroups::sensorDevsGroups(QObject *parent, const QString &name)
-                                  : QObject(parent /*,name */)
+SensorDevsList::SensorDevsList( KsensorsMain *ksensorsMainIn, QObject *parent, const QString &name ) : QObject( parent /*,name */ )
 {
-  Q_UNUSED(name);
-  
-    sensorsList.clear();
+    Q_UNUSED(name);
+
+    ksensorsMain = ksensorsMainIn;
+    
+    qmmSensorDevsList.clear();
   
  if(initSensors()) createLMSensors();
  
@@ -51,12 +52,12 @@ sensorDevsGroups::sensorDevsGroups(QObject *parent, const QString &name)
   createSysSensors();
 }
 
-sensorDevsGroups::~sensorDevsGroups()
+SensorDevsList::~SensorDevsList()
 {
  if(count()) sensors_cleanup();
 }
 
-bool sensorDevsGroups::initSensors()
+bool SensorDevsList::initSensors()
 {
   const KAboutData kadAboutData = KAboutData::applicationData();
   
@@ -80,7 +81,7 @@ bool sensorDevsGroups::initSensors()
  return true;
 }
 
-void sensorDevsGroups::createLMSensors()
+void SensorDevsList::createLMSensors()
 {
  const sensors_chip_name *chip_name;
  int err= 0;
@@ -90,28 +91,28 @@ void sensorDevsGroups::createLMSensors()
    if( existSensor(chip_name,"temp")  ||
        existSensor(chip_name,"fan")   )
        {
-          (void)new LMSensorsChip(chip_name,this);
+          (void)new LMSensorsChip( this, chip_name );
        }
  }
 #else
  while( (chip_name= sensors_get_detected_chips(NULL, &err)) )
-          (void)new LMSensorsChip(chip_name,this);
+          (void)new LMSensorsChip( this, chip_name );
 #endif
 }
 
-void sensorDevsGroups::createHDSensors()
+void SensorDevsList::createHDSensors()
 {
- HDSensorsList *disks= new HDSensorsList(this, qsFL1( "Disks" ) );
+ HDSensorsList *disks= new HDSensorsList( this, qsFL1( "Disks" ) );
  if(disks->count()==0) delete disks;
 }
 
-void sensorDevsGroups::createI8KSensors()
+void SensorDevsList::createI8KSensors()
 {
  if(I8KSensorsList::I8KAvailable())
-   (void) new I8KSensorsList(this, qsFL1( "I8KSensors" ) );
+   (void) new I8KSensorsList( this, qsFL1( "I8KSensors" ) );
 }
 
-void sensorDevsGroups::createSysSensors()
+void SensorDevsList::createSysSensors()
 {
   (void) new SYSSensorsList( this, qsFL1( "System" ) );
 }
@@ -132,14 +133,14 @@ const sensors_feature_data *sensor_data;
 }
 #endif
 
-void sensorDevsGroups::setMonitorized(bool enable)
+void SensorDevsList::setMonitorized(bool enable)
 {
  const QObjectList *list= getSensorsChips();
  if(list)
  {
     for ( QObjectList::ConstIterator it = list->begin(); it != list->end(); ++it ) 
     {
-      SensorsList *sensor = (SensorsList *)(*it);
+      SensorDev *sensor = (SensorDev *)(*it);
  
       if ( sensor )
       {
@@ -155,12 +156,12 @@ void sensorDevsGroups::setMonitorized(bool enable)
     get the sensors list
  ***************************************************************************/
 
-const QObjectList *sensorDevsGroups::getSensorsChips() 
+const QObjectList *SensorDevsList::getSensorsChips() 
 { 
     return &children();    
 }
 
-Sensor *sensorDevsGroups::getSensor( const QString &name )
+Sensor *SensorDevsList::getSensor( const QString &name )
 {
  int     index= count();
  Sensor *sensor = nullptr;
@@ -170,7 +171,7 @@ Sensor *sensorDevsGroups::getSensor( const QString &name )
  return sensor;
 }
 
-void sensorDevsGroups::childEvent( QChildEvent *e )
+void SensorDevsList::childEvent( QChildEvent *e )
 {  
 //     qDebug() << "\033[91m" << "qDebug(): LMSensors::childEvent()" << "\033[0m";
   
@@ -178,7 +179,7 @@ void sensorDevsGroups::childEvent( QChildEvent *e )
  {      
 //   qDebug() << "\033[91m" << "qDebug(): LMSensors::childEvent()" << "e->added()" << "\033[0m";
       
-    connect((SensorsList *)e->child(),SIGNAL(valueChanged(Sensor *)) ,this,SIGNAL(valueChanged(Sensor  *)));
+    connect((SensorDev *)e->child(),SIGNAL(valueChanged(Sensor *)) ,this,SIGNAL(valueChanged(Sensor  *)));
  }
 }
 

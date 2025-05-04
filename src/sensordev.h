@@ -1,5 +1,5 @@
 /***************************************************************************
-                          sensorslist.h  -  description
+                          sensordev.h  -  description
                              -------------------
     begin                : 09/06/2024
     Copyright	Giuseppe Della Bianca<giusdbg@gmail.com>
@@ -17,8 +17,8 @@
  *                                                                         *
  ***************************************************************************/
 
-#ifndef SENSORSLIST_H
-#define SENSORSLIST_H
+#ifndef _SENSORDEV_H
+#define _SENSORDEV_H
 
 #include <qobject.h>
 // #include <qobjcoll.h>
@@ -27,12 +27,13 @@
 #include "sensor.h"
 #include "ksensorssetting.h"
 
-
 /**
   *@original author Miguel Novas
   */
 
-class SensorsList : public QObject, public ksensorsSetting
+class SensorDevsList;
+
+class SensorDev : public QObject, public ksensorsSetting
 {
 Q_OBJECT
 
@@ -40,8 +41,8 @@ Q_OBJECT
 
 public:
 
-	SensorsList(QObject *parent = nullptr, const QString &name = QString() );
-	~SensorsList();
+    SensorDev( SensorDevsList *sensorDevsList, const QString &name = QString() );
+    ~SensorDev();
 
   void setMonitorized (bool enable);
   bool getMonitorized();
@@ -50,6 +51,8 @@ public:
   Sensor *getSensor(int index)              { return !children().isEmpty() ? (Sensor *)children().at(index) : nullptr; }
   Sensor *getSensor( const QString &name )  { return findChild<Sensor *>(name); }    
   int count() 				    { return !children().isEmpty() ? children().count() : 0; }
+
+    SensorDevsList *getSensorDevsList() { return ( sensorDevsList ); };
 
   void setTempScale(Sensor::TempScale scale);
   Sensor::TempScale getTempScale()       { return tempScale; }
@@ -98,6 +101,8 @@ protected:
 
 private:
 
+    SensorDevsList *sensorDevsList;
+  
     Sensor::TempScale tempScale;
     Sensor::SensorClass sensorClass;
 
@@ -120,4 +125,4 @@ private:
     void timerEvent( QTimerEvent * ) override;
 };
 
-#endif
+#endif // _SENSORDEV_H

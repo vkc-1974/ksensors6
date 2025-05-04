@@ -32,22 +32,22 @@
 #include <kpagedialog.h>
 
 #include "general.h"
-#include "sensordevsgroups.h"
-#include "sensorslist.h"
+#include "sensordevslist.h"
+#include "sensordev.h"
 #include "generalcfg.h"
 #include "sensorscfg.h"
 #include "aboutcfgdesign.h"
 #include "ksensorscfg.h"
 
 
-KSensorsCfg::KSensorsCfg( ksensorsMain *kmMainIn, const QString &name)
+KSensorsCfg::KSensorsCfg( KsensorsMain *ksensorsMainIn, const QString &name)
 : KPageDialog(/* IconList, name, Apply|Close, Close */)
 {
    Q_UNUSED(name);
 
-    sensorDevsGroups *sensorDGList;
+    QMultiMap<QString, SensorDev *> *qmmSensorDevsList;
 
-    kmMain = kmMainIn;
+    ksensorsMain = ksensorsMainIn;
 
    //resize( 558, 370 );
 //   setSizePolicy(QSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum));
@@ -68,7 +68,7 @@ KSensorsCfg::KSensorsCfg( ksensorsMain *kmMainIn, const QString &name)
     kpwiPage->setHeader ( i18n("Global settings") );
     kpwiPage->setIcon( QIcon ( findIcon("earth.png") ) );
 
-    m_generalcfg = new GeneralCfg( kmMain, page );
+    m_generalcfg = new GeneralCfg( ksensorsMain, page );
     lay = new QVBoxLayout( page );
     lay->addWidget(m_generalcfg);
 
@@ -78,14 +78,14 @@ KSensorsCfg::KSensorsCfg( ksensorsMain *kmMainIn, const QString &name)
 //   const QObjectList *list= sensors->getSensorsChips();
 //   if(list) 
    {
-    sensorDGList = kmMain->sensorDGList;
+    qmmSensorDevsList = &ksensorsMain->sensorDevsList->qmmSensorDevsList;
 
-    for ( multiMapSensorsList::iterator it = sensorDGList->sensorsList.begin(); it != sensorDGList->sensorsList.end(); ++it )
+    for ( QMultiMap<QString, SensorDev *>::iterator it = qmmSensorDevsList->begin(); it != qmmSensorDevsList->end(); ++it )
     {
-        SensorsList *chip = *it;
+        SensorDev *chip = *it;
 
         if ( chip )
-            cfgWidget = new sensorsCfg( this, kmMain, chip );
+            cfgWidget = new sensorsCfg( this, ksensorsMain, chip );
         else
             std::abort();
     }

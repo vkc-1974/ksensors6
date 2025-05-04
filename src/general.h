@@ -36,6 +36,7 @@ Q_DECLARE_LOGGING_CATEGORY(qlcLMSensorsAlarms)
 const QLoggingCategory &name();
 
 #define qsFL1(x)      QString::fromLatin1( x )
+#define qsFUF8(x)     QString::fromUtf8( x )
 
 #define doubleEPS     ( std::numeric_limits<double>::epsilon() * 5.0 )
 #define qrealEPS      ( std::numeric_limits<qreal>::epsilon() * 5.0 )
@@ -47,5 +48,9 @@ QString findIcon( const char *name );
 int doubleCompare( double rif, double value );
 int qrealCompare( qreal rif, qreal value );
 qreal qrealDivision( qreal dividend, qreal divisor );
+
+qreal roundBoundValue ( qreal value, bool enabMax );
+
+void maxCommonDivisor ( QList<int> &iList, int &iMaxCommDiv, int &iMin, int &iMax );
 
 #endif // _GENERAL_H

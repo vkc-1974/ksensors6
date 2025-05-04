@@ -21,13 +21,13 @@
 #define LMSENSORSCHIP_H
 
 #include "lmsensor.h"
-#include "sensorslist.h"
+#include "sensordev.h"
 
 /**
   *@original author Miguel Novas
   */
 
-class LMSensorsChip : public SensorsList
+class LMSensorsChip : public SensorDev
 {
 Q_OBJECT
 
@@ -35,7 +35,7 @@ Q_OBJECT
 
 public:
 
-	LMSensorsChip(const sensors_chip_name *chip = nullptr, QObject *parent = nullptr, const QString &name = QString() );
+	LMSensorsChip( SensorDevsList *sensorDevsList, const sensors_chip_name *chip = nullptr, const QString &name = QString() );
 	~LMSensorsChip();
 
 public Q_SLOTS:

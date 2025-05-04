@@ -1,11 +1,8 @@
-/***************************************************************************
-                          sensorslist.cpp  -  description
-                             -------------------
-    begin                : mi� abr 24 2002
-    Copyright	Giuseppe Della Bianca<giusdbg@gmail.com>
-
-    original author	 : Miguel Novas
-    email                : michaell@teleline.es
+/***************************************************************************                          
+    file:           sensordev.cpp
+    description:    sensor device
+    begin:          09/06/2024
+    Copyright:      Giuseppe Della Bianca<giusdbg@gmail.com>
  ***************************************************************************/
 
 /***************************************************************************
@@ -21,13 +18,14 @@
 #include <qdebug.h>
 
 #include "general.h"
-#include "panelswindow.h"
-#include "sensorslist.h"
+#include "sensordevslist.h"
+#include "sensordev.h"
 
 
-SensorsList::SensorsList(QObject *parent, const QString &name)
-                                  : QObject(/* parent */ /* ,name */)
+SensorDev::SensorDev( SensorDevsList *sensorDevsListIn, const QString &name ) : QObject( /* parent */ /* ,name */ )
 {
+    sensorDevsList = sensorDevsListIn;
+    
    setObjectName ( name );
    
  tempScale= Sensor::dgCelsius;
@@ -41,15 +39,15 @@ SensorsList::SensorsList(QObject *parent, const QString &name)
     timerUpdateInterval = sensorUpdateInterval;
     withGlobalTimerUpdate = false;
  
- setParent ( parent ); 
+    setParent ( sensorDevsListIn ); 
 }
 
-SensorsList::~SensorsList()
+SensorDev::~SensorDev()
 {
 }
 
 
-void SensorsList::setMonitorized(bool enable)
+void SensorDev::setMonitorized(bool enable)
 {
  if(monitorized!=enable) {
    monitorized= enable;
@@ -69,12 +67,12 @@ void SensorsList::setMonitorized(bool enable)
  }
 }
 
-bool SensorsList::getMonitorized()
+bool SensorDev::getMonitorized()
 {
     return monitorized;
 }
 
-void SensorsList::setTempScale(Sensor::TempScale scale)
+void SensorDev::setTempScale(Sensor::TempScale scale)
 {
  if(tempScale!=scale) {
      tempScale= scale;
@@ -85,17 +83,17 @@ void SensorsList::setTempScale(Sensor::TempScale scale)
     set and get of the configuration and sensor update interval
  ***************************************************************************/
 
-void SensorsList::setConfUpdateInterval( double seconds )
+void SensorDev::setConfUpdateInterval( double seconds )
 {
     confUpdateInterval = ( seconds * 1000 );
 }
 
-double SensorsList::getConfUpdateInterval ( bool enabSec )
+double SensorDev::getConfUpdateInterval ( bool enabSec )
 {
     return ( confUpdateInterval / ( enabSec ? 1000.0 : 1.0 ) );
 }
 
-void SensorsList::setSensorUpdateInterval( double seconds )
+void SensorDev::setSensorUpdateInterval( double seconds )
 {
     int updateIntervalNew;
 
@@ -113,7 +111,7 @@ void SensorsList::setSensorUpdateInterval( double seconds )
     }
 }
 
-double SensorsList::getSensorUpdateInterval( bool enabSec )
+double SensorDev::getSensorUpdateInterval( bool enabSec )
 {
     return ( sensorUpdateInterval / ( enabSec ? 1000.0 : 1.0 ) );
 }
@@ -122,7 +120,7 @@ double SensorsList::getSensorUpdateInterval( bool enabSec )
     get update interval
  ***************************************************************************/
 // warning, when called from the configuration window it should not take into account the configuration values
-void SensorsList::getUpdateInterval ( double &confUpdateInterval, double &sensorsUpdateInterval )
+void SensorDev::getUpdateInterval ( double &confUpdateInterval, double &sensorsUpdateInterval )
 {
     bool enabDisk;
     double confUpdateIntervalNew;
@@ -159,7 +157,7 @@ void SensorsList::getUpdateInterval ( double &confUpdateInterval, double &sensor
     confUpdateInterval = confUpdateIntervalNew;
 }
 
-void SensorsList::readConfig()
+void SensorDev::readConfig()
 {
     double confUpdateInterval, sensorsUpdateInterval;
 
@@ -182,7 +180,7 @@ void SensorsList::readConfig()
  setTempScale(tempScale);
 }
 
-void SensorsList::writeConfig()
+void SensorDev::writeConfig()
 {
 //  setGroupConf ( objectName() );
     setSensorDevGroupConf ( getShortName(), getLongName(), getSubName() );
@@ -211,57 +209,57 @@ void SensorsList::writeConfig()
     get/set class, names e description, object name of sensor device
  ***************************************************************************/
 
-void SensorsList::setClass( Sensor::SensorClass newClass )
+void SensorDev::setClass( Sensor::SensorClass newClass )
 {
     sensorClass = newClass;
 }
 
-Sensor::SensorClass SensorsList::getClass()
+Sensor::SensorClass SensorDev::getClass()
 {
     return sensorClass;
 }
 
-void SensorsList::setShortName( const QString &name )
+void SensorDev::setShortName( const QString &name )
 {
     shortName = name;
 }
 
-QString SensorsList::getShortName()
+QString SensorDev::getShortName()
 {
     return shortName;
 }
     
-void SensorsList::setLongName( const QString &name )
+void SensorDev::setLongName( const QString &name )
 {
     longName = name;
 }
 
-QString SensorsList::getLongName()
+QString SensorDev::getLongName()
 {
     return longName;
 }
 
-void SensorsList::setSubName( const QString &name )
+void SensorDev::setSubName( const QString &name )
 {
     subName = name;
 }
 
-QString SensorsList::getSubName()
+QString SensorDev::getSubName()
 {
     return subName;
 }
 
-void SensorsList::setDescription( const QString &desc )
+void SensorDev::setDescription( const QString &desc )
 {
     description = desc;
 }
 
-const QString &SensorsList::getDescription()
+const QString &SensorDev::getDescription()
 {
     return description;
 }
 
-void SensorsList::setObjectName( const QString &name )
+void SensorDev::setObjectName( const QString &name )
 {
     QObject::setObjectName( name );
     
@@ -273,17 +271,17 @@ void SensorsList::setObjectName( const QString &name )
     global timer update
  ***************************************************************************/
 
-void SensorsList::globalTimerUpdate ( int updateIntervalIn, int updateIntervalTimerIn )
+void SensorDev::globalTimerUpdate ( int updateIntervalIn, int updateIntervalTimerIn )
 {
     int oldTimerInterval;
 
     Q_UNUSED ( updateIntervalIn );
     
-//    qDebug() << "\033[91m" << "qDebug(): SensorsList::globalTimerUpdate()" << objectName() << updateIntervalIn << updateIntervalTimerIn <<  "\033[0m";
+//    qDebug() << "\033[91m" << "qDebug(): SensorDev::globalTimerUpdate()" << objectName() << updateIntervalIn << updateIntervalTimerIn <<  "\033[0m";
 
     if ( !withGlobalTimerUpdate && timerUpdateInterval > 0 )
     {
-//        qDebug() << "\033[91m" << "qDebug(): SensorsList::globalTimerUpdate()" << "start" << timerUpdateInterval << "\033[0m";
+//        qDebug() << "\033[91m" << "qDebug(): SensorDev::globalTimerUpdate()" << "start" << timerUpdateInterval << "\033[0m";
 
         withGlobalTimerUpdate = true;
 
@@ -293,18 +291,18 @@ void SensorsList::globalTimerUpdate ( int updateIntervalIn, int updateIntervalTi
 
         if ( oldTimerInterval > 0 && timerUpdateInterval <= 0 )
         {
-//            qDebug() << "\033[91m" << "qDebug(): SensorsList::globalTimerUpdate()" << "updateSensors start" << withGlobalTimerUpdate <<  "\033[0m";
+//            qDebug() << "\033[91m" << "qDebug(): SensorDev::globalTimerUpdate()" << "updateSensors start" << withGlobalTimerUpdate <<  "\033[0m";
 
             updateSensors ( false );
 
             timerUpdateInterval = sensorUpdateInterval;
 
-//            qDebug() << "\033[91m" << "qDebug(): SensorsList::globalTimerUpdate()" << "updateSensors end" << withGlobalTimerUpdate << "\033[0m";
+//            qDebug() << "\033[91m" << "qDebug(): SensorDev::globalTimerUpdate()" << "updateSensors end" << withGlobalTimerUpdate << "\033[0m";
         }
         else
             setWithGlobalTimerUpdate( false );
       
-//        qDebug() << "\033[91m" << "qDebug(): SensorsList::globalTimerUpdate()" << "end" << timerUpdateInterval << "\033[0m";
+//        qDebug() << "\033[91m" << "qDebug(): SensorDev::globalTimerUpdate()" << "end" << timerUpdateInterval << "\033[0m";
 
     } // if ( !withGlobalTimerUpdate && timerUpdateInterval > 0 )
 } // void globalTimerUpdate ( int updateIntervalIn, int updateIntervalTimerIn )
@@ -313,7 +311,7 @@ void SensorsList::globalTimerUpdate ( int updateIntervalIn, int updateIntervalTi
     set global timer update active state
  ***************************************************************************/
 
-void SensorsList::setWithGlobalTimerUpdate ( bool withGlobalTimerUpdateIn )
+void SensorDev::setWithGlobalTimerUpdate ( bool withGlobalTimerUpdateIn )
 {
     withGlobalTimerUpdate = withGlobalTimerUpdateIn;
 }
@@ -322,24 +320,24 @@ void SensorsList::setWithGlobalTimerUpdate ( bool withGlobalTimerUpdateIn )
 // Protected methods
 //****************************************************************************
 
-void SensorsList::timerEvent( QTimerEvent * )
+void SensorDev::timerEvent( QTimerEvent * )
 {
-//   qDebug() << "\033[91m" << "qDebug(): SensorsList::timerEvent" << idTimer << "\033[0m";
+//   qDebug() << "\033[91m" << "qDebug(): SensorDev::timerEvent" << idTimer << "\033[0m";
    
     updateSensors ( false );
  
-//   qDebug() << "\033[91m" << "qDebug(): SensorsList::timerEvent" << idTimer << "post" << "\033[0m";
+//   qDebug() << "\033[91m" << "qDebug(): SensorDev::timerEvent" << idTimer << "post" << "\033[0m";
 }
 
 //***************
 
-void SensorsList::childEvent ( QChildEvent *e )
+void SensorDev::childEvent ( QChildEvent *e )
 {   
-//   qDebug() << "\033[91m" << "qDebug(): SensorsList::childEvent()" << "\033[0m";
+//   qDebug() << "\033[91m" << "qDebug(): SensorDev::childEvent()" << "\033[0m";
    
  if(e->added()) {
     
-//      qDebug() << "\033[91m" << "qDebug(): SensorsList::childEvent()" << "e->added()" <<"\033[0m";
+//      qDebug() << "\033[91m" << "qDebug(): SensorDev::childEvent()" << "e->added()" <<"\033[0m";
 
     connect((Sensor *)e->child(),SIGNAL(valueChanged()) ,this,SLOT(slotValueChanged()));
  }
@@ -349,7 +347,7 @@ void SensorsList::childEvent ( QChildEvent *e )
 // Protected Q_SLOTS
 //****************************************************************************
 
-void SensorsList::slotValueChanged()
+void SensorDev::slotValueChanged()
 {
     Q_EMIT valueChanged( (Sensor *)sender() );
 }

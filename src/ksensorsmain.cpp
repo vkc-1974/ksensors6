@@ -34,7 +34,7 @@
 #include "qlchart.h"
 
 
-ksensorsMain::ksensorsMain(QObject *parent, const QString &name): QObject(/* parent,name */)
+KsensorsMain::KsensorsMain(QObject *parent, const QString &name): QObject(/* parent,name */)
 {
     Q_UNUSED(parent);
     Q_UNUSED(name);
@@ -54,14 +54,14 @@ ksensorsMain::ksensorsMain(QObject *parent, const QString &name): QObject(/* par
     updateInterval = 2000;
     updateIntervalTimer = 500;
 
-    sensorDGList= new sensorDevsGroups;
-    sensorDGList->setMonitorized( true );
+    sensorDevsList= new SensorDevsList ( this );
+    sensorDevsList->setMonitorized( true );
 
     setMeterSizeList();
 //    init();
 }
 
-ksensorsMain::~ksensorsMain()
+KsensorsMain::~KsensorsMain()
 {
     saveConfig ( false );
 
@@ -78,14 +78,14 @@ ksensorsMain::~ksensorsMain()
  qmContext->deleteLater();
  qmContext = nullptr;
 
- if(sensorDGList) delete sensorDGList;
+ if(sensorDevsList) delete sensorDevsList;
 }
 
 /***************************************************************************
     initialize
  ***************************************************************************/
 
-void ksensorsMain::init()
+void KsensorsMain::init()
 {
     QList<QString> gaugeSizeList;
     QList<QString> chartWidthList;
@@ -108,9 +108,13 @@ void ksensorsMain::init()
         testChart *wcChart = new testChart();
         wcChart->show();
     }
+    
+/* warning, it would be better not to have the global timer active without any sensor enabled,
+   since the sensor lists are monitored by default, the timer is activated) */
+    idTimer = startTimer( updateIntervalTimer );
 }
 
-void ksensorsMain::createMenu ( QMenu *&qmMenu, QAction *&qaMinRest )
+void KsensorsMain::createMenu ( QMenu *&qmMenu, QAction *&qaMinRest )
 {
   const KAboutData kadAboutData = KAboutData::applicationData();
   
@@ -130,9 +134,22 @@ void ksensorsMain::createMenu ( QMenu *&qmMenu, QAction *&qaMinRest )
   qmMenu->addAction( QIcon::fromTheme( qsFL1( "exit" ) ), i18n("&Exit"), this, SLOT(close() ));
 }
 
-void ksensorsMain::saveConfig ( bool enabSync )
+/***************************************************************************
+    update value
+ ***************************************************************************/
+
+void KsensorsMain::updateValue( const QString & name )
 {
-    qDebug() << "\033[91m" << "qDebug(): ksensorsMain::saveConfig enabSync" << enabSync <<"\033[0m";  
+    if ( gaugePanelsWindow )
+        gaugePanelsWindow->updateValue ( name );
+
+    if ( chartPanelsWindow )
+        chartPanelsWindow->updateValue ( name );
+}
+
+void KsensorsMain::saveConfig ( bool enabSync )
+{
+//    qDebug() << "\033[91m" << "qDebug(): ksensorsMain::saveConfig enabSync" << enabSync <<"\033[0m";  
 
 /* warning , this part needs to be completely revised.
 ** in general the panels window should directly do all the necessary operations. */
@@ -166,7 +183,7 @@ void ksensorsMain::saveConfig ( bool enabSync )
     update sensors config
  ***************************************************************************/
 
-void ksensorsMain::updateConfig ( Updates updatesType, struct T_UpdateData &updateData )
+void KsensorsMain::updateConfig ( Updates updatesType, struct T_UpdateData &updateData )
 {
     int iMaxCommDiv, iMin, iMax;
 
@@ -179,7 +196,7 @@ void ksensorsMain::updateConfig ( Updates updatesType, struct T_UpdateData &upda
     updateSensorsData.init();
     updateSensorsData.withChange = updateData.withChange;
 
-    if ( ! ( updatesType & ksensorsMain::Initialize ) )
+    if ( ! ( updatesType & KsensorsMain::Initialize ) )
     {
         if ( !updateData.sensorName.isEmpty() && updateData.sensorName != qsFL1( "General" ) )
             updateSensorsData.sensorName = updateData.sensorName;
@@ -204,7 +221,7 @@ void ksensorsMain::updateConfig ( Updates updatesType, struct T_UpdateData &upda
 
 } // void updateConfig ( Updates updatesType, struct T_UpdateData &updateData )
 
-void ksensorsMain::updateSensorsConfig ( Updates updatesType, struct T_UpdateData &updateData )
+void KsensorsMain::updateSensorsConfig ( Updates updatesType, struct T_UpdateData &updateData )
 {
     QString sensorDevName, sensorName;
     QString qsSensorShowType;
@@ -212,18 +229,18 @@ void ksensorsMain::updateSensorsConfig ( Updates updatesType, struct T_UpdateDat
 
     const QObjectList *chips;
 
-    chips = sensorDGList->getSensorsChips();
+    chips = sensorDevsList->getSensorsChips();
 
     sensorName = sensorDevName = updateData.sensorName;
 
-    if ( updatesType & ksensorsMain::UpdateSensorsList)
-        sensorDGList->sensorsList.clear();
+    if ( updatesType & KsensorsMain::UpdateSensorsList)
+        sensorDevsList->qmmSensorDevsList.clear();
 
     if( chips )
     {
         for ( QObjectList::ConstIterator it = chips->begin(); it != chips->end(); ++it )
         {
-            SensorsList *chip = ( SensorsList * )( *it );
+            SensorDev *chip = ( SensorDev * )( *it );
 
             if( chip )
             {
@@ -231,19 +248,17 @@ void ksensorsMain::updateSensorsConfig ( Updates updatesType, struct T_UpdateDat
                 {
                     sensorName.clear();
 
-                    if ( updatesType & ksensorsMain::UpdateSensorsList )
-                        sensorDGList->sensorsList.insert ( QString::number ( chip->getClass() ) + qsFL1( "_" ) + chip->getLongName(), chip) ;
+                    if ( updatesType & KsensorsMain::UpdateSensorsList )
+                        sensorDevsList->qmmSensorDevsList.insert ( QString::number ( chip->getClass() ) + qsFL1( "_" ) + chip->getLongName(), chip) ;
 
-                    if ( updatesType & ksensorsMain::ReadConfig )
-                    {
+                    if ( updatesType & KsensorsMain::ReadConfig )
                         chip->readConfig();
-                        chip->updateSensors( true );
-                    }
 
-                    if ( updatesType & ksensorsMain::UpdateIntervalList )
+
+                    if ( updatesType & KsensorsMain::UpdateIntervalList )
                         updateData.updateIntervalList.append ( chip->getSensorUpdateInterval( false ) );
 
-                    if ( updatesType & ksensorsMain::GlobalTimer )
+                    if ( updatesType & KsensorsMain::GlobalTimer )
                     {
                         if ( chip->getMonitorized() )
                         {
@@ -265,7 +280,7 @@ void ksensorsMain::updateSensorsConfig ( Updates updatesType, struct T_UpdateDat
 
                         if ( sensor )
                         {
-                            if ( sensorName.isEmpty() || ( sensor->getLongName() ==  sensorName ) )
+                            if ( sensorName.isEmpty() || ( sensor->getLongName() == sensorName ) )
                             {
 //                              setGroupConf ( sensor->objectName() );
                                 setSensorDevGroupConf ( sensor->getShortName(), sensor->getLongName(), sensor->getSubName() );
@@ -279,10 +294,8 @@ void ksensorsMain::updateSensorsConfig ( Updates updatesType, struct T_UpdateDat
                                     sensorMeterTypes = (MeterTypes)( sensorMeterTypes | MeterTypes::Chart );
 
 
-                                if ( updatesType & ksensorsMain::ReadConfig )
+                                if ( updatesType & KsensorsMain::ReadConfig )
                                 {
-                                    Q_EMIT sensor->panelDockConfigChanged();
-
                                     if ( gaugePanelsWindow )
                                         gaugePanelsWindow->updateWidget( sensor->getLongName(), updateData.withChange );
                                     else
@@ -299,6 +312,8 @@ void ksensorsMain::updateSensorsConfig ( Updates updatesType, struct T_UpdateDat
                                             createShowWidget( updatesType );
                                     }
 
+                                    Q_EMIT sensor->panelDockConfigChanged();
+
 
                                     if ( sensor->getMonitorize() )
                                     {
@@ -311,6 +326,14 @@ void ksensorsMain::updateSensorsConfig ( Updates updatesType, struct T_UpdateDat
                         else
                             std::abort();
                     } // for ( QObjectList::ConstIterator itList = list->begin(); itList != list->end(); ++itList )
+
+
+                    if ( sensorDevName.isEmpty() || ( chip->getLongName() == sensorDevName ) )
+                    {
+                        if ( updatesType & KsensorsMain::ReadConfig )
+                            chip->updateSensors( true );
+                    }
+
                 } // if( list )
             } // if( chip )
             else
@@ -319,10 +342,10 @@ void ksensorsMain::updateSensorsConfig ( Updates updatesType, struct T_UpdateDat
     } // if( chips )
 
 
-    if ( updatesType & ksensorsMain::Initialize &&  !( gaugePanelsWindow || chartPanelsWindow ) )    
+    if ( updatesType & KsensorsMain::Initialize &&  !( gaugePanelsWindow || chartPanelsWindow ) )    
         createShowWidget ( updatesType );
     
-    if ( updatesType & ksensorsMain::ReadConfig && updateData.sensorName.isEmpty() )
+    if ( updatesType & KsensorsMain::ReadConfig && updateData.sensorName.isEmpty() )
     {
         if ( gaugePanelsWindow )
             gaugePanelsWindow->updateWidget( qsFL1( "" ), false );
@@ -333,16 +356,16 @@ void ksensorsMain::updateSensorsConfig ( Updates updatesType, struct T_UpdateDat
 
 } // void updateSensorsStatus ( Updates updatesType, struct T_UpdateData &updateData )
 
-void ksensorsMain::createDockWidgets()
+void KsensorsMain::createDockWidgets()
 {
-  const QObjectList *chips= sensorDGList->getSensorsChips();
+  const QObjectList *chips= sensorDevsList->getSensorsChips();
 
  countSensors= 0;
  if(chips)
  {
     for ( QObjectList::ConstIterator it = chips->begin(); it != chips->end(); ++it )       
     {
-      SensorsList *chip = (SensorsList *)(*it);
+      SensorDev *chip = (SensorDev *)(*it);
        
       if ( chip )
       {
@@ -376,17 +399,17 @@ void ksensorsMain::createDockWidgets()
  if(countSensors==0) createDockSensor( nullptr );
 }
 
-void ksensorsMain::createAlarmControl()
+void KsensorsMain::createAlarmControl()
 {
- sensorsAlarm= new LMSensorsAlarms(sensorDGList);
+ sensorsAlarm= new LMSensorsAlarms( sensorDevsList );
 }
 
 
-void ksensorsMain::minimizeRestoreWidget()
+void KsensorsMain::minimizeRestoreWidget()
 {
     Updates updatesType;
     
-    updatesType = ksensorsMain::Default;
+    updatesType = KsensorsMain::Default;
     
     if ( gaugePanelsWindow || chartPanelsWindow )
     {
@@ -408,7 +431,7 @@ void ksensorsMain::minimizeRestoreWidget()
     updateMenu ( gaugePanelsWindow, chartPanelsWindow );
 }
 
-void ksensorsMain::updateMenu ( bool withGauge, bool withChart )
+void KsensorsMain::updateMenu ( bool withGauge, bool withChart )
 {
   QString qsActionText;
   
@@ -440,7 +463,7 @@ void ksensorsMain::updateMenu ( bool withGauge, bool withChart )
  } // else (noDock && !sensorsWidget)
 }
 
-void ksensorsMain::createShowWidget ( Updates updatesType )
+void KsensorsMain::createShowWidget ( Updates updatesType )
 {
     int desktop;
 
@@ -449,7 +472,7 @@ void ksensorsMain::createShowWidget ( Updates updatesType )
     setGroupConf ( qsFL1( "General" ) );
 
 // warning, noDock is tested
-    if ( !( updatesType & ksensorsMain::Initialize ) || getEntryConf ( qsFL1( "showWidget" ), true, ksensorsSetting::AutoDefault ) )
+    if ( !( updatesType & KsensorsMain::Initialize ) || getEntryConf ( qsFL1( "showWidget" ), true, ksensorsSetting::AutoDefault ) )
     {
 
 //    Updates updatesType;
@@ -524,7 +547,7 @@ void ksensorsMain::createShowWidget ( Updates updatesType )
     } // if ( !( updatesType & ksensorsMain::Initialize ) || getEntryConf ( qsFL1( "showWidget" ), false, ksensorsSetting::AutoDefault ) )
 }
 
-void ksensorsMain::createConfigWidget()
+void KsensorsMain::createConfigWidget()
 {
  if(!sensorsCfg) {
    sensorsCfg= new KSensorsCfg( this );
@@ -533,7 +556,7 @@ void ksensorsMain::createConfigWidget()
  sensorsCfg->show();
 }
 
-void ksensorsMain::close()
+void KsensorsMain::close()
 {
 //  QCoreApplication::quit();
   
@@ -542,7 +565,7 @@ void ksensorsMain::close()
 //  delete this;
 }
 
-void ksensorsMain::mouseEventReceived(QMouseEvent *e)
+void KsensorsMain::mouseEventReceived(QMouseEvent *e)
 {
  if(e->type()==QEvent::MouseButtonRelease) {
    if( e->button()==Qt::LeftButton  ) minimizeRestoreWidget();
@@ -557,7 +580,7 @@ void ksensorsMain::mouseEventReceived(QMouseEvent *e)
  }
 }
 
-void ksensorsMain::createDockSensor(Sensor *sensor)
+void KsensorsMain::createDockSensor(Sensor *sensor)
 {
   if(countSensors==0) {
     const QObjectList *list= &children();
@@ -587,13 +610,13 @@ void ksensorsMain::createDockSensor(Sensor *sensor)
   if ( !name.isEmpty() ) countSensors++;
 }
 
-void ksensorsMain::deleteDockSensor(LMSensorDockPanel *sensor)
+void KsensorsMain::deleteDockSensor(LMSensorDockPanel *sensor)
 {
  delete sensor;
  if(--countSensors==0) createDockSensor( nullptr );
 }
 
-void ksensorsMain::updateSensorsPanelsDocks( const QString &name, bool withChange )
+void KsensorsMain::updateSensorsPanelsDocks( const QString &name, bool withChange )
 {
     Updates updatesType;
     
@@ -602,7 +625,7 @@ void ksensorsMain::updateSensorsPanelsDocks( const QString &name, bool withChang
     if( !name.isEmpty() && name != qsFL1( "General" ) && name != qsFL1( "_init_" ) )
     {
 
- Sensor *sensor= sensorDGList->getSensor(name);
+ Sensor *sensor= sensorDevsList->getSensor(name);
 
 //if((bool)sensor && sensor->getType()==LMSensor::lmTemp) {
 //  setGroupConf ( name );
@@ -634,10 +657,10 @@ void ksensorsMain::updateSensorsPanelsDocks( const QString &name, bool withChang
         updateConfig ( updatesType, updateData ); */
 
 
-        updatesType = ksensorsMain::Default;
+        updatesType = KsensorsMain::Default;
         if ( name == qsFL1( "_init_" ) )
-            updatesType |= ksensorsMain::Initialize | ksensorsMain::UpdateSensorsList;
-        updatesType |= ksensorsMain::ReadConfig | ksensorsMain::UpdateIntervalList;
+            updatesType |= KsensorsMain::Initialize | KsensorsMain::UpdateSensorsList;
+        updatesType |= KsensorsMain::ReadConfig | KsensorsMain::UpdateIntervalList;
 /*        if ( name == qsFL1( "General" ) )
             updatesType |= ksensorsMain::UpdateMeterSizeList; */
 
@@ -651,7 +674,7 @@ void ksensorsMain::updateSensorsPanelsDocks( const QString &name, bool withChang
         // in CFG se apply in tab sensors, imposta l'intervallo di default senza le righe qui sotto
         // se apply in tab preference (interval), imposta correttamente
         // l'update config iniziale forse non serve più con le righe qui sotto
-        updatesType = ksensorsMain::Default | ksensorsMain::UpdateIntervalList;
+        updatesType = KsensorsMain::Default | KsensorsMain::UpdateIntervalList;
     
         updateData.init();
         updateData.withChange = withChange;
@@ -666,17 +689,15 @@ void ksensorsMain::updateSensorsPanelsDocks( const QString &name, bool withChang
         {
             killTimer ( idTimer );
             idTimer = 0;
-        }
 
-        
-        
-        if ( !idTimer )
-            idTimer = startTimer( updateIntervalTimer );
+            if ( !idTimer )
+                idTimer = startTimer( updateIntervalTimer );
+        }
 
     } // else ( !name.isEmpty() )
 }
 
-void ksensorsMain::showAbout()
+void KsensorsMain::showAbout()
 {  
   KAboutApplicationDialog *dialog;
   
@@ -691,7 +712,7 @@ void ksensorsMain::showAbout()
     add meter size
  ***************************************************************************/
 
-void ksensorsMain::setMeterSizeList()
+void KsensorsMain::setMeterSizeList()
 {
     int iMaxCommDiv, iMin, iMax;
 
@@ -760,39 +781,12 @@ void ksensorsMain::setMeterSizeList()
 } // void setMeterSizeList()
 
 /***************************************************************************
-    calculate the maximum commm divisor
- ***************************************************************************/
-
-void ksensorsMain::maxCommonDivisor ( QList<int> &qlISize, int &iMaxCommDiv, int &iMin, int &iMax )
-{
-    int iCurr;
-
-    iMaxCommDiv = iMin = iMax = 0;
-
-    if ( ! qlISize.empty() )
-    {
-        iMin = *std::min_element( qlISize.begin(), qlISize.end() );
-        iMax = *std::max_element( qlISize.begin(), qlISize.end() );
-    }
-
-    for( iCurr = iMin; iCurr >= 1; iCurr-- )
-    {
-        if (std::all_of( qlISize.cbegin(), qlISize.cend(), [iCurr]( int intItem ){ return intItem % iCurr == 0; } ) )
-        {
-            iMaxCommDiv = iCurr;
-
-            break;
-        }
-    }
-}
-
-/***************************************************************************
     general timer event
  ***************************************************************************/
 
-void ksensorsMain::timerEvent( QTimerEvent * )
-{   
+void KsensorsMain::timerEvent( QTimerEvent * )
+{
     struct T_UpdateData updateData;
-  
-    updateSensorsConfig ( ksensorsMain::GlobalTimer, updateData );
+
+    updateSensorsConfig ( KsensorsMain::GlobalTimer, updateData );
 }

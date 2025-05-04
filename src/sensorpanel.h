@@ -35,8 +35,15 @@ class SensorPanel : public Panel  {
    Q_OBJECT
 public: 
 
-	SensorPanel(Sensor *newSensor, PanelsWindow *panelsWindowIn, const QString &name = QString() );
-	~SensorPanel();
+    SensorPanel( PanelsWindow *panelsWindowIn, Sensor *newSensor, const QString &name = QString() );
+    ~SensorPanel();
+
+    void updateValue();
+
+    static QColor color1;
+    static QColor color2;
+    static QColor color3;
+    static QColor color4;
 
 public Q_SLOTS:
 

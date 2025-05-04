@@ -33,7 +33,7 @@
 #include "hdsensorslist.h"
 
 
-HDSensorsList::HDSensorsList( QObject *parent, const QString &name ): SensorsList( parent, name )
+HDSensorsList::HDSensorsList( SensorDevsList *sensorDevsList, const QString &name ): SensorDev( sensorDevsList, name )
 {
  process = nullptr;
 
@@ -66,7 +66,7 @@ HDSensorsList::HDSensorsList( QObject *parent, const QString &name ): SensorsLis
         valData.val = value;
         valData.scale = Sensor::dgCelsius;
        
-       Sensor *sensor= new Sensor(this);
+       Sensor *sensor= new Sensor( this );
        sensor->setType(Sensor::lmTemp);
        sensor->setObjectName(*it);
        sensor->setSubName ( str );

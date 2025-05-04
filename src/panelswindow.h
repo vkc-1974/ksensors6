@@ -26,13 +26,13 @@
 
 #include "general.h"
 #include "ksensorsmain.h"
-#include "sensordevsgroups.h"
+#include "sensordevslist.h"
 #include "sensorpanel.h"
 #include "syssensorslist.h"
 #include "ksensorssetting.h"
 
 
-class ksensorsMain;
+class KsensorsMain;
 
 /**
   *@original author Miguel Novas
@@ -42,10 +42,11 @@ class PanelsWindow : public QWidget, public ksensorsSetting
 {
    Q_OBJECT
 public:  
-    PanelsWindow ( ksensorsMain *kmMainIn, MeterTypes meterTypeIns, QWidget *parent = nullptr, const QString &name = QString() );
+    PanelsWindow ( KsensorsMain *ksensorsMainIn, MeterTypes meterTypeIns, QWidget *parent = nullptr, const QString &name = QString() );
     ~PanelsWindow();
 
     void updateWidget( const QString &name, bool withChange );
+    void updateValue( const QString & name );
         
     void saveGeometry();
 
@@ -70,7 +71,7 @@ Q_SIGNALS:
    void rightMouseClicked(QMouseEvent *);
 
 private:
-    ksensorsMain *kmMain;
+    KsensorsMain *ksensorsMain;
 
     MeterTypes meterTypes;
 
@@ -86,6 +87,7 @@ private:
   QPixmap qpmBackGround;
   QPalette qpPanelWindow;
 
+  void updatePanels( bool enabForce );
   void updateMessLabel( bool enabView );
 
   void loadPalette(Panel *panel = nullptr);
@@ -99,7 +101,6 @@ private:
   void findUnusedPosition(int *px,int *py);
   void startDragChild(QMouseEvent *m, QWidget *w);
   void endDragChild();
-  void updatePanels( bool enabForce );
   void loadGeneralOptions( bool enabForce );
 
 private Q_SLOTS:

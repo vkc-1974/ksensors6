@@ -30,8 +30,7 @@
 // Public methods
 //****************************************************************************
 
-LMSensorsChip::LMSensorsChip(const sensors_chip_name *chip, QObject *parent,  const QString &name)
-                                  : SensorsList(parent,name)
+LMSensorsChip::LMSensorsChip( SensorDevsList *sensorDevsList, const sensors_chip_name *chip, const QString &name ) : SensorDev( sensorDevsList, name )
 {
     chip_name = chip;
     

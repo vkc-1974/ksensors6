@@ -42,9 +42,9 @@
 #include "sensorscfg.h"
 
 
-// sensorsCfg::sensorsCfg ( QFrame *page, SensorsList *lsensors,QWidget *parent, const char *name) : sensorsCfgDesign ( lsensors, parent,name /* ,Qt::WDestructiveClose */)
+// sensorsCfg::sensorsCfg ( QFrame *page, SensorDev *lsensors,QWidget *parent, const char *name) : sensorsCfgDesign ( lsensors, parent,name /* ,Qt::WDestructiveClose */)
 
-sensorsCfg::sensorsCfg ( KPageDialog *kpdKSensorsCfgIn, ksensorsMain *kmMainIn, SensorsList *sensorsListIn, const QString &name ) : sensorsCfgDesign ( sensorsListIn, kpdKSensorsCfgIn, name /*, Qt::WDestructiveClose */ )
+sensorsCfg::sensorsCfg ( KPageDialog *kpdKSensorsCfgIn, KsensorsMain *ksensorsMainIn, SensorDev *sensorsListIn, const QString &name ) : sensorsCfgDesign ( sensorsListIn, kpdKSensorsCfgIn, name /*, Qt::WDestructiveClose */ )
 {
     QFrame *page;
     QVBoxLayout *lay;
@@ -55,7 +55,7 @@ sensorsCfg::sensorsCfg ( KPageDialog *kpdKSensorsCfgIn, ksensorsMain *kmMainIn, 
     disabSetHeader = false;
 
     kpdKSensorsCfg = kpdKSensorsCfgIn;
-    kmMain = kmMainIn;
+    ksensorsMain = ksensorsMainIn;
     sensorsList = sensorsListIn;
 
  curSensor = nullptr ;
@@ -167,11 +167,11 @@ void sensorsCfg::readSensorInfo(int index)
 
  if(!curSensor) return;
 
- if( oldSensor == nullptr || curSensor->getType()!=oldSensor->getType() || curSensor->getClass()!=oldSensor->getClass() )
+ if( oldSensor == nullptr || curSensor->getType()!=oldSensor->getType() || curSensor->getSensorDev()->getClass()!=oldSensor->getSensorDev()->getClass() )
    switch(curSensor->getType()) {
      case LMSensor::lmTemp   : GroupBoxDes->setTitle(i18n("Temperature"));
                                pixmapSensor->setPixmap( QPixmap( findIcon(
-                                                                  curSensor->getClass()==Sensor::lmSensor ?
+                                                                  curSensor->getSensorDev()->getClass()==Sensor::lmSensor ?
                                                                   "thermometer.png":"harddisk.png"
                                                                 ) ) );
                                break;
@@ -194,16 +194,16 @@ void sensorsCfg::readSensorInfo(int index)
     {
         qsHeader = kpwiKSensorsCfg->header();
 
-        if ( curSensor->getClass() == Sensor::lmSensor )
+        if ( curSensor->getSensorDev()->getClass() == Sensor::lmSensor )
         {
           qsHeader = i18n( "Sensors ") + qsFL1( " " ) +  curSensor->getLongName() /* + "." + curSensor->getDescription() */ ;
           qsHeader.append( qsFL1( " (" ) + sensorsList->getSubName() + qsFL1( ")" ) );
         }
-        else if ( curSensor->getClass() == Sensor::hdSensor )
+        else if ( curSensor->getSensorDev()->getClass() == Sensor::hdSensor )
         {
             qsHeader = i18n( "Hard Disks" ) + qsFL1( " " ) + curSensor->getLongName() + qsFL1( " " ) + curSensor->getDescription();
         }
-        else if ( curSensor->getClass() == Sensor::sysSensor )
+        else if ( curSensor->getSensorDev()->getClass() == Sensor::sysSensor )
         {
             qsHeader = i18n( "System Information" ) + qsFL1( " " ) + curSensor->getDescription();
         }
@@ -345,7 +345,7 @@ void sensorsCfg::applySensorChanges()
                 applySensorAlarmConfig(sensor);
 
                 sensor->writeConfig();
-                kmMain->updateSensorsPanelsDocks ( sensor->getLongName(), false );
+                ksensorsMain->updateSensorsPanelsDocks ( sensor->getLongName(), false );
             }
             else
                 break;
@@ -356,7 +356,7 @@ void sensorsCfg::applySensorChanges()
         applySensorAlarmConfig(curSensor);
 
         curSensor->writeConfig();
-        kmMain->updateSensorsPanelsDocks ( curSensor->getLongName(), withChange );
+        ksensorsMain->updateSensorsPanelsDocks ( curSensor->getLongName(), withChange );
     }
 
  // This line must always be at the end of the method
@@ -399,7 +399,7 @@ void sensorsCfg::applyPreferencesChanges()
         sensorsList->setTempScale(scale);
     }
 
-/* warning, the time intervals are then realigned by the function SensorsList::readConfig(),
+/* warning, the time intervals are then realigned by the function SensorDev::readConfig(),
    they should already be aligned at this point */
     sensorsList->setConfUpdateInterval( SpinUpdateTime->value() );
     sensorsList->setSensorUpdateInterval ( getSettingUpdateInterval ( qsFL1( "UpdateInterval" ), -1.0, Type::AutoDefault ) );
@@ -407,7 +407,7 @@ void sensorsCfg::applyPreferencesChanges()
     sensorsList->writeConfig();
     setSensorDevGroupConf ( sensorsList->getShortName(), sensorsList->getLongName(), sensorsList->getSubName() );
 
-    kmMain->updateSensorsPanelsDocks ( sensorsList->getLongName(), false );
+    ksensorsMain->updateSensorsPanelsDocks ( sensorsList->getLongName(), false );
 }
 
 

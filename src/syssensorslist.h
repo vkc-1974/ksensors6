@@ -17,18 +17,14 @@
 #ifndef SYSSENSORSLIST_H
 #define SYSSENSORSLIST_H
 
-#include <sensorslist.h>
+#include <sensordev.h>
 
-/**
-  *@original author Miguel Novas
-  */
-
-class SYSSensorsList : public SensorsList
+class SYSSensorsList : public SensorDev
 {
 Q_OBJECT
 public:
 
-  SYSSensorsList(QObject *parent, const QString &name );
+  SYSSensorsList( SensorDevsList *sensorDevsList, const QString &name );
   ~SYSSensorsList();
 
 public Q_SLOTS:

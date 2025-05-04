@@ -20,11 +20,12 @@
 #include <qdebug.h>
 
 #include "general.h"
-#include "sensorslist.h"
+#include "sensordevslist.h"
+#include "sensordev.h"
 #include "sensor.h"
 
 
-Sensor::Sensor(SensorsList *parent, const QString &name): QObject( /* parent */ /* ,name */)
+Sensor::Sensor( SensorDev *parent, const QString &name): QObject( /* parent */ /* ,name */ )
 {
   setObjectName ( name );
   
@@ -44,11 +45,6 @@ Sensor::Sensor(SensorsList *parent, const QString &name): QObject( /* parent */ 
 
 
 Sensor::~Sensor(){
-}
-
-Sensor::SensorClass Sensor::getClass()
-{
-return ((SensorsList *)parent())->getClass();
 }
 
 /***************************************************************************
@@ -105,7 +101,7 @@ void Sensor::setObjectName( const QString &name )
 
 struct Sensor::stValMask Sensor::getPrintMask(bool addSufix)
 {        
-    return getSensorPrintMask(type, addSufix, ((SensorsList*)parent())->getTempScale() );
+    return getSensorPrintMask(type, addSufix, ((SensorDev*)parent())->getTempScale() );
 }
 
 struct Sensor::stValMask Sensor::getSensorPrintMask(int sensorType, bool addSufix, TempScale temp)
@@ -197,25 +193,28 @@ void Sensor::setMultiplicator(double value)
 }
 
 void Sensor::setValue ( struct T_ValData &valData )
-{
- valData.val= toCelsius( valData.val, valData.scale );
- if ( valData.adjust ) valData.val = adjustValue( valData.val );
- 
- if (valSensors.val != valData.val || valSensors.val1 != valData.val1 || valSensors.val2 != valData.val2 
-   || valSensors.val3 != valData.val3 || valSensors.val4 != valData.val4  || valData.enabUpdate ) 
- {
-   valPrevious= valSensors.val;
-   valSensors.val = valData.val;
-   valSensors.val1 = valData.val1;
-   valSensors.val2 = valData.val2;
-   valSensors.val3 = valData.val3;
-   valSensors.val4 = valData.val4;
-   
-   Q_EMIT valueChanged( /* celsiusTo(val), val1, val2, val3, val4 */ );
- }
+{  
+    valData.val= toCelsius( valData.val, valData.scale );
+    if ( valData.adjust ) valData.val = adjustValue( valData.val );
+
+    valSensors.valueChanged = valSensors.val != valData.val || valSensors.val1 != valData.val1 || valSensors.val2 != valData.val2 || valSensors.val3 != valData.val3 || valSensors.val4 != valData.val4  || valData.enabUpdate;
+
+    valPrevious = valSensors.val;
+    valSensors.val = valData.val;
+    valSensors.val1 = valData.val1;
+    valSensors.val2 = valData.val2;
+    valSensors.val3 = valData.val3;
+    valSensors.val4 = valData.val4;
+
+// qDebug() << "\033[91m" << "qDebug(): " << QDateTime::currentDateTime() << " Sensor::setValue()" << "name " << getLongName() << "\033[0m";
+    
+    ((SensorDev*)parent())->getSensorDevsList()->getKsensorsMain()->updateValue ( getLongName() );
+    
+    if ( valSensors.valueChanged ) 
+    {   
+        Q_EMIT valueChanged();
+    }
 }
-
-
 
 void Sensor::writeConfig()
 {
@@ -243,13 +242,13 @@ void Sensor::readConfig()
     valIdeal = getEntryConf ( qsFL1 ( "valueIdeal" ), valIdeal, ksensorsSetting::Default );
     setMonitorized ( getEntryConf ( qsFL1 ( "monitorize" ), monitorize, ksensorsSetting::Default ) );
     
-    qDebug() << "\033[91m" << "qDebug(): Sensor::readConfig " << objectName() << " valMax " << valMax <<"\033[0m";  
+//    qDebug() << "\033[91m" << "qDebug(): Sensor::readConfig " << objectName() << " valMax " << valMax <<"\033[0m";  
 }
 
 double Sensor::toCelsius(double val, TempScale scale)
 {
   if(type!=lmTemp) return val;
-  switch( scale == dgDefault ? getTempScale(): scale ) {
+  switch( scale == dgDefault ? getSensorDev()->getTempScale(): scale ) {
    case dgCelsius   : return val;
    case dgFahrenheit: return  (5.0/9.0)*(val-32.0);
   default:
@@ -262,7 +261,7 @@ double Sensor::toCelsius(double val, TempScale scale)
 double Sensor::celsiusTo(double val, TempScale scale)
 {
   if(type!=lmTemp) return val;
-  switch( scale==dgDefault ? getTempScale() : scale ) {
+  switch( scale==dgDefault ? getSensorDev()->getTempScale() : scale ) {
    case dgCelsius   : return val;
    case dgFahrenheit: return  (9.0/5.0)*val+32.0;
   default:
@@ -274,19 +273,14 @@ double Sensor::celsiusTo(double val, TempScale scale)
 
 double Sensor::toCelsiusDiff(double val, TempScale scale)
 {
-  if(scale==dgDefault) scale= getTempScale();
+  if(scale==dgDefault) scale= getSensorDev()->getTempScale();
   if(type!=lmTemp || scale!=dgFahrenheit ) return val;
   return val*(5.0/9.0);
 }
 
 double Sensor::celsiusToDiff(double val, TempScale scale)
 {
-  if(scale==dgDefault) scale= getTempScale();
+  if(scale==dgDefault) scale= getSensorDev()->getTempScale();
   if(type!=lmTemp || scale!=dgFahrenheit ) return val;
   return val*(9.0/5.0);
-}
-
-Sensor::TempScale Sensor::getTempScale()
-{
- return ((SensorsList *)parent())->getTempScale();
 }

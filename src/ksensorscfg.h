@@ -37,9 +37,9 @@ class GeneralCfg;
 class sensorsCfg;
 class SystemCfg;
 
-class ksensorsMain;
+class KsensorsMain;
 
-class sensorDevsGroups;
+class SensorDevsList;
 
 /**
   *@original author Miguel Novas
@@ -49,7 +49,7 @@ class KSensorsCfg : public KPageDialog
 {
 Q_OBJECT
 public:
-	KSensorsCfg( ksensorsMain *kmMainIn, const QString &name = QString() );
+	KSensorsCfg( KsensorsMain *ksensorsMainIn, const QString &name = QString() );
 	~KSensorsCfg();
 
 /*protected Q_SLOTS:
@@ -58,7 +58,7 @@ public:
 */
    
 private:
-    ksensorsMain *kmMain;
+    KsensorsMain *ksensorsMain;
    
    GeneralCfg   *m_generalcfg;
    sensorsCfg *m_sensorscfg;

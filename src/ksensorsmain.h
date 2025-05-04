@@ -27,8 +27,7 @@
 #include <qdialog.h>
 
 #include "ksensorssetting.h"
-
-#include "sensordevsgroups.h"
+#include "sensordevslist.h"
 #include "sensorpanel.h"
 #include "panelswindow.h"
 #include "lmsensordockpanel.h"
@@ -38,13 +37,14 @@
 
 class KSensorsCfg;
 class LMSensorDockPanel;
+class LMSensorsAlarms;
 class PanelsWindow;
 
 /**
   *@original author Miguel Novas
   */
 
-class ksensorsMain : public QObject, public ksensorsSetting
+class KsensorsMain : public QObject, public ksensorsSetting
 {
 
 	Q_OBJECT
@@ -83,11 +83,13 @@ public:
         }
     };
 
-	ksensorsMain(QObject *parent = nullptr, const QString &name = QString() );
-	~ksensorsMain();
+    KsensorsMain(QObject *parent = nullptr, const QString &name = QString() );
+    ~KsensorsMain();
 
   void init();
   void createMenu ( QMenu *&qmMenu, QAction *&qaMinRest );
+  
+    void updateValue( const QString & name );
 
     int gaugeIncrWidth;
     int gaugeIncrHeight;
@@ -98,7 +100,7 @@ public:
     QList<int> qlIChartWidthList;
     QList<int> qlIChartHeightList;
 
-    QPointer<sensorDevsGroups> sensorDGList;
+    QPointer<SensorDevsList> sensorDevsList;
     QPointer<PanelsWindow> gaugePanelsWindow;
     QPointer<PanelsWindow> chartPanelsWindow;
 
@@ -142,12 +144,10 @@ private:
   void createAlarmControl();
 
   void setMeterSizeList();
-  
-  void maxCommonDivisor ( QList<int> &iList, int &iMaxCommDiv, int &iMin, int &iMax );
-  
+
   void timerEvent( QTimerEvent * ) override;
 };
 
-Q_DECLARE_OPERATORS_FOR_FLAGS(ksensorsMain::Updates)
+Q_DECLARE_OPERATORS_FOR_FLAGS(KsensorsMain::Updates)
 
 #endif // _KSENSORSMAIN_H

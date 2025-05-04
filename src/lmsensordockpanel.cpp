@@ -36,7 +36,7 @@
 static QColor color2( 200, 0, 0);
 static QColor color3( 128,32,0 );
 
-LMSensorDockPanel::LMSensorDockPanel(Sensor *newSensor, ksensorsMain *lmsdKSensors, const QString &name) : KStatusNotifierItem ( name, /* newSensor */ nullptr ) /* : KSystemTrayIcon() */
+LMSensorDockPanel::LMSensorDockPanel(Sensor *newSensor, KsensorsMain *lmsdKSensors, const QString &name) : KStatusNotifierItem ( name, /* newSensor */ nullptr ) /* : KSystemTrayIcon() */
 {
   setObjectName ( name );
   

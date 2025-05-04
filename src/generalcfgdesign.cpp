@@ -36,9 +36,9 @@
  *  Constructs a GeneralCfgDesign as a child of 'parent', with the
  *  name 'name' and widget flags set to 'f'.
  */
-GeneralCfgDesign::GeneralCfgDesign( ksensorsMain *kmMainIn, QWidget *parent, const QString &name, Qt::WindowFlags fl ) : QWidget( parent /*, name */, fl )
+GeneralCfgDesign::GeneralCfgDesign( KsensorsMain *ksensorsMainIn, QWidget *parent, const QString &name, Qt::WindowFlags fl ) : QWidget( parent /*, name */, fl )
 {
-    kmMain = kmMainIn;
+    ksensorsMain = ksensorsMainIn;
     
     QGridLayout *qglAppear, *qglPref, *qglUpdTime;
     QVBoxLayout *qvblGaugeSize, *qvblChartSize;
@@ -267,7 +267,7 @@ void GeneralCfgDesign::addMeterSize()
     QList<int>::iterator iQlInt;
 
     itemNum = -1;
-    for ( iQlInt = kmMain->qlIGaugeSizeList.begin(); iQlInt != kmMain->qlIGaugeSizeList.end(); iQlInt++)
+    for ( iQlInt = ksensorsMain->qlIGaugeSizeList.begin(); iQlInt != ksensorsMain->qlIGaugeSizeList.end(); iQlInt++)
     {
         itemNum++;
 
@@ -279,7 +279,7 @@ void GeneralCfgDesign::addMeterSize()
     }
 
     itemNum = -1;
-    for ( iQlInt = kmMain->qlIChartWidthList.begin(); iQlInt != kmMain->qlIChartWidthList.end(); iQlInt++)
+    for ( iQlInt = ksensorsMain->qlIChartWidthList.begin(); iQlInt != ksensorsMain->qlIChartWidthList.end(); iQlInt++)
     {
         itemNum++;
 
@@ -290,7 +290,7 @@ void GeneralCfgDesign::addMeterSize()
     }
 
     itemNum = -1;
-    for ( iQlInt = kmMain->qlIChartHeightList.begin(); iQlInt != kmMain->qlIChartHeightList.end(); iQlInt++)
+    for ( iQlInt = ksensorsMain->qlIChartHeightList.begin(); iQlInt != ksensorsMain->qlIChartHeightList.end(); iQlInt++)
     {
         itemNum++;
 

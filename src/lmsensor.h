@@ -41,7 +41,7 @@ class LMSensor : public Sensor  {
 
 public:
 
-  LMSensor( SensorsList *parent = nullptr );
+  LMSensor( SensorDev *parent = nullptr );
 	~LMSensor();
 
 public Q_SLOTS:

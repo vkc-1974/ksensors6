@@ -28,7 +28,7 @@
 #include "generalcfg.h"
 
 
-GeneralCfg::GeneralCfg( ksensorsMain *kmMainIn, QWidget *parent, const QString &name) : GeneralCfgDesign ( kmMainIn, parent, name )
+GeneralCfg::GeneralCfg( KsensorsMain *ksensorsMainIn, QWidget *parent, const QString &name) : GeneralCfgDesign ( ksensorsMainIn, parent, name )
 {
     palPanelCfg= new PaletteCfg( boxGeneralPalette );
 
@@ -157,7 +157,7 @@ void GeneralCfg::slotApplyChanges()
       break;
     }
     
-    kmMain->updateSensorsPanelsDocks ( qsFL1( "General" ), false );
+    ksensorsMain->updateSensorsPanelsDocks ( qsFL1( "General" ), false );
 }
 
 void GeneralCfg::showEvent ( QShowEvent *event )

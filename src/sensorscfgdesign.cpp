@@ -35,7 +35,7 @@
  *  Constructs a sensorsCfgDesign as a child of 'parent', with the
  *  name 'name' and widget flags set to 'f'.
  */
-sensorsCfgDesign::sensorsCfgDesign ( SensorsList *lsensors, QWidget* parent,  const QString &name, Qt::WindowFlags fl )
+sensorsCfgDesign::sensorsCfgDesign ( SensorDev *lsensors, QWidget* parent,  const QString &name, Qt::WindowFlags fl )
     : QWidget( parent /*, name */, fl )
 {
     chip = lsensors;
@@ -534,8 +534,8 @@ void sensorsCfgDesign::addShowType()
 {
     qcbShowType->insertItem( 0, tr2i18n( "No" ) );
     qcbShowType->insertItem( 1, tr2i18n( "Gauge" ) );
-    qcbShowType->insertItem( 2, tr2i18n( "Chart (beta version)" ) );
-    qcbShowType->insertItem( 3, tr2i18n( "Gauge + Chart (beta vers.)" ) );
+    qcbShowType->insertItem( 2, tr2i18n( "Chart" ) );
+    qcbShowType->insertItem( 3, tr2i18n( "Gauge + Chart" ) );
     
     qcbShowType->setItemData( 0, qsFL1( "false" ), ( Qt::UserRole + 1 ) );
     qcbShowType->setItemData( 1, qsFL1( "gauge" ), ( Qt::UserRole + 1 ) );

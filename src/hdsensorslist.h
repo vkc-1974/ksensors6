@@ -17,7 +17,7 @@
 #ifndef HDSENSORSLIST_H
 #define HDSENSORSLIST_H
 
-#include <sensorslist.h>
+#include <sensordev.h>
 #include "processexec.h"
 
 
@@ -25,10 +25,11 @@
   *@original author Miguel Novas
   */
 
-class HDSensorsList : public SensorsList  {
+class HDSensorsList : public SensorDev
+{
 Q_OBJECT
 public:
-	HDSensorsList( QObject *parent, const QString &name = QString() );
+	HDSensorsList( SensorDevsList *sensorDevsList, const QString &name = QString() );
 	~HDSensorsList();
 
 public Q_SLOTS:

@@ -14,6 +14,8 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <cmath>
+
 #include <qstring.h>
 #include <qstandardpaths.h>
 
@@ -92,3 +94,60 @@ qreal qrealDivision( qreal dividend, qreal divisor )
     return result;
 }
 
+/***************************************************************************
+    calculate rounding for boundary values
+ ***************************************************************************/
+
+qreal roundBoundValue ( qreal value, bool enabMax )
+{
+    qreal absValue, stepValue, roundValue;
+
+    absValue = abs( value );
+
+    roundValue = value;
+
+    stepValue = 1.0;
+
+    if ( qrealCompare ( absValue, 1000.0 ) > 0 )
+        stepValue = 100.0;
+    else if ( qrealCompare ( absValue, 100.0 ) > 0 )
+        stepValue = 10.0;
+    else if ( qrealCompare ( absValue, 10.0 ) > 0 )
+        stepValue = 5.0;
+    else if ( qrealCompare ( absValue, 1.0 ) > 0 )
+        stepValue = 1.0;
+
+    if ( enabMax )
+        roundValue = ceil( value / stepValue ) * stepValue;
+    else
+        roundValue = floor( value / stepValue ) * stepValue;
+
+    return roundValue;
+}
+
+/***************************************************************************
+    calculate the maximum commm divisor
+ ***************************************************************************/
+
+void maxCommonDivisor ( QList<int> &qlISize, int &iMaxCommDiv, int &iMin, int &iMax )
+{
+    int iCurr;
+
+    iMaxCommDiv = iMin = iMax = 0;
+
+    if ( ! qlISize.empty() )
+    {
+        iMin = *std::min_element( qlISize.begin(), qlISize.end() );
+        iMax = *std::max_element( qlISize.begin(), qlISize.end() );
+    }
+
+    for( iCurr = iMin; iCurr >= 1; iCurr-- )
+    {
+        if (std::all_of( qlISize.cbegin(), qlISize.cend(), [iCurr]( int intItem ){ return intItem % iCurr == 0; } ) )
+        {
+            iMaxCommDiv = iCurr;
+
+            break;
+        }
+    }
+}

@@ -144,7 +144,7 @@ int main( int argc, char *argv[] )
     if ( !QSystemTrayIcon::isSystemTrayAvailable() )
         noDock = true;
   
-    ksensorsMain *ksMain= new ksensorsMain();
+    KsensorsMain *ksMain= new KsensorsMain();
   
     ksMain->setPar ( parser );
 

@@ -32,8 +32,7 @@
 // Phonon::MediaObject *LMSensorsAlarms::media = nullptr;
 QMediaPlayer *LMSensorsAlarms::media = nullptr;
 
-LMSensorsAlarms::LMSensorsAlarms(sensorDevsGroups *sensors, QObject *parent, const QString &name )
-                                : QObject(/* parent,name */)
+LMSensorsAlarms::LMSensorsAlarms( SensorDevsList *sensors, QObject *parent, const QString &name ) : QObject( /* parent,name */ )
 {
    Q_UNUSED(parent);
    Q_UNUSED(name);

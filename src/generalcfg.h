@@ -20,7 +20,7 @@
 #include "ksensorsmain.h"
 #include "ksensorssetting.h"
 
-#include "sensordevsgroups.h"
+#include "sensordevslist.h"
 #include "generalcfgdesign.h"
 #include "palettecfg.h"
 
@@ -32,7 +32,7 @@ class GeneralCfg : public GeneralCfgDesign, public ksensorsSetting
 {
 Q_OBJECT
 public:
-	GeneralCfg( ksensorsMain *kmMainIn, QWidget *parent = nullptr, const QString &name = QString() );
+	GeneralCfg( KsensorsMain *ksensorsMainIn, QWidget *parent = nullptr, const QString &name = QString() );
 	~GeneralCfg();
 
 public Q_SLOTS:

@@ -20,17 +20,18 @@
 #ifndef I8KSENSORSLIST_H
 #define I8KSENSORSLIST_H
 
-#include <sensorslist.h>
+#include <sensordev.h>
 
 /**
   *@original author Miguel Novas
   */
 
-class I8KSensorsList : public SensorsList  {
+class I8KSensorsList : public SensorDev
+{
 Q_OBJECT
 public:
 
-  I8KSensorsList(QObject *parent, const QString &name );
+  I8KSensorsList( SensorDevsList *sensorDevsList, const QString &name );
   ~I8KSensorsList();
 
 

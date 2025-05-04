@@ -1,5 +1,5 @@
 /***************************************************************************
-                          LMSensors.h  -  description
+                          sensorDevsList.h  -  description
                              -------------------
     begin                : Mon Aug 6 2001
     Copyright	Giuseppe Della Bianca<giusdbg@gmail.com>
@@ -17,8 +17,8 @@
  *                                                                         *
  ***************************************************************************/
 
-#ifndef SENSORDEVSGROUPS_H
-#define SENSORDEVSGROUPS_H
+#ifndef _SENSORDEVSLIST_H
+#define _SENSORDEVSLIST_H
 
 #include <qobject.h>
 // #include <qobjcoll.h>
@@ -26,18 +26,15 @@
 
 #include <sensors/sensors.h>
 
+#include "ksensorsmain.h"
 #include "lmsensorschip.h"
 #include "hdsensorslist.h"
 #include "i8ksensorslist.h"
 #include "syssensorslist.h"
 
-/**
-  *@author Michael
-  */
+class KsensorsMain;
 
-typedef QMultiMap<QString, SensorsList *> multiMapSensorsList;
-
-class sensorDevsGroups : public QObject
+class SensorDevsList : public QObject
 {
 Q_OBJECT
 
@@ -45,17 +42,20 @@ Q_OBJECT
 
 public:
 
-	sensorDevsGroups(QObject *parent = nullptr, const QString &name = QString() );
-	~sensorDevsGroups();
+    SensorDevsList( KsensorsMain *ksensorsMainIn, QObject *parent = nullptr, const QString &name = QString() );
+    ~SensorDevsList();
 
   void setMonitorized(bool enable);
   const QObjectList   *getSensorsChips();
-  SensorsList *getSensorsChip(int index) { return !children().isEmpty() ? (SensorsList *)children().at(index) : nullptr; }
-  SensorsList   *getSensorsChip( const QString &name ) { return findChild<SensorsList *>(name); }
+  SensorDev *getSensorsChip(int index) { return !children().isEmpty() ? (SensorDev *)children().at(index) : nullptr; }
+  SensorDev   *getSensorsChip( const QString &name ) { return findChild<SensorDev *>(name); }
   int count() 					  { return !children().isEmpty() ? children().count() : 0; }
   Sensor *getSensor( const QString &name );
+  
+    KsensorsMain *getKsensorsMain() { return ( ksensorsMain ); };
 
-    multiMapSensorsList sensorsList;
+  QMultiMap<QString, SensorDev *> qmmSensorDevsList;
+//  QMultiMap<QString, PanelsWindow *> qmPanelsWindow;
   
 Q_SIGNALS:
 
@@ -73,6 +73,8 @@ private:
 #if SENSORS_API_VERSION < 0x400 /* libsensor 3 code */
   static int existSensor(const sensors_chip_name *chip_name,const char *sensor_name);
 #endif
+  
+    KsensorsMain *ksensorsMain;
 };
 
-#endif
+#endif // _SENSORDEVSLIST_H
