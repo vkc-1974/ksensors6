@@ -129,7 +129,11 @@ git commit -m 'Initial project.'
 
 # view log
 
-git push origin master
+git log --pretty=oneline
+
+# view version tag
+
+git tag
 
 # add version tag
 
