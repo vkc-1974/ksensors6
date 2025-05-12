@@ -296,7 +296,7 @@ void PanelsWindow::updateMessLabel( bool enabView )
 
 /* bool PanelsWindow::event(QEvent *event)
 {
-//    qDebug() << "\033[91m" << "qDebug(): PanelWindow::event event->type()" << event->type() <<"\033[0m";
+//    qDebug() << "\033[91m" << "qDebug(): PanelWindow::event event->type()" << event->type() << "\033[0m";
   
     switch (event->type())
     {
@@ -407,7 +407,7 @@ int y= childDraging->y();
     meterX = ( ( x + meterWidth / 2 ) / meterWidth ) * meterWidth;
     meterY = ( ( y + meterHeight / 2 ) / meterHeight ) * meterHeight;
 
-qDebug() << "\033[91m" << "qDebug(): PanelWindow::endDragChild() " << meterX << meterY <<"\033[0m";
+qDebug() << "\033[91m" << "qDebug(): PanelWindow::endDragChild() " << meterX << meterY << "\033[0m";
 
  childDraging->move( meterX, meterY );
  
@@ -434,7 +434,7 @@ void PanelsWindow::mouseReleaseEvent ( QMouseEvent *m )
 
 // ********************** Panels creation ************************
 
-void PanelsWindow::findUnusedPosition(int *px,int *py)
+void PanelsWindow::findUnusedPosition( Panel *displayIn, int *px,int *py )
 {
 bool found;
 uint mx,my,x,y,a[32];
@@ -447,20 +447,23 @@ uint mx,my,x,y,a[32];
  {
     for ( QObjectList::ConstIterator it = list->begin(); it != list->end(); ++it )       
     {
-      QWidget *obj = (QWidget *)(*it);      
+       Panel *display = qobject_cast<Panel *>( *it );
        
-       if ( obj )
+       if ( display && display != displayIn )
        {
 
-       y=obj->y() / meterWidth;
-       x=obj->x() / meterHeight;
+       y=display->y() / meterHeight;
+       x=display->x() / meterWidth;
+
+//       qDebug() << "\033[91m" << "qDebug(): PanelsWindow::findUnusedPosition geometry" << display->geometry() << "y x" << y << x << "\033[0m";
+
        if(x<32 && y<32) a[y]|=  (1 << x);
        if(x>mx) mx= x;
        if(y>my) my= y;
        
        }
-       else
-         break;
+/*       else
+         break; */
       
     }
  
@@ -498,8 +501,11 @@ void PanelsWindow::loadDisplayConfig(Panel *display)
     setSensorDevGroupConf ( sensor->getShortName(), sensor->getLongName(), sensor->getSubName() );
     p = getEntryConf ( qsFL1( "showPos" ), meterTypes, QPoint(), ksensorsSetting::AutoDefault );
  
+    
+// qDebug() << "\033[91m" << "qDebug(): PanelsWindow::loadDisplayConfig geometry" << display->geometry() << "showPos" << p << "\033[0m";
+    
  fNoCfg= (p.x()<0 || p.y()<0);
- if(fNoCfg) findUnusedPosition(&p.rx(),&p.ry());
+ if(fNoCfg) findUnusedPosition( display, &p.rx(),&p.ry() );
 
     display->move(p.x()*meterWidth,p.y()*meterHeight);
 //    display->move(p.x() * meterWitdhSize, p.y() * meterHeightSize);

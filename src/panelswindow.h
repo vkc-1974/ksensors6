@@ -98,7 +98,7 @@ private:
   void mouseMoveEvent ( QMouseEvent *m ) override;
 
   void createSensorPanels();
-  void findUnusedPosition(int *px,int *py);
+  void findUnusedPosition( Panel *displayIn, int *px,int *py );
   void startDragChild(QMouseEvent *m, QWidget *w);
   void endDragChild();
   void loadGeneralOptions( bool enabForce );

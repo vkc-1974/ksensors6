@@ -87,8 +87,8 @@ void LMSensorsAlarms::playSound( const QString &sound )
    
    qsSoundFile = QStandardPaths::locate( QStandardPaths::GenericDataLocation, qsPreFile );
    
-   qCDebug(qlcLMSensorsAlarms) << "\033[91m" << "playSound " << QStandardPaths::GenericDataLocation << qsPreFile <<"\033[0m";
-   qCDebug(qlcLMSensorsAlarms) << "\033[91m" << "playSound " << sound << qsSoundFile <<"\033[0m";
+   qCDebug(qlcLMSensorsAlarms) << "\033[91m" << "playSound " << QStandardPaths::GenericDataLocation << qsPreFile << "\033[0m";
+   qCDebug(qlcLMSensorsAlarms) << "\033[91m" << "playSound " << sound << qsSoundFile << "\033[0m";
    
 //    media->setCurrentSource( QUrl::fromLocalFile ( qsSoundFile ) );
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))

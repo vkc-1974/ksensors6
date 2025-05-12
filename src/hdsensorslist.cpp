@@ -91,7 +91,7 @@ HDSensorsList::~HDSensorsList()
 void HDSensorsList::updateSensors ( bool enabUpdate )
 {
     bool withProcess;
-//  qDebug() << "\033[91m" << "qDebug(): HDSensorsList::updateSensors start" << process <<"\033[0m";
+//  qDebug() << "\033[91m" << "qDebug(): HDSensorsList::updateSensors start" << process << "\033[0m";
  
     withProcess = false;
     
@@ -119,7 +119,7 @@ void HDSensorsList::updateSensors ( bool enabUpdate )
    connect(process, QOverload<int, QProcess::ExitStatus>::of(&KProcess::finished), this, [this, enabUpdate]
         (int exitCode, QProcess::ExitStatus exitStatus) { this->slotProcessExited(exitCode, exitStatus, enabUpdate); });
 
-//   qDebug() << "\033[91m" << "qDebug(): HDSensorsList::updateSensors run" << process <<"\033[0m";
+//   qDebug() << "\033[91m" << "qDebug(): HDSensorsList::updateSensors run" << process << "\033[0m";
    
    process->run();
  }
@@ -167,7 +167,7 @@ void HDSensorsList::slotProcessExited( int exitCode, QProcess::ExitStatus exitSt
    }
  }
  
- // qDebug() << "\033[91m" << "qDebug(): HDSensorsList::slotProcessExited delete" << process <<"\033[0m";
+ // qDebug() << "\033[91m" << "qDebug(): HDSensorsList::slotProcessExited delete" << process << "\033[0m";
  
 // delete process;
  process->deleteLater();
@@ -177,7 +177,7 @@ void HDSensorsList::slotProcessExited( int exitCode, QProcess::ExitStatus exitSt
  
  setWithGlobalTimerUpdate ( false );
  
- // qDebug() << "\033[91m" << "qDebug(): HDSensorsList::slotProcessExited post delete" << process <<"\033[0m";
+ // qDebug() << "\033[91m" << "qDebug(): HDSensorsList::slotProcessExited post delete" << process << "\033[0m";
 }
 
 // ***************  Static methods

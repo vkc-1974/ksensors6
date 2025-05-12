@@ -383,7 +383,7 @@ void sensorsCfg::applySensorAlarmConfig(Sensor *sensor)
  
     setEntryConf ( qsFL1( "Alarm" ), code );
    
-//  qDebug() << "\033[91m" << "qDebug(): sensorsCfg::applySensorAlarmConfig() " << name <<"\033[0m";
+//  qDebug() << "\033[91m" << "qDebug(): sensorsCfg::applySensorAlarmConfig() " << name << "\033[0m";
   
 }
 

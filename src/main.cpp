@@ -44,7 +44,7 @@ int main( int argc, char *argv[] )
     qdAppPath = QDir();
     appPath = qdAppPath.absoluteFilePath ( qsFL1( argv[0] ) );
 
-    qCDebug(qlcMain) << "\033[91m" << "main appPath" << appPath <<"\033[0m";
+    qCDebug(qlcMain) << "\033[91m" << "main appPath" << appPath << "\033[0m";
 
     int posFind = appPath.indexOf ( qsFL1( "/src" ) );
 
@@ -65,7 +65,7 @@ int main( int argc, char *argv[] )
               qsPath.append ( *dir );
         }
 
-        qCDebug(qlcMain) << "\033[91m" << "main qsPath" << qsPath <<"\033[0m"; */
+        qCDebug(qlcMain) << "\033[91m" << "main qsPath" << qsPath << "\033[0m"; */
 
 
         QString qsPath, qsAppPathStd;
@@ -80,7 +80,7 @@ int main( int argc, char *argv[] )
 
         qputenv ( "XDG_DATA_DIRS", qsPath.toUtf8() );
 
-//        qDebug() << "\033[91m" << "qDebug(): main qsPath" << qsPath <<"\033[0m";
+//        qDebug() << "\033[91m" << "qDebug(): main qsPath" << qsPath << "\033[0m";
         
     } // if ( posFind >= 0 )
 

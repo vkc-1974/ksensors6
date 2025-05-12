@@ -492,6 +492,9 @@ void QLineChart::setMinMaxYAxis( struct T_ChartData &chartData, QValueAxis *qvaV
     {
         if ( qrealCompare( chartData.qrMaxValue, chartData.qrMinValue ) == 0 )
         {
+            if ( qFuzzyIsNull ( chartData.qrMaxValue ) )
+                chartData.qrMaxValue = 1.0;
+            
             chartData.qrMaxValue += abs ( chartData.qrMaxValue );
             chartData.qrMinValue -= abs ( chartData.qrMinValue );
         }
@@ -673,7 +676,7 @@ void QLineChart::update()
 
 
 //    QRectF qrfPlotArea = qcChart.plotArea(); 
-//    qDebug() << "\033[91m" << "qDebug(): " << qrfPlotArea << qsLChart.width() << qsLChart.height() <<"\033[0m";
+//    qDebug() << "\033[91m" << "qDebug(): " << qrfPlotArea << qsLChart.width() << qsLChart.height() << "\033[0m";
 
 
     sizePercWidth = qsLChart.width() / 480.0;
@@ -873,7 +876,7 @@ testChart::testChart() : QWidget()
 
 
 //    QRectF qrfPlotArea = qclChart->qcChart.plotArea(); 
-//    qDebug() << "\033[91m" << "qDebug(): " << qrfPlotArea << size().width() << size().height() <<"\033[0m";
+//    qDebug() << "\033[91m" << "qDebug(): " << qrfPlotArea << size().width() << size().height() << "\033[0m";
 
 
     qclChart2 = new QLineChart (qfChart2);

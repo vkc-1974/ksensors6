@@ -337,7 +337,7 @@ void SensorDev::childEvent ( QChildEvent *e )
    
  if(e->added()) {
     
-//      qDebug() << "\033[91m" << "qDebug(): SensorDev::childEvent()" << "e->added()" <<"\033[0m";
+//      qDebug() << "\033[91m" << "qDebug(): SensorDev::childEvent()" << "e->added()" << "\033[0m";
 
     connect((Sensor *)e->child(),SIGNAL(valueChanged()) ,this,SLOT(slotValueChanged()));
  }

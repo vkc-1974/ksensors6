@@ -205,7 +205,7 @@ void QLcd::drawSegment(QPainter *p,const int *c, int x, int y, int w, int h)
   qrXStart = x+(c[0]*w)/2;
   qrYStart = y+(c[1]*h)/4;
   
-//  qDebug() << "\033[91m" << "qDebug(): QLcd::drawSegment():moveTo " << qrXStart << qrYStart <<"\033[0m";  
+//  qDebug() << "\033[91m" << "qDebug(): QLcd::drawSegment():moveTo " << qrXStart << qrYStart << "\033[0m";  
   
   path.moveTo ( qrXStart, qrYStart );
    
@@ -214,7 +214,7 @@ void QLcd::drawSegment(QPainter *p,const int *c, int x, int y, int w, int h)
     qrXEnd = x+(c[0]*w)/2;
     qrYEnd = y+(c[1]*h)/4;
    
-//    qDebug() << "\033[91m" << "qDebug(): QLcd::drawSegment():lineTo " << qrXEnd << qrYEnd <<"\033[0m";
+//    qDebug() << "\033[91m" << "qDebug(): QLcd::drawSegment():lineTo " << qrXEnd << qrYEnd << "\033[0m";
    
     if ( qrXEnd == qrXStart && qrYEnd == qrYStart )
       qrYEnd += 0.1;
@@ -230,7 +230,7 @@ void QLcd::drawSegment(QPainter *p,const int *c, int x, int y, int w, int h)
 
 void QLcd::draw(QPainter *p,int x,int y,int w,int h, char c)
 {
-//  qDebug() << "\033[91m" << "qDebug(): QLcd::draw " << c <<"\033[0m";
+//  qDebug() << "\033[91m" << "qDebug(): QLcd::draw " << c << "\033[0m";
   
 uint mask= asciiSegments[(uint)c&0x007F];
 

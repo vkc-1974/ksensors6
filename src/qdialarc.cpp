@@ -80,7 +80,7 @@ void QDialArc::setValueMin(double value)
 
 void QDialArc::setValueMax(double value)
 {
-    qDebug() << "\033[91m" << "qDebug(): QDialArc::setValueMax " << objectName() << " value " << value <<"\033[0m";  
+    qDebug() << "\033[91m" << "qDebug(): QDialArc::setValueMax " << objectName() << " value " << value << "\033[0m";  
   
  valMax= value;
  paramsChanged();

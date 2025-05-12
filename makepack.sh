@@ -2,7 +2,7 @@
 
 progName="ksensors5"
 progVers="-0.0.3"
-progBuild="-1"
+progBuild="-2"
 progDate=$(date '+%Y-%m-%d')
 
 progMake=$0

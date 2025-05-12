@@ -149,13 +149,13 @@ void KsensorsMain::updateValue( const QString & name )
 
 void KsensorsMain::saveConfig ( bool enabSync )
 {
-//    qDebug() << "\033[91m" << "qDebug(): ksensorsMain::saveConfig enabSync" << enabSync <<"\033[0m";  
+//    qDebug() << "\033[91m" << "qDebug(): ksensorsMain::saveConfig enabSync" << enabSync << "\033[0m";  
 
 /* warning , this part needs to be completely revised.
 ** in general the panels window should directly do all the necessary operations. */
     
     setGroupConf ( qsFL1( "General" ) );
-    setEntryConf ( qsFL1( "showWidget" ), ( (bool) gaugePanelsWindow || (bool) gaugePanelsWindow ) );
+    setEntryConf ( qsFL1( "showWidget" ), ( (bool) gaugePanelsWindow || (bool) chartPanelsWindow ) );
 
     if ( gaugePanelsWindow )
     {
@@ -262,7 +262,7 @@ void KsensorsMain::updateSensorsConfig ( Updates updatesType, struct T_UpdateDat
                     {
                         if ( chip->getMonitorized() )
                         {
-// qDebug() << "\033[91m" << "qDebug(): ksensorsMain::updateSensorsStatus chip->getMonitorized()" << chip->getMonitorized() << " chip->getLongName() " << chip->getLongName() <<"\033[0m";
+// qDebug() << "\033[91m" << "qDebug(): ksensorsMain::updateSensorsStatus chip->getMonitorized()" << chip->getMonitorized() << " chip->getLongName() " << chip->getLongName() << "\033[0m";
 
                             chip->globalTimerUpdate ( updateInterval, updateIntervalTimer );
                         }

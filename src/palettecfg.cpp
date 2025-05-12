@@ -104,7 +104,7 @@ void PaletteCfg::readPalette( const QString sensorShortName, const QString senso
     Q_UNUSED ( sensorShortName )
     Q_UNUSED ( sensorSubName )
 
-//  qDebug() << "\033[91m" << "qDebug(): PaletteCfg::readPalette() " << sensorLongName <<"\033[0m";
+//  qDebug() << "\033[91m" << "qDebug(): PaletteCfg::readPalette() " << sensorLongName << "\033[0m";
 
     longName = sensorLongName;
 
@@ -116,7 +116,7 @@ void PaletteCfg::readPalette( const QString sensorShortName, const QString senso
 
 void PaletteCfg::savePalette()
 {
-//  qDebug() << "\033[91m" << "qDebug(): PaletteCfg::savePalette() " << groupName <<"\033[0m";
+//  qDebug() << "\033[91m" << "qDebug(): PaletteCfg::savePalette() " << groupName << "\033[0m";
 
 //  setGroupConf ( !groupName.isEmpty() ? groupName : "General" );
     if ( longName.isEmpty() )
