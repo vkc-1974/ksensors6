@@ -582,32 +582,22 @@ void KsensorsMain::mouseEventReceived(QMouseEvent *e)
 
 void KsensorsMain::createDockSensor(Sensor *sensor)
 {
-  if(countSensors==0) {
-    const QObjectList *list= &children();
-    
-    if(list)
-    {
-      for ( QObjectList::ConstIterator it = list->begin(); it != list->end(); ++it ) 
-      {
-        LMSensorDockPanel *sensor = (LMSensorDockPanel *)(*it);
- 
-        if ( sensor )
-        {
-          delete sensor;        
+    if(countSensors==0) {
+        QList<LMSensorDockPanel *> dockPanels = findChildren<LMSensorDockPanel *>();
+
+        for (LMSensorDockPanel *panel: dockPanels) {
+            if (panel) {
+                delete panel;
+            }
         }
-        else
-          break;
-        
-      }
     }
-  }
-  const QString &name= sensor ?  sensor->getLongName() : QString();
-  LMSensorDockPanel *dock= new LMSensorDockPanel( sensor, this, name );
-  connect( dock, SIGNAL(mouseEvent(QMouseEvent *)), this, SLOT(mouseEventReceived(QMouseEvent *)) );
-  
-  dock->setParent( this );
+    const QString &name= sensor ?  sensor->getLongName() : QString();
+    LMSensorDockPanel *dock= new LMSensorDockPanel( sensor, this, name );
+    connect( dock, SIGNAL(mouseEvent(QMouseEvent *)), this, SLOT(mouseEventReceived(QMouseEvent *)) );
+
+    dock->setParent( this );
 //  dock->show();
-  if ( !name.isEmpty() ) countSensors++;
+    if ( !name.isEmpty() ) countSensors++;
 }
 
 void KsensorsMain::deleteDockSensor(LMSensorDockPanel *sensor)

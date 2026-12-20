@@ -1,8 +1,8 @@
 #!/bin/bash
 
 progName="ksensors5"
-progVers="-0.0.3"
-progBuild="-2"
+progVers="-0.0.4"
+progBuild="-1"
 progDate=$(date '+%Y-%m-%d')
 
 progMake=$0
