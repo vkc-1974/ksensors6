@@ -21,7 +21,7 @@ ksensors::ksensors()
     setCaption ( kadAboutData.displayName() );
 
     // set the shell's ui resource file
-    setXMLFile( qsFL1( "ksensors5ui.rc") );
+    setXMLFile( qsFL1( "ksensors6ui.rc") );
 
     new QLabel( qsFL1( "Hello World" ), this /* , "hello label" */ );
 }

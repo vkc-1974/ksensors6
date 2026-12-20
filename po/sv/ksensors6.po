@@ -5,7 +5,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: ksensors5 0.0.1\n"
+"Project-Id-Version: ksensors6 0.0.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2004-08-18 23:19+0200\n"
 "PO-Revision-Date: 2005-11-02 22:34+0100\n"

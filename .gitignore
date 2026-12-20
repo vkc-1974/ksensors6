@@ -24,7 +24,7 @@ moc_*
 
 /flatpak/build/
 /flatpak/export/
-/flatpak/ksensors5*.flatpak
+/flatpak/ksensors6*.flatpak
 .flatpak-builder/
 
 !/flatpak/hddtemp/**

@@ -1,9 +1,9 @@
 [Desktop Entry]
 Encoding=UTF-8
-Name=KSensors5
+Name=KSensors6
 GenericName=Hardware Monitor
-Exec=ksensors5
-Icon=ksensors5
+Exec=ksensors6
+Icon=ksensors6
 Type=Application
 Comment=Monitor system hardware sensors
 Categories=System;Monitor;KDE;
@@ -11,4 +11,4 @@ X-KDE-autostart-after=panel
 X-KDE-StartupNotify=false
 X-DBUS-StartupType=Unique
 X-KDE-UniqueApplet=true
-X-KDE-autostart-condition=ksensors5rc:General:AutoStart:false
+X-KDE-autostart-condition=ksensors6rc:General:AutoStart:false

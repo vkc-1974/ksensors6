@@ -1,5 +1,6 @@
 ==================================================================
-KSensors5 https://sourceforge.net/projects/ksensors5/
+KSensors6 https://github.com/vkc-1974/ksensors6
+original KSensors5 https://sourceforge.net/projects/ksensors5/
 author    Giuseppe Della Bianca <giusdbg@gmail.com>
 ==================================================================
 
@@ -9,7 +10,7 @@ Please read README file.
 
 
 
-# Please note that putting an application like ksensors5 that needs to access system information
+# Please note that putting an application like ksensors6 that needs to access system information
 # into a flatpak is very complicated and difficult.
 # Please, if you encounter any problems, try to debug and be available to do so upon request.
 
@@ -33,25 +34,25 @@ flathub system
 
 flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
 
-# unpack the ksensors5 source
+# unpack the ksensors6 source
 
-tar -jxvf ksensors5-xxx.tar.bz2
+tar -jxvf ksensors6-xxx.tar.bz2
 
-cd ksensors5
+cd ksensors6
 
 
-# install the ksensor5 flatpak package
+# install the ksensors6 flatpak package
 # (attention, only installation as user is supported)
 
 # for qt 6 and kde 6
 
-flatpak install --user package/flatpak/ksensors5.flatpak
+flatpak install --user package/flatpak/ksensors6.flatpak
 
 
 
 # uninstall
 
-flatpak uninstall --user net.sourceforge.ksensors5
+flatpak uninstall --user net.sourceforge.ksensors6
 
 
 
@@ -59,53 +60,53 @@ flatpak uninstall --user net.sourceforge.ksensors5
 
 # run app from console
 
-flatpak run --user net.sourceforge.ksensors5
+flatpak run --user net.sourceforge.ksensors6
 
 # open a console in the app
 
-flatpak run --user --command=sh net.sourceforge.ksensors5
+flatpak run --user --command=sh net.sourceforge.ksensors6
 
 launch commands from the app console, for example
 
-/app/sbin/ksensors5
+/app/sbin/ksensors6
 
-/app/bin/ksensors5 DEBUG
+/app/bin/ksensors6 DEBUG
 
 # result
 
  - SETUP: parameters detected
-progName: ksensors5
-progFile: /app/sbin/ksensors5
+progName: ksensors6
+progFile: /app/sbin/ksensors6
 options: DEBUG
-confFile: ksensors5rc
+confFile: ksensors6rc
 confHomePath: /home/gdb/.config
-confHomeFile: /home/gdb/.config/ksensors5rc
-confAppFile: /home/gdb/.var/app/net.sourceforge.ksensors5/config/ksensors5rc
+confHomeFile: /home/gdb/.config/ksensors6rc
+confAppFile: /home/gdb/.var/app/net.sourceforge.ksensors6/config/ksensors6rc
 txtDate: 2024-05-28_22:51:11
 shareHomePath: /home/gdb/.local/share
-desktopFile: /home/gdb/.local/share/flatpak/app/net.sourceforge.ksensors5/current/active/export/share/applications/net.sourceforge.ksensors5.desktop
+desktopFile: /home/gdb/.local/share/flatpak/app/net.sourceforge.ksensors6/current/active/export/share/applications/net.sourceforge.ksensors6.desktop
 
-/app/bin/ksensors5 "SETUP DEBUG"
+/app/bin/ksensors6 "SETUP DEBUG"
 
 #result
  - SETUP: parameters detected
-progName: ksensors5
-progFile: /app/sbin/ksensors5
+progName: ksensors6
+progFile: /app/sbin/ksensors6
 options: SETUP DEBUG
-confFile: ksensors5rc
+confFile: ksensors6rc
 confHomePath: /home/gdb/.config
-confHomeFile: /home/gdb/.config/ksensors5rc
-confAppFile: /home/gdb/.var/app/net.sourceforge.ksensors5/config/ksensors5rc
+confHomeFile: /home/gdb/.config/ksensors6rc
+confAppFile: /home/gdb/.var/app/net.sourceforge.ksensors6/config/ksensors6rc
 txtDate: 2024-05-28_22:53:13
 shareHomePath: /home/gdb/.local/share
-desktopFile: /home/gdb/.local/share/flatpak/app/net.sourceforge.ksensors5/current/active/export/share/applications/net.sourceforge.ksensors5.desktop
- - SETUP: save ksensors5 config
-mv /home/gdb/.config/ksensors5rc /home/gdb/.config/ksensors5rc-2024-05-28_22:53:13
- - SETUP: setup ksensors5 config
-ln -s -f /home/gdb/.var/app/net.sourceforge.ksensors5/config/ksensors5rc /home/gdb/.config/ksensors5rc
- - SETUP: setup ksensors5 autostart
+desktopFile: /home/gdb/.local/share/flatpak/app/net.sourceforge.ksensors6/current/active/export/share/applications/net.sourceforge.ksensors6.desktop
+ - SETUP: save ksensors6 config
+mv /home/gdb/.config/ksensors6rc /home/gdb/.config/ksensors6rc-2024-05-28_22:53:13
+ - SETUP: setup ksensors6 config
+ln -s -f /home/gdb/.var/app/net.sourceforge.ksensors6/config/ksensors6rc /home/gdb/.config/ksensors6rc
+ - SETUP: setup ksensors6 autostart
 mkdir -p /home/gdb/.config/autostart
-cp -L /home/gdb/.local/share/flatpak/app/net.sourceforge.ksensors5/current/active/export/share/applications/net.sourceforge.ksensors5.desktop /home/gdb/.config/autostart
+cp -L /home/gdb/.local/share/flatpak/app/net.sourceforge.ksensors6/current/active/export/share/applications/net.sourceforge.ksensors6.desktop /home/gdb/.config/autostart
 
 
 
@@ -142,11 +143,11 @@ flatpak install org.kde.Platform org.kde.Sdk
 # confirm
 
 
-# unpack the ksensors5 source
+# unpack the ksensors6 source
 
-tar -jxvf ksensors5-xxx.tar.bz2
+tar -jxvf ksensors6-xxx.tar.bz2
 
 
 # create the flatpak package
 
-ksensors5/makepack.sh "BUILD-FLATPAK"
+ksensors6/makepack.sh "BUILD-FLATPAK"

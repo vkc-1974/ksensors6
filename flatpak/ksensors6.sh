@@ -15,7 +15,7 @@ shareHomePath=$HOME"/.local/share"
 desktopFile=$(find "$shareHomePath" -follow -path "*/current/active/export/*" -name "$FLATPAK_ID.desktop")
 iconsFilesPath=${desktopFile/export\/*\/applications\/*/files/share/icons}
 iconsExportsPath=${iconsFilesPath/app\/*\/current\/active\/files/exports}
-testIconsFile=$iconsFilesPath"/hicolor/32x32/apps/net.sourceforge.ksensors5.png"
+testIconsFile=$iconsFilesPath"/hicolor/32x32/apps/net.sourceforge.ksensors6.png"
 
 if [ $(expr "$options" : ".*DEBUG") != 0 ]; then
     echo -e "\n - SETUP: parameters detected"
@@ -35,13 +35,13 @@ if [ $(expr "$options" : ".*DEBUG") != 0 ]; then
     echo "testIconsFile: " $testIconsFile
 fi
 
-# setup ksensors5 config, icons, and ksensors5 autostart
+# setup ksensors6 config, icons, and ksensors6 autostart
 if [ "$confHomeFile" ] && [ "$confAppFile" ]; then
     if ! [ -f "$confHomeFile" ] || ! [ -h "$confHomeFile" ] || [ $(expr "$options" : ".*SETUP") != 0 ]; then
 
-# setup ksensors5 config
+# setup ksensors6 config
 	if [ -f "$confHomeFile" ] || [ -h "$confHomeFile" ]; then
-	    echo -e "\n - SETUP: save ksensors5 config"
+	    echo -e "\n - SETUP: save ksensors6 config"
 
 	    if [ $(expr "$options" : ".*DEBUG") != 0 ]; then
 		echo mv "$confHomeFile" "$confHomeFile""-""$txtDate"
@@ -50,7 +50,7 @@ if [ "$confHomeFile" ] && [ "$confAppFile" ]; then
 	    mv "$confHomeFile" "$confHomeFile""-""$txtDate"
 	fi
 
-	echo -e "\n - SETUP: setup ksensors5 config"
+	echo -e "\n - SETUP: setup ksensors6 config"
 
 	if ! [ -f "$confAppFile" ]; then
 	    if [ $(expr "$options" : ".*DEBUG") != 0 ]; then
@@ -66,9 +66,9 @@ if [ "$confHomeFile" ] && [ "$confAppFile" ]; then
 
 	ln -s -f "$confAppFile" "$confHomeFile"
 
-# setup ksensors5 autostart
+# setup ksensors6 autostart
 	if [ -f "$desktopFile" ] || [ -h "$desktopFile" ]; then
-	    echo -e "\n - SETUP: setup ksensors5 autostart"
+	    echo -e "\n - SETUP: setup ksensors6 autostart"
 
 	    if [ $(expr "$options" : ".*DEBUG") != 0 ]; then
 		echo mkdir -p "$confHomePath""/autostart"
@@ -82,31 +82,31 @@ if [ "$confHomeFile" ] && [ "$confAppFile" ]; then
 
 
 #    if ! [ -f "$testIconsFile" ] || ! [ -h "$testIconsFile" ] || [ $(expr "$options" : ".*SETUP") != 0 ]; then
-# setup ksensors5 icons
-#	echo -e "\n - SETUP: setup ksensors5 icons"
+# setup ksensors6 icons
+#	echo -e "\n - SETUP: setup ksensors6 icons"
 
 #	if [ $(expr "$options" : ".*DEBUG") != 0 ]; then
-#	    echo cp -a "$iconsFilesPath""/hicolor/32x32/apps/net.sourceforge.ksensors5.png" "$iconsFilesPath""/hicolor/32x32/apps/ksensors5.png"
-#	    echo cp -a "$iconsFilesPath""/hicolor/16x16/apps/net.sourceforge.ksensors5.png" "$iconsFilesPath""/hicolor/16x16/apps/ksensors5.png"
-#	    echo cp -a "$iconsFilesPath""/locolor/32x32/apps/net.sourceforge.ksensors5.png" "$iconsFilesPath""/locolor/32x32/apps/ksensors5.png"
-#	    echo cp -a "$iconsFilesPath""/locolor/16x16/apps/net.sourceforge.ksensors5.png" "$iconsFilesPath""/locolor/16x16/apps/ksensors5.png"
+#	    echo cp -a "$iconsFilesPath""/hicolor/32x32/apps/net.sourceforge.ksensors6.png" "$iconsFilesPath""/hicolor/32x32/apps/ksensors6.png"
+#	    echo cp -a "$iconsFilesPath""/hicolor/16x16/apps/net.sourceforge.ksensors6.png" "$iconsFilesPath""/hicolor/16x16/apps/ksensors6.png"
+#	    echo cp -a "$iconsFilesPath""/locolor/32x32/apps/net.sourceforge.ksensors6.png" "$iconsFilesPath""/locolor/32x32/apps/ksensors6.png"
+#	    echo cp -a "$iconsFilesPath""/locolor/16x16/apps/net.sourceforge.ksensors6.png" "$iconsFilesPath""/locolor/16x16/apps/ksensors6.png"
 
 #	    echo
-#	    echo cp -a "$iconsExportsPath""/hicolor/32x32/apps/net.sourceforge.ksensors5.png" "$iconsExportsPath""/hicolor/32x32/apps/ksensors5.png"
-#	    echo cp -a "$iconsExportsPath""/hicolor/16x16/apps/net.sourceforge.ksensors5.png" "$iconsExportsPath""/hicolor/16x16/apps/ksensors5.png"
-#	    echo cp -a "$iconsExportsPath""/locolor/32x32/apps/net.sourceforge.ksensors5.png" "$iconsExportsPath""/locolor/32x32/apps/ksensors5.png"
-#	    echo cp -a "$iconsExportsPath""/locolor/16x16/apps/net.sourceforge.ksensors5.png" "$iconsExportsPath""/locolor/16x16/apps/ksensors5.png"
+#	    echo cp -a "$iconsExportsPath""/hicolor/32x32/apps/net.sourceforge.ksensors6.png" "$iconsExportsPath""/hicolor/32x32/apps/ksensors6.png"
+#	    echo cp -a "$iconsExportsPath""/hicolor/16x16/apps/net.sourceforge.ksensors6.png" "$iconsExportsPath""/hicolor/16x16/apps/ksensors6.png"
+#	    echo cp -a "$iconsExportsPath""/locolor/32x32/apps/net.sourceforge.ksensors6.png" "$iconsExportsPath""/locolor/32x32/apps/ksensors6.png"
+#	    echo cp -a "$iconsExportsPath""/locolor/16x16/apps/net.sourceforge.ksensors6.png" "$iconsExportsPath""/locolor/16x16/apps/ksensors6.png"
 #	fi
 
-#	cp -a "$iconsFilesPath""/hicolor/32x32/apps/net.sourceforge.ksensors5.png" "$iconsFilesPath""/hicolor/32x32/apps/ksensors5.png"
-#	cp -a "$iconsFilesPath""/hicolor/16x16/apps/net.sourceforge.ksensors5.png" "$iconsFilesPath""/hicolor/16x16/apps/ksensors5.png"
-#	cp -a "$iconsFilesPath""/locolor/32x32/apps/net.sourceforge.ksensors5.png" "$iconsFilesPath""/locolor/32x32/apps/ksensors5.png"
-#	cp -a "$iconsFilesPath""/locolor/16x16/apps/net.sourceforge.ksensors5.png" "$iconsFilesPath""/locolor/16x16/apps/ksensors5.png"
+#	cp -a "$iconsFilesPath""/hicolor/32x32/apps/net.sourceforge.ksensors6.png" "$iconsFilesPath""/hicolor/32x32/apps/ksensors6.png"
+#	cp -a "$iconsFilesPath""/hicolor/16x16/apps/net.sourceforge.ksensors6.png" "$iconsFilesPath""/hicolor/16x16/apps/ksensors6.png"
+#	cp -a "$iconsFilesPath""/locolor/32x32/apps/net.sourceforge.ksensors6.png" "$iconsFilesPath""/locolor/32x32/apps/ksensors6.png"
+#	cp -a "$iconsFilesPath""/locolor/16x16/apps/net.sourceforge.ksensors6.png" "$iconsFilesPath""/locolor/16x16/apps/ksensors6.png"
 #
-#	cp -a "$iconsExportsPath""/hicolor/32x32/apps/net.sourceforge.ksensors5.png" "$iconsExportsPath""/hicolor/32x32/apps/ksensors5.png"
-#	cp -a "$iconsExportsPath""/hicolor/16x16/apps/net.sourceforge.ksensors5.png" "$iconsExportsPath""/hicolor/16x16/apps/ksensors5.png"
-#	cp -a "$iconsExportsPath""/locolor/32x32/apps/net.sourceforge.ksensors5.png" "$iconsExportsPath""/locolor/32x32/apps/ksensors5.png"
-#	cp -a "$iconsExportsPath""/locolor/16x16/apps/net.sourceforge.ksensors5.png" "$iconsExportsPath""/locolor/16x16/apps/ksensors5.png"
+#	cp -a "$iconsExportsPath""/hicolor/32x32/apps/net.sourceforge.ksensors6.png" "$iconsExportsPath""/hicolor/32x32/apps/ksensors6.png"
+#	cp -a "$iconsExportsPath""/hicolor/16x16/apps/net.sourceforge.ksensors6.png" "$iconsExportsPath""/hicolor/16x16/apps/ksensors6.png"
+#	cp -a "$iconsExportsPath""/locolor/32x32/apps/net.sourceforge.ksensors6.png" "$iconsExportsPath""/locolor/32x32/apps/ksensors6.png"
+#	cp -a "$iconsExportsPath""/locolor/16x16/apps/net.sourceforge.ksensors6.png" "$iconsExportsPath""/locolor/16x16/apps/ksensors6.png"
 #    fi # if ! [ -f "$testIconsFile" ] || ! [ -h "$testIconsFile" ] || [ $(expr "$options" : ".*SETUP") != 0 ]; then
 
 fi # if [ "$confHomeFile" ] && [ "$confAppFile" ]; then

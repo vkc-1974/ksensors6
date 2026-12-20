@@ -22,8 +22,8 @@
 #include "general.h"
 
 
-Q_LOGGING_CATEGORY(qlcMain, "ks5.Main")
-Q_LOGGING_CATEGORY(qlcLMSensorsAlarms, "ks5.LMSensorsAlarms")
+Q_LOGGING_CATEGORY(qlcMain, "ks6.Main")
+Q_LOGGING_CATEGORY(qlcLMSensorsAlarms, "ks6.LMSensorsAlarms")
 
 // #define Icon(x) KGlobal::instance()->iconLoader()->loadIcon( x, KIcon::NoGroup, KIcon::SizeMedium )
 QString findIcon( const char *name )

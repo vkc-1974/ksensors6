@@ -7,16 +7,19 @@
 %global release %(echo %file_autorelease | sed -e 's/\\(.*\\)\\(\\.\\)\\(.*\\)/%file_release\\2\\3/')
 %global package_version %file_version
 
-Name:           ksensors5
+Name:           ksensors6
 Version:        %version
 # Release:        %%autorelease
 Release:        %release
 Summary:        Front-end for lm-sensors and hddtemp
+Provides:       ksensors5 = %{version}-%{release}
+Obsoletes:      ksensors5 < %{version}-%{release}
 
 Group:          System
 License:        GPL-2.0-or-later
-URL:            https://sourceforge.net/p/ksensors5
-Source:         https://downloads.sourceforge.net/%{name}/%{name}-%{file_version}.tar.bz2
+# Original project: https://sourceforge.net/projects/ksensors5/
+URL:            https://github.com/vkc-1974/ksensors6
+Source:         %{name}-%{file_version}.tar.bz2
 
 BuildRequires:  appstream
 BuildRequires:  cmake
@@ -42,9 +45,9 @@ Requires:       hicolor-icon-theme
 Requires:       kde-filesystem
 
 %description
-ksensors5 is a lmsensors and hddtemp frontend for Qt6.
+ksensors6 is a lmsensors and hddtemp frontend for Qt6 and KDE Frameworks 6.
 
-It is a fork of ksensors and several customizations.
+It is a clone of ksensors5 with Qt5/KDE5 support removed.
 
 %prep
 %autosetup -p1 -n %{name}
@@ -63,7 +66,7 @@ desktop-file-validate %{buildroot}%{_kf6_datadir}/applications/%{name}.desktop
 %files -f %{name}.lang
 %license COPYING
 %doc AUTHORS README 
-%{_bindir}/ksensors5
+%{_bindir}/ksensors6
 %{_docdir}/HTML/en/%{name}/index.docbook
 %{_kf6_datadir}/%{name}/
 %{_kf6_datadir}/applications/%{name}.desktop

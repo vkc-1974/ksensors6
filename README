@@ -1,41 +1,36 @@
 ==================================================================
-KSensors5 https://sourceforge.net/projects/ksensors5/
-author    Giuseppe Della Bianca <giusdbg@gmail.com>
+KSensors6 https://github.com/vkc-1974/ksensors6
+based on KSensors5 https://sourceforge.net/projects/ksensors5/
+original author    Giuseppe Della Bianca <giusdbg@gmail.com>
 ==================================================================
 
 General Information
 ---------------------
 
-ksensors5 is a lmsensors and hddtemp frontend, you must install and configure lm_sensors and hddtemp .
+ksensors6 is a lmsensors and hddtemp frontend, you must install and configure lm_sensors and hddtemp .
 By manually configuring the loading of the ' drivetemp ' kernel module, lmsensors is able
 to detect the temperature of the disks (and you can avoid using hddtemp).
 
-ksensors5 uses Qt 6 and KDE Frameworks 6 libraries
+ksensors6 uses Qt 6 and KDE Frameworks 6 libraries only.
 
+ksensors6 is a clone of ksensors5 with Qt5/KDE5 support removed.
+
+Its configuration file is named ksensors6rc; settings from ksensors5rc are not migrated.
+The Flatpak application ID is net.sourceforge.ksensors6.
+
+The original README for ksensors5 is preserved as README.ksensors5.
 
 INFO
 
-ksensors5 is a fork of ksensors and several customizations.
+Thanks to Giuseppe Della Bianca for the original ksensors5 project
+and to Miguel Novas for the original ksensors.
 
 It also works in gnome, but since the system tray is missing, the sensors anchored in
 the system tray are missing, and the ability to close the window with the panels is missing.
 
-ksensors5
-- Release ksensors5 0.0.1
+ksensors6
 - Last official version in git repository.
 - Last change on .tar.bz2 file.
 
 Report bugs, test, etc., are welcome;
 Requests are welcome, but it is not guaranteed when and if they will be processed.
-
-
-
-
-
-ksensors4 (qt/kde 4)
-- Release v2.
-
-ksensors3 (qt/kde 3)
-- Resources need to be installed.
-- The installation settings need to be full reviewed.
-- In the autostart .desktop file, to Exec= manually add --autostart .

@@ -1,5 +1,6 @@
 ==================================================================
-KSensors5 https://sourceforge.net/projects/ksensors5/
+KSensors6 https://github.com/vkc-1974/ksensors6
+original KSensors5 https://sourceforge.net/projects/ksensors5/
 author    Giuseppe Della Bianca <giusdbg@gmail.com>
 ==================================================================
 
@@ -27,11 +28,11 @@ CONFIGURE, COMPILING, INSTALL
 
 
 
-# unpack the ksensors5 source
+# unpack the ksensors6 source
 
-tar -jxvf ksensors5-xxx.tar.bz2
+tar -jxvf ksensors6-xxx.tar.bz2
 
-cd ksensors5
+cd ksensors6
 
 # remove cmake cache
 
@@ -73,11 +74,11 @@ make VERBOSE=1
 
 # debug log
 
-export QT_LOGGING_RULES="*.debug=true;ks5.*=true;qt.*=false;kf.*=false"
+export QT_LOGGING_RULES="*.debug=true;ks6.*=true;qt.*=false;kf.*=false"
 
 # program run
 
-src/bin/ksensors5
+src/bin/ksensors6
 
 
 

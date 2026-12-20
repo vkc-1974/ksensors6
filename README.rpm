@@ -1,5 +1,6 @@
 ==================================================================
-KSensors5 https://sourceforge.net/projects/ksensors5/
+KSensors6 https://github.com/vkc-1974/ksensors6
+original KSensors5 https://sourceforge.net/projects/ksensors5/
 author    Giuseppe Della Bianca <giusdbg@gmail.com>
 ==================================================================
 
@@ -15,7 +16,7 @@ Please read README file.
 # WARNING, The rpm packages in the tar file may not be updated to the latest version,
 # and are only for a specific version of Fedora
 
-Download rpm packages for your system from
+Original ksensors5 rpm packages are available from
 
 https://copr.fedorainfracloud.org/coprs/giusdbg/ksensors5/builds/
 
@@ -23,16 +24,16 @@ https://copr.fedorainfracloud.org/coprs/giusdbg/ksensors5/builds/
 
 # RPM INSTALLATION
 
-# unpack the ksensors5 source
+# unpack the ksensors6 source
 
-tar -jxvf ksensors5-xxx.tar.bz2
+tar -jxvf ksensors6-xxx.tar.bz2
 
-cd ksensors5
+cd ksensors6
 
 
 # for qt 6 and kde 6
 
-rpm -ivh package/rpm/ksensors5-x.x.x-x.fcxx.x86_64.rpm
+rpm -ivh package/rpm/ksensors6-x.x.x-x.fcxx.x86_64.rpm
 
 
 
@@ -51,11 +52,11 @@ dnf install fedora-packager rpmdevtools gcc
 rpmdev-setuptree
 
 
-# unpack the ksensors5 source
+# unpack the ksensors6 source
 
-tar -jxvf ksensors5-xxx.tar.bz2
+tar -jxvf ksensors6-xxx.tar.bz2
 
 
 # create the rpm package
 
-ksensors5/makepack.sh "BUILD-RPM"
+ksensors6/makepack.sh "BUILD-RPM"

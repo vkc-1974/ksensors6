@@ -1,6 +1,6 @@
 #!/bin/bash
 
-progName="ksensors5"
+progName="ksensors6"
 progVers="-0.0.4"
 progBuild="-1"
 progDate=$(date '+%Y-%m-%d')
@@ -26,27 +26,27 @@ if [ -d "package" ] && [ -d "src" ]; then
 
 	read -n 1 -s -r -p "Press any key to continue (TAR SRC RPM)"
 
-	tar --exclude=package -jcvf "$progName""$progVers""$progBuild".tar.bz2 ksensors5
+	tar --exclude=package -jcvf "$progName""$progVers""$progBuild".tar.bz2 ksensors6
 	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
 
 	read -n 1 -s -r -p "Press any key to continue (TAR SPEC RPM)"
 	echo
 
-# set up ksensors5 source code
+# set up ksensors6 source code
 	cp "$progName""$progVers""$progBuild".tar.bz2 ~/rpmbuild/SOURCES/
 	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
 
 	cd ~/rpmbuild/SOURCES/
 	pwd
 
-# unpack the ksensors5 rpm spec file
+# unpack the ksensors6 rpm spec file
 	tar -jxvf "$progName""$progVers""$progBuild".tar.bz2 "*.spec"
 	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
 
 	read -n 1 -s -r -p "Press any key to continue (BUILD RPM)"
 
 # create the rpm package for qt 6 and kde 6
-	rpmbuild -ba ksensors5/ksensors5_6.spec
+	rpmbuild -ba ksensors6/ksensors6.spec
 	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
 
 	read -n 1 -s -r -p "Press any key to continue (CREATE RPM)"
@@ -75,7 +75,7 @@ if [ -d "package" ] && [ -d "src" ]; then
 	rm -rf flatpak/build flatpak/export .flatpak-builder
 
 # compiling the flatpak package for qt 6 and kde 6
-	flatpak-builder flatpak/build ksensors5_6.yaml --force-clean
+	flatpak-builder flatpak/build ksensors6.yaml --force-clean
 	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
 
 	read -n 1 -s -r -p "Press any key to continue (CREATE FLATPAK)"
@@ -85,7 +85,7 @@ if [ -d "package" ] && [ -d "src" ]; then
 	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
 
 # create the flatpak package for qt 6 and kde 6
-	flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo flatpak/export package/flatpak/ksensors5.flatpak net.sourceforge.ksensors5
+	flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo flatpak/export package/flatpak/ksensors6.flatpak net.sourceforge.ksensors6
 	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
 
 	echo "package/flatpak/"
@@ -108,9 +108,9 @@ if [ -d "package" ] && [ -d "src" ]; then
 
 	cd ..
 
-	tar --exclude=package -jcvf "$progName""$progVers""$progBuild".tar.bz2 ksensors5
+	tar --exclude=package -jcvf "$progName""$progVers""$progBuild".tar.bz2 ksensors6
 
-	tar -jcvf "$progName""$progVers"_"$progDate".tar.bz2 ksensors5
+	tar -jcvf "$progName""$progVers"_"$progDate".tar.bz2 ksensors6
     fi
 else # if [ -d "package" ] && [ -d "src" ]; then
     pwd

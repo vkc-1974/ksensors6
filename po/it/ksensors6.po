@@ -5,7 +5,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: ksensors5 0.0.1\n"
+"Project-Id-Version: ksensors6 0.0.1\n"
 "POT-Creation-Date: 2003-03-04 22:06+0100\n"
 "PO-Revision-Date: 2004-09-15 21:56+0200\n"
 "Last-Translator: Luca Monducci <luca.mo@tiscali.it>\n"

@@ -34,7 +34,7 @@ int main( int argc, char *argv[] )
         qputenv( "QT_QPA_PLATFORM", "xcb" );
 
     if (!qEnvironmentVariableIsSet ( "QT_LOGGING_RULES" ))
-        qputenv( "QT_LOGGING_RULES", "*.debug=true;ks5.*=false;qt.*=false;kf.*=false" );
+        qputenv( "QT_LOGGING_RULES", "*.debug=true;ks6.*=false;qt.*=false;kf.*=false" );
 
 
 //  QString appPath = QApplication::applicationDirPath();
@@ -89,9 +89,9 @@ int main( int argc, char *argv[] )
   
   KLocalizedString::setApplicationDomain( COMPNAME );
   
-  KAboutData aboutData( QStringLiteral ( COMPNAME ), i18n("KSensors5"),
+  KAboutData aboutData( QStringLiteral ( COMPNAME ), i18n("KSensors6"),
     QStringLiteral ( COMPVERS ), i18n (description), KAboutLicense::GPL_V2,
-    ki18n ("(c) 2023, Giuseppe Della Bianca").toString(), QString(), qsFL1( "https://sourceforge.net/projects/ksensors5/" ), QStringLiteral ("giusdbg@gmail.com"));
+    ki18n ("(c) 2023, Giuseppe Della Bianca").toString(), QString(), qsFL1( "https://github.com/vkc-1974/ksensors6" ), QStringLiteral ("giusdbg@gmail.com"));
 
   aboutData.addAuthor( i18n ("Giuseppe Della Bianca"), i18n("Author"), qsFL1( "giusdbg@gmail.com" ) );
   aboutData.addAuthor( i18n ("original author Miguel Novas"), QString(), qsFL1( "michaell@teleline.es" ) );

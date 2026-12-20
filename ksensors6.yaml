@@ -1,11 +1,11 @@
-id: net.sourceforge.ksensors5
+id: net.sourceforge.ksensors6
 runtime: org.kde.Platform
 default-branch: master
 runtime-version: 6.8
 sdk: org.kde.Sdk
-command: ksensors5
-rename-icon: ksensors5
-rename-desktop-file: ksensors5.desktop
+command: ksensors6
+rename-icon: ksensors6
+rename-desktop-file: ksensors6.desktop
 desktop-file-name-suffix: ' (flatpak)'
 tags:
     - graphics
@@ -52,17 +52,17 @@ modules:
     sources:
       - type: dir
         path: ./flatpak/hddtemp/hddtemp-0.3-beta15
-  - name: ksensors5
+  - name: ksensors6
     buildsystem: cmake
     make-args:
       - VERBOSE=1
     post-install:
       - cp ../flatpak/hddtemp/hddtemp.sh /app/bin/hddtemp
-      - mv /app/bin/ksensors5 /app/sbin/
-      - cp ../flatpak/ksensors5.sh /app/bin/ksensors5
+      - mv /app/bin/ksensors6 /app/sbin/
+      - cp ../flatpak/ksensors6.sh /app/bin/ksensors6
     builddir: true
     sources:
       - type: dir
         path: ./
 cleanup-commands:
-  - eu-unstrip /app/sbin/ksensors5 /app/lib/debug/sbin/ksensors5.debug -o /app/sbin/ksensors5_debug
+  - eu-unstrip /app/sbin/ksensors6 /app/lib/debug/sbin/ksensors6.debug -o /app/sbin/ksensors6_debug
