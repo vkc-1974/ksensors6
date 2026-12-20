@@ -43,14 +43,9 @@ cd ksensors5
 # install the ksensor5 flatpak package
 # (attention, only installation as user is supported)
 
-# for qt 5 and kde 5
-
-flatpak install --user package/flatpak/ksensors5_5.flatpak
-
-
 # for qt 6 and kde 6
 
-flatpak install --user package/flatpak/ksensors5_6.flatpak
+flatpak install --user package/flatpak/ksensors5.flatpak
 
 
 
@@ -141,7 +136,7 @@ flatpak install org.kde.Platform org.kde.Sdk
 
 # choose system
 
-# choose the 5.15-24.08 version to compile for kde 5, the 6.8 version for compile for kde 6.
+# choose the 6.8 version to compile for kde 6.
 # (to use a different version use the option --runtime-version=VERSION of flatpak-builder command in the step that uses it.)
 
 # confirm

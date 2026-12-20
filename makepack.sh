@@ -43,45 +43,18 @@ if [ -d "package" ] && [ -d "src" ]; then
 	tar -jxvf "$progName""$progVers""$progBuild".tar.bz2 "*.spec"
 	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
 
-	read -n 1 -s -r -p "Press any key to continue (BUILD RPM 5)"
-
-# create the rpm package for qt 5 and kde 5
-	rpmbuild -ba ksensors5/ksensors5_5.spec
-	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
-
-	read -n 1 -s -r -p "Press any key to continue (CREATE RPM 5)"
-
-	cd $progMakeDir
-	pwd
-
-	cp ~/rpmbuild/RPMS/x86_64/"$progName""$progVers""$progBuild".*\.rpm package/rpm/
-	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
-
-	rename "$progName" "$progName"_5 package/rpm/"$progName""$progVers""$progBuild".*\.rpm
-	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
-
-	echo "package/rpm/"
-	ls -alt package/rpm/
-
-
-	read -n 1 -s -r -p "Press any key to continue (BUILD RPM 6)"
-
-	cd ~/rpmbuild/SOURCES/
-	pwd
+	read -n 1 -s -r -p "Press any key to continue (BUILD RPM)"
 
 # create the rpm package for qt 6 and kde 6
 	rpmbuild -ba ksensors5/ksensors5_6.spec
 	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
 
-	read -n 1 -s -r -p "Press any key to continue (CREATE RPM 6)"
+	read -n 1 -s -r -p "Press any key to continue (CREATE RPM)"
 
 	cd $progMakeDir
 	pwd
 
 	cp ~/rpmbuild/RPMS/x86_64/"$progName""$progVers""$progBuild".*\.rpm package/rpm/
-	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
-
-	rename "$progName" "$progName"_6 package/rpm/"$progName""$progVers""$progBuild".*\.rpm
 	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
 
 	echo "package/rpm/"
@@ -92,7 +65,7 @@ if [ -d "package" ] && [ -d "src" ]; then
 
 	pwd
 
-	read -n 1 -s -r -p "Press any key to continue (BUILD FLATPAK 5)"
+	read -n 1 -s -r -p "Press any key to continue (BUILD FLATPAK)"
 
 # remove cmake cache
 	rm -rf CMakeFiles CMakeCache.txt .cmake build locale src/CMakeFiles
@@ -101,41 +74,18 @@ if [ -d "package" ] && [ -d "src" ]; then
 # remove flatpak cache
 	rm -rf flatpak/build flatpak/export .flatpak-builder
 
-# compiling the flatpak package for qt 5 and kde 5
-	flatpak-builder flatpak/build ksensors5_5.yaml --force-clean
-	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
-
-	read -n 1 -s -r -p "Press any key to continue (CREATE FLATPAK 5)"
-
-# export compiling the flatpak package
-	flatpak build-export flatpak/export flatpak/build
-	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
-
-# create the flatpak package for qt 5 and kde 5
-	flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo flatpak/export package/flatpak/ksensors5_5.flatpak net.sourceforge.ksensors5
-	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
-
-	echo "package/flatpak/"
-	ls -alt package/flatpak/
-
-
-	read -n 1 -s -r -p "Press any key to continue (BUILD FLATPAK 6)"
-
-# remove flatpak cache
-	rm -rf flatpak/build flatpak/export .flatpak-builder
-
 # compiling the flatpak package for qt 6 and kde 6
 	flatpak-builder flatpak/build ksensors5_6.yaml --force-clean
 	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
 
-	read -n 1 -s -r -p "Press any key to continue (CREATE FLATPAK 6)"
+	read -n 1 -s -r -p "Press any key to continue (CREATE FLATPAK)"
 
 # export compiling the flatpak package
 	flatpak build-export flatpak/export flatpak/build
 	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
 
 # create the flatpak package for qt 6 and kde 6
-	flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo flatpak/export package/flatpak/ksensors5_6.flatpak net.sourceforge.ksensors5
+	flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo flatpak/export package/flatpak/ksensors5.flatpak net.sourceforge.ksensors5
 	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
 
 	echo "package/flatpak/"

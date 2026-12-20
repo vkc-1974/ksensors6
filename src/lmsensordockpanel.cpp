@@ -365,11 +365,7 @@ void LMSensorDockPanel::trayIconActivated( bool active, const QPoint &pos )
 {
     Q_UNUSED(active);
 
-#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))  
-    QMouseEvent e ( QEvent::MouseButtonRelease, pos, Qt::LeftButton, Qt::LeftButton, Qt::NoModifier );
-#else  
     QMouseEvent e ( QEvent::MouseButtonRelease, pos.toPointF(), pos.toPointF(), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier );
-#endif
   
     Q_EMIT mouseEvent(&e);
 

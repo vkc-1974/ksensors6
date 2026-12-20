@@ -29,7 +29,6 @@
 #include "lmsensorsalarms.h"
 
 
-// Phonon::MediaObject *LMSensorsAlarms::media = nullptr;
 QMediaPlayer *LMSensorsAlarms::media = nullptr;
 
 LMSensorsAlarms::LMSensorsAlarms( SensorDevsList *sensors, QObject *parent, const QString &name ) : QObject( /* parent,name */ )
@@ -42,17 +41,10 @@ LMSensorsAlarms::LMSensorsAlarms( SensorDevsList *sensors, QObject *parent, cons
  soundPlay.clear();
  connect( sensors, SIGNAL(valueChanged(Sensor *)) , this, SLOT(setValueChanged(Sensor *)) );
 
-//    media = new Phonon::MediaObject( this );
-//    Phonon::createPath( media, new Phonon::AudioOutput( Phonon::MusicCategory, this ));
     media = new QMediaPlayer();
-#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-    media->setVolume(100);
-#else
-//    connect(QMediaPlayer, &QMediaPlayer::positionChanged, this, &MediaExample::positionChanged);
     QAudioOutput *qaoMedia = new QAudioOutput();
     media->setAudioOutput ( qaoMedia );
     qaoMedia->setVolume ( 100 );
-#endif
 }
 
 LMSensorsAlarms::~LMSensorsAlarms()
@@ -90,12 +82,7 @@ void LMSensorsAlarms::playSound( const QString &sound )
    qCDebug(qlcLMSensorsAlarms) << "\033[91m" << "playSound " << QStandardPaths::GenericDataLocation << qsPreFile << "\033[0m";
    qCDebug(qlcLMSensorsAlarms) << "\033[91m" << "playSound " << sound << qsSoundFile << "\033[0m";
    
-//    media->setCurrentSource( QUrl::fromLocalFile ( qsSoundFile ) );
-#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-    media->setMedia( QUrl::fromLocalFile ( qsSoundFile ) );
-#else
     media->setSource( QUrl::fromLocalFile ( qsSoundFile ) );
-#endif
     media->play();
 }
 
@@ -151,11 +138,6 @@ void LMSensorsAlarms::setValueChanged(Sensor *sensor)
 
 void LMSensorsAlarms::timerEvent( QTimerEvent * )
 {
-//    media->setCurrentSource( QUrl::fromLocalFile (soundPlay) );
-#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-    media->setMedia( QUrl::fromLocalFile ( soundPlay ) );
-#else
     media->setSource( QUrl::fromLocalFile ( soundPlay ) );
-#endif
     media->play();
 }

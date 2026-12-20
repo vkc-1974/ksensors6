@@ -16,24 +16,12 @@ CONFIGURE, COMPILING, INSTALL
 
 # install this packages from system's package manager
 
-# to compile using qt 5 and kde 5 libraries
-
-# - qt5-qtbase-devel qt5-qtmultimedia-devel qt5-qtx11extras-devel
-
-# - kf5-kcoreaddons-devel kf5-kwidgetsaddons-devel kf5-kdbusaddons-devel kf5-ki18n-devel
-# - kf5-kxmlgui-devel kf5-kwindowsystem-devel kf5-knotifications-devel
-# - phonon-qt5-devel (unused)
-# - lm_sensors-devel hddtemp
-# - cmake-data
-
-
 # to compile using qt 6 and kde 6 libraries
 
 # - qt6-qtbase-devel qt6-qtmultimedia-devel
 
 # - kf6-kcoreaddons-devel kf6-kwidgetsaddons-devel kf6-kdbusaddons-devel kf6-ki18n-devel
 # - kf6-kxmlgui-devel kf6-kwindowsystem-devel kf6-kstatusnotifieritem-devel
-# - phonon-qt6-devel (unused)
 # - lm_sensors-devel hddtemp
 # - cmake-data
 
@@ -51,17 +39,7 @@ rm -rf CMakeFiles CMakeCache.txt .cmake build locale src/CMakeFiles
 
 # cmake configure
 
-# to compile using qt 5 and kde 5 libraries
-
-cmake ./ -DKS_QTVERSION=5
-
-# to compile using qt 6 and kde 6 libraries
-
-cmake ./ -DKS_QTVERSION=6
-
-# to compile using search first for qt 6 and kde 6 libraries and then for 5
-
-cmake ./ -DKS_QTVERSION=
+cmake ./
 
 # multiple compilation (16 simultaneous compilations)
 
@@ -84,7 +62,7 @@ make uninstall
 
 rm -rf CMakeFiles CMakeCache.txt .cmake build locale src/CMakeFiles
 
-# debug cmake configure (add -DKS_QTVERSION ... )
+# debug cmake configure
 
 cmake -S ./ -B build --trace-source=CMakeLists.txt --trace-expand
 

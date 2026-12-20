@@ -22,8 +22,6 @@
 
 #include <qobject.h>
 #include <qstring.h>
-// #include <phonon/audiooutput.h>
-// #include <phonon/mediaobject.h>
 #include <qmediaplayer.h>
 #include <qaudiooutput.h>
 
@@ -56,7 +54,6 @@ private:
   int     sensorCount;
   QString soundPlay;
 
-//    static Phonon::MediaObject *media;
     static QMediaPlayer *media;
 
   int idTimer;

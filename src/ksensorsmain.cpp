@@ -571,11 +571,7 @@ void KsensorsMain::mouseEventReceived(QMouseEvent *e)
    if( e->button()==Qt::LeftButton  ) minimizeRestoreWidget();
    if( e->button()==Qt::RightButton )
    {
-#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-       qmContext->popup(e->globalPos());
-#else
        qmContext->popup(e->globalPosition().toPoint());
-#endif
    }
  }
 }

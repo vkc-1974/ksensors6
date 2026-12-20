@@ -1,7 +1,5 @@
 cmake_minimum_required(VERSION 3.16 FATAL_ERROR)
 
-include(CMakePrintHelpers)
-
 #set(CMAKE_AUTOMOC ON)
 #set(CMAKE_AUTOUIC ON)
 
@@ -20,28 +18,6 @@ endif(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
 set(QT_MIN_VERSION "6.6.0")
 set(KF_MIN_VERSION "6.5.0")
 
-if(NOT DEFINED KS_QTVERSION OR KS_QTVERSION STREQUAL "")
-    set(KS_QTVERSION "6")
-
-    find_package(Qt${KS_QTVERSION} ${QT_MIN_VERSION} QUIET)
-    find_package(ECM ${KF_MIN_VERSION} QUIET)
-
-#                     cmake_print_variables(Qt6_FOUND)
-#		      cmake_print_variables(ECM_FOUND)
-
-    if(NOT (Qt6_FOUND AND ECM_FOUND))
-        set(KS_QTVERSION "")
-    endif()
-endif()
-
-if(NOT DEFINED KS_QTVERSION OR NOT KS_QTVERSION STREQUAL "6")
-    set(QT_MIN_VERSION "5.3.0")
-    set(KF_MIN_VERSION "5.2.0")
-
-    set(KS_QTVERSION "5") 
-endif()
-
-
 find_package(ECM ${KF_MIN_VERSION} REQUIRED)
 
 #set(CMAKE_MODULE_PATH ${ksensors5_SOURCE_DIR}/cmake/modules ${ECM_MODULE_PATH})
@@ -53,49 +29,23 @@ include(KDECompilerSettings)
 include(ECMInstallIcons)
 include(FeatureSummary)
 
-#                     cmake_print_variables(KS_QTVERSION)
-
-set(KS_KF_PACKAGE
-    StatusNotifierItem
-)
-
-if(KS_QTVERSION STREQUAL "5")
-    set (KS_QT_PACKAGE
-        X11Extras
-    )
-
-    set (KS_KF_PACKAGE
-        Notifications
-    )
-endif()
-
-find_package(Qt${KS_QTVERSION} ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS
+find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS
     Core
     Widgets
     Gui
     Multimedia
     Charts
-    ${KS_QT_PACKAGE}
 )
 
-find_package(KF${KS_QTVERSION} ${KF_MIN_VERSION} REQUIRED COMPONENTS
+find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS
     CoreAddons
     WidgetsAddons
     DBusAddons
     I18n
-    XmlGui    
+    XmlGui
     WindowSystem
-    ${KS_KF_PACKAGE}
+    StatusNotifierItem
 )
-
-#                     cmake_print_variables(QT_MIN_VERSION)
-#                     cmake_print_variables(KF_MIN_VERSION)
-#                     cmake_print_variables(QT_MAJOR_VERSION)
-#                     cmake_print_variables(KF_MAJOR_VERSION)
-#                     message(FATAL_ERROR "--- STOP ---")
-### if(KS_QTVERSION STREQUAL "5")
-###    find_package(Phonon4Qt${QT_MAJOR_VERSION} REQUIRED)
-### endif()
 find_package(Gettext REQUIRED)
 find_library(SENSORS_LIBRARY NAMES sensors REQUIRED)
 find_program(HDDTEMP_PROGRAM NAMES hddtemp REQUIRED)

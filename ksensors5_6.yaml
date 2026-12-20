@@ -54,8 +54,6 @@ modules:
         path: ./flatpak/hddtemp/hddtemp-0.3-beta15
   - name: ksensors5
     buildsystem: cmake
-    config-opts:
-      - -DKS_QTVERSION=6
     make-args:
       - VERBOSE=1
     post-install:

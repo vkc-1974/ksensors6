@@ -376,11 +376,7 @@ void PanelsWindow::startDragChild(QMouseEvent *m, QWidget *w)
 	{
 		childDraging= w;    
 		grabMouse(Qt::SizeAllCursor);
-#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-		origMousePt = w->mapFromGlobal(m->globalPos());
-#else
                 origMousePt = w->mapFromGlobal(m->globalPosition().toPoint());
-#endif
 		//w->move( m->globalPos()-mapToGlobal(QPoint(0,0))-origMousePt);
 		w->raise();
 		w->update();

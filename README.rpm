@@ -30,14 +30,9 @@ tar -jxvf ksensors5-xxx.tar.bz2
 cd ksensors5
 
 
-# for qt 5 and kde 5
-
-rpm -ivh package/rpm/ksensors5_5-x.x.x-x.fcxx.x86_64.rpm
-
-
 # for qt 6 and kde 6
 
-rpm -ivh package/rpm/ksensors5_6-x.x.x-x.fcxx.x86_64.rpm
+rpm -ivh package/rpm/ksensors5-x.x.x-x.fcxx.x86_64.rpm
 
 
 
