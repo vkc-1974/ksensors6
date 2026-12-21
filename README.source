@@ -4,141 +4,381 @@ original KSensors5 https://sourceforge.net/projects/ksensors5/
 author    Giuseppe Della Bianca <giusdbg@gmail.com>
 ==================================================================
 
-# INTRODUCTION
+INTRODUCTION
+------------
 
-Please read README file.
+This document describes how to build ksensors6 from source, install it
+into a custom directory, run it from that directory, and debug it.
 
+For a general description of the application read README first.
+For the Flatpak build see README.flatpak and README.flatpak-deps.
 
+ksensors6 requires Qt 6, KDE Frameworks 6, libsensors and hddtemp.
+hddtemp is checked by CMake at configure time.  It is still required even
+when disk temperatures are provided by the drivetemp kernel module instead.
 
-CONFIGURE, COMPILING, INSTALL
+The minimum versions used by the build are:
 
-# install and configure lm_sensors and hddtemp packages from system's package manager
+  - CMake 3.16
+  - Qt 6.6 (Core, Widgets, Gui, Multimedia, Charts)
+  - KDE Frameworks 6.5 (CoreAddons, WidgetsAddons, DBusAddons, I18n,
+    XmlGui, WindowSystem, StatusNotifierItem)
+  - a C++20 compiler
+  - libsensors
+  - hddtemp
 
 
-# install this packages from system's package manager
+DEPENDENCIES
+------------
 
-# to compile using qt 6 and kde 6 libraries
+Fedora
+~~~~~~
 
-# - qt6-qtbase-devel qt6-qtmultimedia-devel
+The RPM spec contains the complete list of build requirements.  On Fedora
+the recommended way to install them is:
 
-# - kf6-kcoreaddons-devel kf6-kwidgetsaddons-devel kf6-kdbusaddons-devel kf6-ki18n-devel
-# - kf6-kxmlgui-devel kf6-kwindowsystem-devel kf6-kstatusnotifieritem-devel
-# - lm_sensors-devel hddtemp
-# - cmake-data
+    sudo dnf builddep ksensors6.spec
 
+If the builddep command is not available, install dnf-plugins-core first:
 
+    sudo dnf install dnf-plugins-core
 
-# unpack the ksensors6 source
+The equivalent manual package list is:
 
-tar -jxvf ksensors6-xxx.tar.bz2
+    sudo dnf install cmake extra-cmake-modules gcc-c++ gettext \
+        qt6-qtbase-devel qt6-qtmultimedia-devel qt6-qtcharts-devel \
+        kf6-kcoreaddons-devel kf6-kwidgetsaddons-devel kf6-kdbusaddons-devel \
+        kf6-ki18n-devel kf6-kxmlgui-devel kf6-kwindowsystem-devel \
+        kf6-kstatusnotifieritem-devel lm_sensors-devel hddtemp
 
-cd ksensors6
+Other distributions
+~~~~~~~~~~~~~~~~~~~
 
-# remove cmake cache
+Install the equivalent development packages for Qt 6, KDE Frameworks 6,
+extra-cmake-modules, gettext, libsensors and hddtemp.  Package names differ
+between distributions; use the CMake output to identify missing components.
 
-rm -rf CMakeFiles CMakeCache.txt .cmake build locale src/CMakeFiles
+Runtime configuration
+~~~~~~~~~~~~~~~~~~~~~
 
-# cmake configure
+Install and configure lm_sensors and hddtemp with the system package
+manager.  At minimum, verify that these commands work before starting
+ksensors6:
 
-cmake ./
+    sensors
+    hddtemp -v
 
-# multiple compilation (16 simultaneous compilations)
+If hddtemp is not available or cannot access the disks, load the drivetemp
+kernel module instead.  lm-sensors will then expose disk temperatures and
+hddtemp is not needed for them.
 
-make -j 16
 
+GET THE SOURCE
+--------------
 
-# install
+From git:
 
-make install
+    git clone https://github.com/vkc-1974/ksensors6.git
+    cd ksensors6
 
-# uninstall
+Or unpack a release archive:
 
-make uninstall
+    tar -jxvf ksensors6-xxx.tar.bz2
+    cd ksensors6
 
 
+BUILD OUT OF SOURCE
+-------------------
 
-# DEBUG CONFIGURE, COMPILING VERBOSE COMPILING, DEBUG LOG, ...
+The recommended build is out of source.  The default install prefix is
+/usr.  For a build that does not require root privileges, install into a
+directory below your home directory:
 
-# remove cache
+    PREFIX="$HOME/.local/ksensors6"
 
-rm -rf CMakeFiles CMakeCache.txt .cmake build locale src/CMakeFiles
+    cmake -S . -B build \
+        -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+        -DCMAKE_INSTALL_PREFIX="$PREFIX"
 
-# debug cmake configure
+    cmake --build build -j"$(nproc)"
 
-cmake -S ./ -B build --trace-source=CMakeLists.txt --trace-expand
+If you want to install into /usr/local or /opt/ksensors6, use that path as
+CMAKE_INSTALL_PREFIX.  The install step will then need the appropriate
+permissions.
 
-# verbose compile
+Useful CMake options:
 
-make VERBOSE=1
+    -DCMAKE_BUILD_TYPE=Debug          debug build
+    -DCMAKE_BUILD_TYPE=RelWithDebInfo release build with debug information
+    -DCMAKE_INSTALL_PREFIX=...        install prefix
+    -DUSE_UNITY_CMAKE_SUPPORT=ON      unity build, faster compilation
 
+To start from a clean configuration, remove the build directory and run
+cmake again.  Do not remove CMakeCache.txt from the source directory; the
+build directory is disposable.
 
-# debug log
 
-export QT_LOGGING_RULES="*.debug=true;ks6.*=true;qt.*=false;kf.*=false"
+INSTALL INTO A CUSTOM DIRECTORY
+-------------------------------
 
-# program run
+Install the files that were built:
 
-src/bin/ksensors6
+    cmake --install build
 
+With the prefix used above the layout is:
 
+    $PREFIX/bin/ksensors6
+    $PREFIX/share/applications/ksensors6.desktop
+    $PREFIX/etc/xdg/autostart/ksensors6.desktop
+    $PREFIX/share/ksensors6/icons/
+    $PREFIX/share/ksensors6/sounds/
+    $PREFIX/share/kxmlgui5/ksensors6/ksensors6ui.rc
+    $PREFIX/share/locale/*/LC_MESSAGES/ksensors6.mo
+    $PREFIX/share/doc/HTML/en/ksensors6/index.docbook
 
-# GIT
+For packaging or testing it is possible to stage the installation:
 
-# git repository init
+    DESTDIR="$PWD/stage" cmake --install build
 
-git init
+The files are then placed below stage$PREFIX.
 
-git config user.name ........
-git config user.email ........
-git status
+If the prefix is $HOME/.local, the application is installed as
+$HOME/.local/bin/ksensors6 and its data as $HOME/.local/share/ksensors6.
+In that case the standard XDG paths already include the data directory.
 
-# object ignored
 
-git ls-files . --ignored --exclude-standard --others
+RUN FROM A CUSTOM DIRECTORY
+---------------------------
 
-# object untracked
+Add the binary directory to PATH and the data directory to XDG_DATA_DIRS:
 
-git ls-files . --exclude-standard --others
+    export PATH="$PREFIX/bin:$PATH"
+    export XDG_DATA_DIRS="$PREFIX/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 
-# add and commit
+    ksensors6
 
-git add .
+XDG_DATA_DIRS is required because:
 
-git commit -m 'Initial project.'
+  - findIcon() looks for icons/<name> through
+    QStandardPaths::AppDataLocation;
+  - sounds are looked up through QStandardPaths::GenericDataLocation as
+    ksensors6/sounds/<file>;
+  - main.cpp only adds a data directory automatically when argv[0]
+    contains /src.  That is intended for an in-source build; it does not
+    cover an arbitrary out-of-source installation prefix.
 
-# view log
+The configuration file is ksensors6rc in $XDG_CONFIG_HOME (usually
+~/.config/ksensors6rc).  Settings from ksensors5rc are not migrated.
 
-git log --pretty=oneline
+For a clean test configuration use a temporary config directory:
 
-# view version tag
+    XDG_CONFIG_HOME=/tmp/ksensors6-config ksensors6 --nodock
 
-git tag
+The --nodock option is useful on desktops without a system tray.
 
-# add version tag
+When ksensors6 is installed into a custom prefix, the desktop menu and
+autostart entries are installed below that prefix.  Many desktop
+environments only scan the standard XDG locations.  Either start the
+binary from a terminal as shown above, or add the prefix to the desktop
+environment's XDG paths.  For autostart, the relevant variable is
+XDG_CONFIG_DIRS:
 
-git tag -a v0.0.1 -m "version 0.0.1" 09404c
+    export XDG_CONFIG_DIRS="$PREFIX/etc/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}"
 
-git push origin v0.0.1
 
-# view diff
+DEBUG BUILD
+-----------
 
-git diff
+Configure a separate build directory with debug information:
 
-git diff --staged
+    PREFIX="$HOME/.local/ksensors6-debug"
 
-# configure remote
+    cmake -S . -B build-debug \
+        -DCMAKE_BUILD_TYPE=Debug \
+        -DCMAKE_INSTALL_PREFIX="$PREFIX"
 
-git remote remove origin
-git remote add origin .............
-git config branch.master.merge refs/heads/master
+    cmake --build build-debug -j"$(nproc)"
+    cmake --install build-debug
 
-# push
+Run the installed debug binary under gdb:
 
-git push origin master
+    XDG_DATA_DIRS="$PREFIX/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" \
+        gdb --args "$PREFIX/bin/ksensors6" --nodock
 
+It is also possible to run the binary directly from the build tree.  In
+that case point XDG_DATA_DIRS at the project root, which contains the
+ksensors6/icons and ksensors6/sounds symbolic links:
 
-# miscellaneous, do not use
+    XDG_DATA_DIRS="$PWD:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" \
+        gdb --args ./build-debug/src/bin/ksensors6 --nodock
 
-git branch
-git config --global init.defaultBranch master
-git push --set-upstream master master
+Use the absolute path to the source directory if the command is started
+from another directory.
+
+Inside gdb:
+
+    run
+    bt
+    bt full
+    thread apply all bt
+
+The application uses KDBusService with a unique instance.  If another
+ksensors6 instance is running, the new process may exit immediately.  Use
+an isolated session bus while debugging:
+
+    XDG_DATA_DIRS="$PWD:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" \
+        dbus-run-session -- gdb --args ./build-debug/src/bin/ksensors6 --nodock
+
+Logging
+~~~~~~~
+
+main.cpp sets a default logging filter only when QT_LOGGING_RULES is not
+already set.  To enable the application debug output, set it explicitly
+before starting the program:
+
+    export QT_LOGGING_RULES="ks6.*=true;*.debug=true;qt.*=false;kf.*=false"
+
+The application logging categories are:
+
+    ks6.Main
+    ks6.LMSensorsAlarms
+
+Other useful variables:
+
+    QT_DEBUG_PLUGINS=1       show Qt plugin loading details
+    QT_QPA_PLATFORM=offscreen run without a display server
+    QT_FATAL_WARNINGS=1      abort on the first Qt warning
+
+A headless smoke test can be run with:
+
+    dbus-run-session -- env QT_QPA_PLATFORM=offscreen \
+        XDG_DATA_DIRS="$PREFIX/share:/usr/share" \
+        "$PREFIX/bin/ksensors6" --version
+
+Useful application options:
+
+    --help
+    --version
+    --nodock
+    --splash
+    --charttest
+    --autostart
+
+CMake diagnostics
+~~~~~~~~~~~~~~~~~
+
+Show how CMake resolves the project:
+
+    cmake -S . -B build --trace-source=CMakeLists.txt --trace-expand
+
+Show the full compiler command lines:
+
+    cmake --build build --verbose
+
+AddressSanitizer and UndefinedBehaviorSanitizer
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For an instrumented debug build:
+
+    cmake -S . -B build-asan \
+        -DCMAKE_BUILD_TYPE=Debug \
+        -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" \
+        -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+
+    cmake --build build-asan -j"$(nproc)"
+
+Then run the resulting binary with the same XDG_DATA_DIRS setup as above.
+
+
+UNINSTALL
+---------
+
+The generated build directory contains an uninstall target:
+
+    cmake --build build --target uninstall
+
+This removes the files listed in build/install_manifest.txt.  It is safe
+for a dedicated custom prefix.  For a system-wide installation, review the
+manifest before running it.  If the prefix was created only for ksensors6,
+removing the whole prefix is usually simpler:
+
+    rm -rf "$PREFIX"
+
+Do not remove /usr or another shared prefix.
+
+
+TROUBLESHOOTING
+---------------
+
+Qt6Charts not found
+    Install qt6-qtcharts-devel (Fedora) or the equivalent Qt 6 Charts
+    development package.
+
+ECM not found
+    Install extra-cmake-modules.
+
+Gettext not found
+    Install gettext.
+
+hddtemp not found at configure time
+    Install hddtemp.  CMake uses find_program(... REQUIRED), so the
+    executable must be present even if drivetemp is used at runtime.
+
+Icons or sounds are not found
+    Check that XDG_DATA_DIRS contains the prefix share directory:
+    $PREFIX/share.  For a build-tree run, point it at the source root.
+
+No system tray icon
+    Use --nodock, or use a desktop that provides the StatusNotifier
+    watcher.  GNOME does not provide a system tray by default.
+
+The window does not appear on Wayland
+    main.cpp selects QT_QPA_PLATFORM=xcb when the variable is not set.
+    Make sure XWayland is available, or set QT_QPA_PLATFORM explicitly.
+
+FFmpeg or libva messages at startup
+    Lines such as "Using Qt multimedia with FFmpeg version ..." and
+    "libva info: ..." are informational.  QtMultimedia initializes its
+    FFmpeg backend, and libva probes the VA-API driver (for example
+    iHD_drv_video.so).  ksensors6 does not use QtMultimedia for sensor
+    readings; a missing or unusable VA-API driver only affects optional
+    QtMultimedia acceleration.
+
+Failed to register with host portal
+    On Wayland, Qt 6 tries to register the application with
+    xdg-desktop-portal.  The current code uses KAboutData's default
+    desktop file name, which is derived from the homepage host
+    (github.com), so it registers com.github.ksensors6.  The installed
+    desktop file is ksensors6.desktop, so the portal answers:
+    "App info not found for 'com.github.ksensors6'".
+    This warning is non-fatal; sensors, settings and the tray still work.
+    It is normally hidden by main.cpp's default QT_LOGGING_RULES.
+    For local testing, avoid the Wayland platform backend or provide a
+    matching desktop file.  The proper fix is to set the desktop file
+    name explicitly via KAboutData::setDesktopFileName() and keep the
+    installed desktop file name synchronized with it.  The separate
+    Flatpak application ID is net.sourceforge.ksensors6.
+
+Settings are not migrated
+    ksensors6 uses ksensors6rc.  The old ksensors5rc is intentionally not
+    read.
+
+CMake finds the wrong Qt or KDE installation
+    Set CMAKE_PREFIX_PATH to the desired Qt 6 / KF6 prefix, or use the
+    CMAKE_PREFIX_PATH environment variable when configuring.
+
+
+LEGACY IN-SOURCE BUILD
+----------------------
+
+The old in-source procedure is kept here for reference only.  It is not
+recommended, especially for custom prefixes, because it pollutes the
+source tree with build files.
+
+    rm -rf CMakeFiles CMakeCache.txt .cmake build locale src/CMakeFiles
+    cmake ./
+    make -j 16
+    make install
+    make uninstall
+
+For a real development build use the out-of-source commands above.

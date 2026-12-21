@@ -20,6 +20,7 @@ License:        GPL-2.0-or-later
 # Original project: https://sourceforge.net/projects/ksensors5/
 URL:            https://github.com/vkc-1974/ksensors6
 Source:         %{name}-%{file_version}.tar.bz2
+Source1:        ChangeLog
 
 BuildRequires:  appstream
 BuildRequires:  cmake
@@ -37,7 +38,7 @@ BuildRequires:  cmake(Qt6Multimedia)
 BuildRequires:  cmake(Qt6Widgets)
 BuildRequires:  desktop-file-utils
 BuildRequires:  extra-cmake-modules
-BuildRequires:  gcc
+BuildRequires:  gcc-c++
 BuildRequires:  gettext
 BuildRequires:  hddtemp
 BuildRequires:  lm_sensors-devel
@@ -51,6 +52,7 @@ It is a clone of ksensors5 with Qt5/KDE5 support removed.
 
 %prep
 %autosetup -p1 -n %{name}
+cp %{SOURCE1} ChangeLog
 
 %build
 %cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo
@@ -65,7 +67,7 @@ desktop-file-validate %{buildroot}%{_kf6_datadir}/applications/%{name}.desktop
 
 %files -f %{name}.lang
 %license COPYING
-%doc AUTHORS README 
+%doc AUTHORS README ChangeLog
 %{_bindir}/ksensors6
 %{_docdir}/HTML/en/%{name}/index.docbook
 %{_kf6_datadir}/%{name}/
@@ -76,4 +78,4 @@ desktop-file-validate %{buildroot}%{_kf6_datadir}/applications/%{name}.desktop
 %{_kf6_sysconfdir}/xdg/autostart/%{name}.desktop
 
 %changelog
-%autochangelog
+%include %{_sourcedir}/ChangeLog

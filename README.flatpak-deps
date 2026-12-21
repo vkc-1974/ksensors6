@@ -1,0 +1,445 @@
+==================================================================
+KSensors6 https://github.com/vkc-1974/ksensors6
+original KSensors5 https://sourceforge.net/projects/ksensors5/
+author    Giuseppe Della Bianca <giusdbg@gmail.com>
+==================================================================
+
+INTRODUCTION
+------------
+
+This document explains the vendored components below flatpak/hddtemp and
+flatpak/lm-sensors, and how they are used when ksensors6 is built as a
+Flatpak.
+
+The Flatpak application ID is net.sourceforge.ksensors6.  The manifest is
+ksensors6.yaml.  The main build and installation instructions are in
+README.flatpak.
+
+The short version:
+
+  - lm-sensors is built inside the Flatpak so the application has a
+    known libsensors and can read the host sensor configuration;
+  - hddtemp is built inside the Flatpak because CMake requires an hddtemp
+    executable, but at run time a small launcher at /app/bin/hddtemp runs
+    the host hddtemp outside the sandbox;
+  - flatpak/ksensors6.sh is the application launcher.  It prepares the
+    configuration and autostart files and starts the unstripped binary.
+
+
+DIRECTORY LAYOUT
+----------------
+
+    flatpak/
+      ksensors6.sh                  Flatpak application launcher
+      hddtemp/
+        hddtemp-0.3-beta15/         vendored hddtemp source
+        hddtemp.sh                  host hddtemp bridge
+      lm-sensors/
+        lm-sensors-3-6-0/           vendored lm-sensors source
+        lm-sensors.patch            sandbox /sys patch
+
+
+LM-SENSORS
+----------
+
+Why it is vendored
+~~~~~~~~~~~~~~~~~~
+
+ksensors6 links against libsensors and calls sensors_init() and the
+libsensors API.  The Flatpak runtime does not guarantee a suitable
+libsensors version or its development files.  Building lm-sensors inside
+the Flatpak gives the application:
+
+  - a known libsensors version;
+  - matching headers and library at build time;
+  - a library that uses the host lm-sensors configuration instead of a
+    configuration from the runtime.
+
+The source is lm-sensors 3.6.0.  The application's CMake code looks for the
+library with:
+
+    find_library(SENSORS_LIBRARY NAMES sensors REQUIRED)
+
+Inside the Flatpak build, the library is installed below /app, so the
+application links against /app/lib/libsensors.
+
+Build arguments
+~~~~~~~~~~~~~~~
+
+The manifest builds the module with:
+
+    make-args:
+      - PREFIX=/app
+      - ETCDIR=/run/host/etc
+    make-install-args:
+      - PREFIX=/app
+      - ETCDIR=/run/host/etc
+
+The important results are:
+
+    /app/lib/libsensors.so*
+    /app/include/sensors/
+    /app/share/man/...
+
+ETCDIR is compiled into libsensors.  In the Flatpak it points to
+/run/host/etc, which is the host /etc directory made available by:
+
+    --filesystem=host-etc
+
+The host configuration file is therefore read as:
+
+    /run/host/etc/sensors3.conf
+
+The application calls sensors_init(NULL), so libsensors uses its compiled
+default configuration path.  If the host has no sensors3.conf, libsensors
+uses its built-in defaults; sensor labels and limits may then be incomplete.
+
+The vendored tree is the upstream Makefile-based lm-sensors source and
+has no configure script.  The manifest uses buildsystem: autotools with
+no-autogen: true, which makes flatpak-builder use the existing Makefile.
+Keep no-autogen: true while the tree has no configure script; review the
+buildsystem if a future source update adds one.  The PREFIX and ETCDIR
+arguments above are the important part of the build.
+
+The /sys patch
+~~~~~~~~~~~~~~
+
+The file flatpak/lm-sensors/lm-sensors.patch modifies lib/sysfs.c:
+
+  - upstream defines SYSFS_MAGIC and accepts only a real sysfs mount;
+  - inside the Flatpak sandbox /sys can be mounted as tmpfs, so statfs()
+    reports TMPFS_MAGIC;
+  - the patch adds TMPFS_MAGIC and accepts either magic value.
+
+Without this patch, lm-sensors can decide that /sys is not mounted and can
+fail to detect the available sensors.
+
+The patch is applied by the manifest:
+
+    sources:
+      - type: dir
+        path: ./flatpak/lm-sensors/lm-sensors-3-6-0
+      - type: patch
+        path: ./flatpak/lm-sensors/lm-sensors.patch
+
+When updating lm-sensors, check whether the upstream sysfs.c still contains
+the same mount check.  Regenerate the patch against the new source instead
+of applying an old context blindly.
+
+
+HDDTEMP
+-------
+
+Why it is vendored
+~~~~~~~~~~~~~~~~~~
+
+CMake requires an hddtemp executable at configure time:
+
+    find_program(HDDTEMP_PROGRAM NAMES hddtemp REQUIRED)
+
+The Flatpak SDK does not provide hddtemp, so the manifest builds the
+vendored hddtemp 0.3-beta15 source before the ksensors6 module.  This makes
+the configure step succeed and leaves a real hddtemp binary in the build
+image.
+
+Build arguments
+~~~~~~~~~~~~~~~
+
+The manifest uses:
+
+    config-opts:
+      - --with-db-path=/run/host/usr/share/misc/hddtemp.db
+    make-args:
+      - PREFIX=/app
+    make-install-args:
+      - PREFIX=/app
+
+The db path is compiled into the vendored binary, but --filesystem=host-etc
+only exposes the host /etc directory as /run/host/etc; /run/host/usr is not
+mounted.  The configured path is therefore not present in the sandbox.
+This does not affect normal operation: the module installs the real
+binary as /app/sbin/hddtemp, and the ksensors6 post-install step adds the
+host launcher at /app/bin/hddtemp as described below.  The launcher runs
+the host hddtemp, which reads the database from its normal host location.
+
+The runtime wrapper
+~~~~~~~~~~~~~~~~~~~
+
+The ksensors6 module post-install step installs the wrapper in /app/bin:
+
+    post-install:
+      - cp ../flatpak/hddtemp/hddtemp.sh /app/bin/hddtemp
+      - mv /app/bin/ksensors6 /app/sbin/
+      - cp ../flatpak/ksensors6.sh /app/bin/ksensors6
+
+The runtime PATH includes /app/bin but not /app/sbin, so the application's
+hddtemp call runs the wrapper in /app/bin.  The vendored binary remains at
+/app/sbin/hddtemp and is not normally invoked.
+
+The wrapper is deliberately small:
+
+    #!/bin/bash
+
+    flatpak-spawn --host /usr/bin/hddtemp "$@"
+
+Why the wrapper is needed:
+
+  - hddtemp reads raw block devices such as /dev/sda;
+  - a Flatpak sandbox does not expose host block devices;
+  - flatpak-spawn --host runs the host hddtemp outside the sandbox and
+    forwards its arguments and output.
+
+The permission required for flatpak-spawn is already in the manifest:
+
+    --talk-name=org.freedesktop.Flatpak
+
+The host must have hddtemp installed.  The wrapper hardcodes
+/usr/bin/hddtemp.  If the host distribution installs it elsewhere, edit
+flatpak/hddtemp/hddtemp.sh or provide the expected path.  Check with:
+
+    command -v hddtemp
+
+The vendored hddtemp is therefore a build-time component installed as
+/app/sbin/hddtemp.  The application normally invokes the wrapper at
+/app/bin/hddtemp, which runs the host version.
+
+Alternative: drivetemp
+~~~~~~~~~~~~~~~~~~~~~~
+
+The hddtemp bridge is not required if the kernel exposes disk temperatures
+through the drivetemp module.  In that case lm-sensors reports the disks
+and the application can use them like any other lm-sensors chip.  This is
+often the simplest setup in a sandbox.
+
+Limitations
+~~~~~~~~~~~
+
+  - The host hddtemp path is distribution-specific.
+  - The host hddtemp must be able to access the disks.
+  - The Flatpak cannot read raw disks directly.
+  - The wrapper forwards arguments, so the application's hddtemp -q calls
+    work as expected, but hddtemp options that depend on sandbox paths may
+    not.
+
+
+APPLICATION LAUNCHER: flatpak/ksensors6.sh
+------------------------------------------
+
+The manifest moves the real application binary and installs the launcher:
+
+    /app/sbin/ksensors6          real application binary
+    /app/bin/ksensors6           launcher script
+    /app/sbin/ksensors6_debug    unstripped binary used by the launcher
+
+The launcher derives the real binary path from its own name:
+
+    progFile=${0/\/bin/\/sbin}
+
+It uses the application name to build the configuration file name:
+
+    confFile=$progName"rc"          -> ksensors6rc
+
+The Flatpak configuration directory is:
+
+    $XDG_CONFIG_HOME/ksensors6rc
+    -> ~/.var/app/net.sourceforge.ksensors6/config/ksensors6rc
+
+The launcher makes the configuration visible at the usual host path:
+
+    ~/.config/ksensors6rc -> ~/.var/app/net.sourceforge.ksensors6/config/ksensors6rc
+
+If a regular file already exists at ~/.config/ksensors6rc, it is moved to a
+timestamped backup before the symbolic link is created.  This is why the
+first Flatpak run can appear to replace the configuration.
+
+The launcher also copies the exported desktop file to the user's autostart
+directory:
+
+    ~/.config/autostart/net.sourceforge.ksensors6.desktop
+
+This makes the Flatpak application start at login in the same way as a
+normal installation.
+
+The launcher accepts two optional words:
+
+    DEBUG    print the detected paths and the commands it would run
+    SETUP    force the configuration backup, configuration creation and
+             autostart setup again
+
+Only the first argument is read, and SETUP/DEBUG are removed from that
+string before starting the application.  Pass both words as one argument:
+
+    flatpak run --user net.sourceforge.ksensors6 "SETUP DEBUG"
+
+They are launcher options, not ksensors6 command-line options.  Any real
+ksensors6 option must be placed in the same first argument, for example
+"DEBUG --nodock".
+
+At the end the launcher executes:
+
+    $progFile"_debug" $options
+
+The debug binary is created in the manifest's cleanup-commands:
+
+    eu-unstrip /app/sbin/ksensors6 /app/lib/debug/sbin/ksensors6.debug \
+        -o /app/sbin/ksensors6_debug
+
+Flatpak stores debug information separately.  eu-unstrip combines the
+stripped binary and the debug file into a runnable binary with symbols.
+The launcher always uses this binary, so normal runs and debug runs use the
+same executable.
+
+The manifest grants these user paths for the launcher:
+
+    --filesystem=xdg-config
+    --filesystem=xdg-data/flatpak/app
+    --filesystem=xdg-data/flatpak/exports
+
+They provide access to ~/.config for the configuration symlink and
+autostart entry, to the application export that contains the desktop file,
+and to the export directory used as the base for the icon paths.
+
+
+MANIFEST: ksensors6.yaml
+------------------------
+
+Module order
+~~~~~~~~~~~~
+
+The modules are built in this order:
+
+    1. lm_sensors
+    2. hddtemp
+    3. ksensors6
+
+By the time ksensors6 is configured, /app contains libsensors and an
+hddtemp executable, so CMake's find_library and find_program checks succeed.
+
+Post-install and cleanup
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+The ksensors6 module post-install performs three steps:
+
+    - cp ../flatpak/hddtemp/hddtemp.sh /app/bin/hddtemp
+    - mv /app/bin/ksensors6 /app/sbin/
+    - cp ../flatpak/ksensors6.sh /app/bin/ksensors6
+
+The cleanup-commands step creates the unstripped binary:
+
+    - eu-unstrip /app/sbin/ksensors6 /app/lib/debug/sbin/ksensors6.debug \
+        -o /app/sbin/ksensors6_debug
+
+Finish arguments
+~~~~~~~~~~~~~~~~
+
+The finish-args in ksensors6.yaml define what the sandbox can access:
+
+    --share=ipc
+        Shared memory and IPC, needed by the X11/desktop stack.
+
+    --socket=x11
+    --nosocket=wayland
+        The application uses X11/XWayland.  main.cpp selects xcb when
+        QT_QPA_PLATFORM is not set.
+
+    --talk-name=org.kde.StatusNotifierWatcher
+        System tray icon through the KDE StatusNotifier watcher.
+
+    --talk-name=org.freedesktop.Flatpak
+        flatpak-spawn --host for the hddtemp bridge.
+
+    --filesystem=host-etc
+        Host /etc is available as /run/host/etc.  Used for
+        /run/host/etc/sensors3.conf.  Host /usr is not exposed.
+
+    --filesystem=xdg-config
+        Access to ~/.config for the ksensors6rc symlink and autostart.
+
+    --filesystem=xdg-data/flatpak/app
+        Access to the application files, including the exported desktop
+        file copied to autostart.
+
+    --filesystem=xdg-data/flatpak/exports
+        The launcher computes icon paths under this directory for DEBUG
+        output.  Icon copying is currently commented out in the script.
+
+    --filesystem=xdg-run/pipewire-0
+        PipeWire socket for multimedia/sound.
+
+    --filesystem=/tmp
+        Shared host /tmp directory.
+
+The manifest intentionally does not expose raw block devices.  Disk
+temperatures through hddtemp are handled by the host bridge; lm-sensors
+uses the host /sys and /etc data that Flatpak makes available.
+
+
+UPDATING THE VENDORED COMPONENTS
+--------------------------------
+
+lm-sensors
+~~~~~~~~~~
+
+  1. Replace flatpak/lm-sensors/lm-sensors-3-6-0 with the new upstream
+     source.
+  2. Check lib/sysfs.c for the SYSFS_MAGIC mount check.
+  3. Regenerate lm-sensors.patch against the new source.
+  4. Verify that the build still installs libsensors below /app and uses
+     ETCDIR=/run/host/etc.
+  5. Rebuild the Flatpak and check that sensors are detected.
+
+hddtemp
+~~~~~~~
+
+  1. Replace flatpak/hddtemp/hddtemp-0.3-beta15 with the new source.
+  2. Keep the configure options working.  The --with-db-path value only
+     affects the vendored binary, which is not used at run time.
+  3. Verify that the post-install step still installs the wrapper as
+     /app/bin/hddtemp and that the vendored binary is /app/sbin/hddtemp.
+  4. Check the host path and database on the host.
+
+Both components are GPL-licensed.  Keep their COPYING, COPYING.LGPL,
+AUTHORS and README files in the vendored trees.
+
+
+TESTING THE COMPONENTS
+----------------------
+
+From the host:
+
+    command -v hddtemp
+    hddtemp -v
+    sensors
+
+From inside the Flatpak:
+
+    flatpak run --user --command=sh net.sourceforge.ksensors6
+
+    ls -l /app/bin/hddtemp /app/sbin/hddtemp
+    /app/bin/hddtemp -v
+    /app/bin/hddtemp -q | head
+    flatpak-spawn --host hddtemp -v
+
+    ls -l /app/lib/libsensors*
+    ldd /app/sbin/ksensors6 | grep sensors
+
+    ls -l /run/host/etc/sensors3.conf
+
+If /app/bin/hddtemp does not exist or is not the wrapper, the post-install
+step in ksensors6.yaml did not run as expected.  If libsensors is missing,
+the lm_sensors module did not install correctly.  If sensors3.conf is
+missing, check the host file and the host-etc permission.  The host
+hddtemp database is read by the host hddtemp process, not from /run/host.
+
+
+SEE ALSO
+--------
+
+README
+    General information about ksensors6.
+
+README.source
+    Building, installing and debugging from source.
+
+README.flatpak
+    Building, installing, running and debugging the Flatpak bundle.

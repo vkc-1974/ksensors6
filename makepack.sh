@@ -15,11 +15,18 @@ echo $progMakeDir $progMake $action
 
 cd $progMakeDir
 
+if [ -d "src" ]; then
+    mkdir -p package/rpm package/flatpak
+fi
+
 if [ -d "package" ] && [ -d "src" ]; then
 # CREATING THE RPM PACKAGE
 
     if [ "$action" == "BUILD-RPM" ]; then
 	echo -e "\nBUILD-RPM"
+
+	./makechangelog.sh
+	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; exit 1; fi
 
 	cd ..
 	pwd
@@ -34,6 +41,9 @@ if [ -d "package" ] && [ -d "src" ]; then
 
 # set up ksensors6 source code
 	cp "$progName""$progVers""$progBuild".tar.bz2 ~/rpmbuild/SOURCES/
+	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
+
+	cp "$progName/ChangeLog" ~/rpmbuild/SOURCES/
 	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; fi
 
 	cd ~/rpmbuild/SOURCES/
@@ -100,6 +110,9 @@ if [ -d "package" ] && [ -d "src" ]; then
 
 	pwd
 
+	./makechangelog.sh
+	if [ "$?" == "0" ]; then echo "OK"; else echo "KO"; exit 1; fi
+
 	read -n 1 -s -r -p "Press any key to continue (TAR)"
 
 	rm -rf CMakeFiles CMakeCache.txt .cmake build locale src/CMakeFiles
@@ -114,5 +127,5 @@ if [ -d "package" ] && [ -d "src" ]; then
     fi
 else # if [ -d "package" ] && [ -d "src" ]; then
     pwd
-    echo -e "\nNo 'package' and 'src' directories found in current directory"
+    echo -e "\nNo 'src' directory found in current directory"
 fi

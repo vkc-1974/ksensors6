@@ -4,150 +4,384 @@ original KSensors5 https://sourceforge.net/projects/ksensors5/
 author    Giuseppe Della Bianca <giusdbg@gmail.com>
 ==================================================================
 
-# INTRODUCTION
+INTRODUCTION
+------------
 
-Please read README file.
+This document describes how to build the ksensors6 Flatpak bundle, install
+the local bundle as a user application, run it, and debug it.
 
+Read README first for the general description of the application.
+Read README.flatpak-deps for the vendored lm-sensors and hddtemp modules,
+the launcher scripts and the sandbox permissions.
 
+Please note that putting an application like ksensors6, which needs access
+to system information, into a Flatpak is complicated.  If you encounter a
+problem, collect the debug output described below before reporting it.
 
-# Please note that putting an application like ksensors6 that needs to access system information
-# into a flatpak is very complicated and difficult.
-# Please, if you encounter any problems, try to debug and be available to do so upon request.
+Application ID: net.sourceforge.ksensors6
+Runtime:        org.kde.Platform
+SDK:            org.kde.Sdk
+Runtime branch: see runtime-version in ksensors6.yaml (currently 6.11)
 
 
+PREREQUISITES
+-------------
 
-# install and configure lm_sensors and hddtemp packages from system's package manager
+Required host tools:
 
+    flatpak --version
+    flatpak-builder --version
 
-# FLATPAK PACKAGE INSTALLATION
+Required host packages:
 
-# make sure flathub is installed
+    lm_sensors
+    hddtemp
 
-flatpak remotes
+Verify that the host can read the sensors and the disks:
 
-# result
+    sensors
+    hddtemp -v
 
-Name    Options
-flathub system
+hddtemp is required for disk temperatures unless the drivetemp kernel module
+is used.  The Flatpak does not expose raw block devices to the sandbox; the
+Flatpak hddtemp launcher calls the host hddtemp through flatpak-spawn.
 
-# if necessary install flathub with
+Flathub
+~~~~~~~
 
-flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+Make sure the flathub remote exists.  For a user installation:
 
-# unpack the ksensors6 source
+    flatpak remote-add --if-not-exists --user flathub \
+        https://flathub.org/repo/flathub.flatpakrepo
 
-tar -jxvf ksensors6-xxx.tar.bz2
+    flatpak remotes --user
 
-cd ksensors6
+For a system-wide installation use the same commands without --user and
+with sudo where needed.
 
+Runtime and SDK
+~~~~~~~~~~~~~~~
 
-# install the ksensors6 flatpak package
-# (attention, only installation as user is supported)
+The runtime branch must match runtime-version in ksensors6.yaml.  Check the
+manifest and the installed runtimes:
 
-# for qt 6 and kde 6
+    grep '^runtime-version:' ksensors6.yaml
+    flatpak list --runtime --columns=application,branch | grep org.kde
 
-flatpak install --user package/flatpak/ksensors6.flatpak
+Install the matching Platform and SDK.  For a user installation:
 
+    flatpak install --user flathub \
+        org.kde.Platform//6.11 \
+        org.kde.Sdk//6.11
 
+For a system-wide installation:
 
-# uninstall
+    sudo flatpak install flathub \
+        org.kde.Platform//6.11 \
+        org.kde.Sdk//6.11
 
-flatpak uninstall --user net.sourceforge.ksensors6
+The branch is part of the manifest; flatpak-builder does not have a
+command-line option to override runtime-version.  If a different branch is
+needed, edit runtime-version in ksensors6.yaml and update the commands in
+this document together.
 
+The installed SDK contains gdb and eu-unstrip.  The application runtime
+(org.kde.Platform) does not contain gdb.
 
 
-# BASIC DEBUGGING
+BUILD THE FLATPAK BUNDLE
+------------------------
 
-# run app from console
+The source archive or git checkout must contain the src directory.  The
+packaging script creates the package/rpm and package/flatpak output
+directories if they are missing.  You can also create them explicitly:
 
-flatpak run --user net.sourceforge.ksensors6
+    mkdir -p package/flatpak
 
-# open a console in the app
+Build the bundle with the packaging script:
 
-flatpak run --user --command=sh net.sourceforge.ksensors6
+    ./makepack.sh BUILD-FLATPAK
 
-launch commands from the app console, for example
+The script is interactive: it waits for a key press before building and
+before exporting.  It removes the previous flatpak/build, flatpak/export
+and .flatpak-builder directories before building and removes the build and
+export directories again after creating the bundle.  The result is:
 
-/app/sbin/ksensors6
+    package/flatpak/ksensors6.flatpak
 
-/app/bin/ksensors6 DEBUG
+The packaging script runs flatpak-builder without --user.  To use the
+per-user Flatpak installation for flatpak-builder, add --user to the
+flatpak-builder command below.  The build-export and build-bundle steps do
+not need that flag.  The runtime and SDK are matched by branch from the
+installed Flatpak runtimes.
 
-# result
+Manual build
+~~~~~~~~~~~~
 
- - SETUP: parameters detected
-progName: ksensors6
-progFile: /app/sbin/ksensors6
-options: DEBUG
-confFile: ksensors6rc
-confHomePath: /home/gdb/.config
-confHomeFile: /home/gdb/.config/ksensors6rc
-confAppFile: /home/gdb/.var/app/net.sourceforge.ksensors6/config/ksensors6rc
-txtDate: 2024-05-28_22:51:11
-shareHomePath: /home/gdb/.local/share
-desktopFile: /home/gdb/.local/share/flatpak/app/net.sourceforge.ksensors6/current/active/export/share/applications/net.sourceforge.ksensors6.desktop
+    rm -rf flatpak/build flatpak/export .flatpak-builder
+    mkdir -p package/flatpak
 
-/app/bin/ksensors6 "SETUP DEBUG"
+    flatpak-builder --force-clean flatpak/build ksensors6.yaml
 
-#result
- - SETUP: parameters detected
-progName: ksensors6
-progFile: /app/sbin/ksensors6
-options: SETUP DEBUG
-confFile: ksensors6rc
-confHomePath: /home/gdb/.config
-confHomeFile: /home/gdb/.config/ksensors6rc
-confAppFile: /home/gdb/.var/app/net.sourceforge.ksensors6/config/ksensors6rc
-txtDate: 2024-05-28_22:53:13
-shareHomePath: /home/gdb/.local/share
-desktopFile: /home/gdb/.local/share/flatpak/app/net.sourceforge.ksensors6/current/active/export/share/applications/net.sourceforge.ksensors6.desktop
- - SETUP: save ksensors6 config
-mv /home/gdb/.config/ksensors6rc /home/gdb/.config/ksensors6rc-2024-05-28_22:53:13
- - SETUP: setup ksensors6 config
-ln -s -f /home/gdb/.var/app/net.sourceforge.ksensors6/config/ksensors6rc /home/gdb/.config/ksensors6rc
- - SETUP: setup ksensors6 autostart
-mkdir -p /home/gdb/.config/autostart
-cp -L /home/gdb/.local/share/flatpak/app/net.sourceforge.ksensors6/current/active/export/share/applications/net.sourceforge.ksensors6.desktop /home/gdb/.config/autostart
+If using the per-user installation for flatpak-builder:
 
+    flatpak-builder --user --force-clean flatpak/build ksensors6.yaml
 
+Then export the build and create the bundle:
 
-# CREATING THE FLATPAK PACKAGE
+    flatpak build-export flatpak/export flatpak/build
 
-# install this packages from system's package manager
+    flatpak build-bundle \
+        --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
+        flatpak/export \
+        package/flatpak/ksensors6.flatpak \
+        net.sourceforge.ksensors6
 
-# see the package list in the same section of README.source
+The build uses the vendored sources below flatpak/hddtemp and
+flatpak/lm-sensors; they are not downloaded from the network.  The
+ksensors6 module itself is built from the current source directory.
 
+Test the build before bundling:
 
-# make sure flathub is installed
+    flatpak-builder --run flatpak/build ksensors6.yaml ksensors6
 
-flatpak remotes
+The build directory must still exist for this command.  Do not run
+makepack.sh if you need to debug the build with gdb, because the script
+removes flatpak/build at the end.
 
-# result
 
-Name    Options
-flathub system
+INSTALL THE LOCAL BUNDLE
+------------------------
 
-# if necessary install flathub with
+Install the bundle as a user application:
 
-flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+    flatpak install --user package/flatpak/ksensors6.flatpak
 
+If an older version is already installed:
 
-# install org.kde.Platform org.kde.Sdk flapak
+    flatpak install --user --reinstall package/flatpak/ksensors6.flatpak
 
-flatpak install org.kde.Platform org.kde.Sdk
+Check the installation:
 
-# choose system
+    flatpak list --user --app --columns=application,version,branch
+    flatpak info --user net.sourceforge.ksensors6
 
-# choose the 6.8 version to compile for kde 6.
-# (to use a different version use the option --runtime-version=VERSION of flatpak-builder command in the step that uses it.)
+The instructions use a user installation.  The autostart lookup expects
+the Flatpak export below $HOME/.local/share/flatpak, so a system-wide
+installation would not find the desktop file in that location.
 
-# confirm
 
+RUN
+---
 
-# unpack the ksensors6 source
+Start the application:
 
-tar -jxvf ksensors6-xxx.tar.bz2
+    flatpak run --user net.sourceforge.ksensors6
 
+The Flatpak launcher is /app/bin/ksensors6.  The real application binary is
+/app/sbin/ksensors6, and the launcher normally starts the unstripped
+/app/sbin/ksensors6_debug.
 
-# create the flatpak package
+On the first run the launcher:
 
-ksensors6/makepack.sh "BUILD-FLATPAK"
+  - creates the Flatpak configuration file
+    $HOME/.var/app/net.sourceforge.ksensors6/config/ksensors6rc;
+  - moves an existing regular $HOME/.config/ksensors6rc to a timestamped
+    backup;
+  - creates a symbolic link from $HOME/.config/ksensors6rc to the Flatpak
+    configuration file;
+  - copies the exported desktop file to $HOME/.config/autostart.
+
+The configuration file is therefore visible at the usual path
+~/.config/ksensors6rc, while the data is stored in the Flatpak application
+directory.
+
+To force the configuration and autostart setup again:
+
+    flatpak run --user net.sourceforge.ksensors6 SETUP
+
+To print the paths used by the launcher:
+
+    flatpak run --user net.sourceforge.ksensors6 DEBUG
+
+To do both, pass one argument containing both words:
+
+    flatpak run --user net.sourceforge.ksensors6 "SETUP DEBUG"
+
+The launcher reads only its first argument.  Keep "SETUP DEBUG" quoted.
+Other ksensors6 options must be in that same argument, for example:
+
+    flatpak run --user net.sourceforge.ksensors6 "DEBUG --nodock"
+
+
+DEBUG
+-----
+
+Enter the sandbox:
+
+    flatpak run --user --command=sh net.sourceforge.ksensors6
+
+Useful paths inside the sandbox:
+
+    /app/bin/ksensors6          launcher script
+    /app/sbin/ksensors6         real application binary
+    /app/sbin/ksensors6_debug   unstripped binary used by the launcher
+    /app/bin/hddtemp            host hddtemp launcher
+    /app/sbin/hddtemp           vendored hddtemp binary (not normally invoked)
+    /app/lib/libsensors*        vendored libsensors
+    /app/share/ksensors6/       icons and sounds
+    /run/host/etc/sensors3.conf host lm-sensors configuration
+
+The host hddtemp database is not mounted inside the sandbox.  The
+/app/bin/hddtemp launcher runs the host hddtemp, which reads the database
+from its normal host location.
+
+Check the binaries and the vendored library:
+
+    ls -l /app/bin/ksensors6 /app/sbin/ksensors6 /app/sbin/ksensors6_debug
+    ls -l /app/bin/hddtemp /app/sbin/hddtemp
+    ldd /app/sbin/ksensors6 | grep sensors
+    /app/bin/ksensors6 --version
+
+Check the host hddtemp bridge from inside the sandbox:
+
+    /app/bin/hddtemp -v
+    /app/bin/hddtemp -q | head
+    flatpak-spawn --host hddtemp -v
+
+These commands use the hddtemp wrapper and require the
+--talk-name=org.freedesktop.Flatpak permission that is already present in
+ksensors6.yaml.  The vendored hddtemp binary is not used at run time; the
+wrapper always runs the host version.
+
+Logging
+~~~~~~~
+
+Set the application logging filter for one run:
+
+    flatpak run --user \
+        --env=QT_LOGGING_RULES='ks6.*=true;*.debug=true;qt.*=false;kf.*=false' \
+        net.sourceforge.ksensors6
+
+The application logging categories are ks6.Main and ks6.LMSensorsAlarms.
+
+Debugging with gdb
+~~~~~~~~~~~~~~~~~~
+
+The application runtime does not include gdb.  The SDK does.  Run gdb in
+the flatpak-builder build sandbox, where the SDK is available:
+
+    flatpak-builder --run flatpak/build ksensors6.yaml \
+        gdb /app/sbin/ksensors6_debug
+
+This requires flatpak/build to exist.  Rebuild manually if makepack.sh has
+already removed it.
+
+For a crash, flatpak-coredumpctl can retrieve the core dump and start gdb:
+
+    flatpak-coredumpctl net.sourceforge.ksensors6
+
+Inspect the installed application:
+
+    flatpak info --user net.sourceforge.ksensors6
+    flatpak info --user --show-location net.sourceforge.ksensors6
+    flatpak ps
+    flatpak kill net.sourceforge.ksensors6
+
+
+UNINSTALL
+---------
+
+Remove the application:
+
+    flatpak uninstall --user net.sourceforge.ksensors6
+
+Remove the application and its data:
+
+    flatpak uninstall --user --delete-data net.sourceforge.ksensors6
+
+The launcher-created home files are not part of the Flatpak installation.
+Remove them if they are no longer needed:
+
+    rm -f "$HOME/.config/ksensors6rc"
+    rm -f "$HOME/.config/autostart/net.sourceforge.ksensors6.desktop"
+
+Timestamped configuration backups created by the launcher are kept.
+
+Remove local build artifacts:
+
+    rm -rf flatpak/build flatpak/export .flatpak-builder
+    rm -f package/flatpak/ksensors6.flatpak
+
+The runtime and SDK are shared runtimes; do not remove them unless no other
+application uses them.
+
+
+TROUBLESHOOTING
+---------------
+
+Runtime or SDK not found
+    Check that runtime-version in ksensors6.yaml matches an installed
+    branch.  Install both org.kde.Platform and org.kde.Sdk for that branch.
+    The branch is read from the manifest; update both together if needed.
+
+makepack.sh does nothing
+    The script must be started from a source tree that contains the src
+    directory.  It creates package/rpm and package/flatpak automatically.
+    Check that the current directory is the ksensors6 source root.
+
+The bundle is not created
+    Make sure the package/flatpak directory exists and that flatpak
+    build-bundle can write to it.  Check the output of each step; the
+    script prints OK or KO.
+
+No disk temperatures
+    The sandbox cannot read raw block devices.  Install hddtemp on the
+    host and verify flatpak-spawn --host hddtemp -q | head.  If the host
+    binary is not /usr/bin/hddtemp, edit flatpak/hddtemp/hddtemp.sh or
+    create the expected path.  The host hddtemp reads the host database;
+    the database path compiled into the vendored binary is not used at
+    run time.  Alternatively use the drivetemp kernel module and let
+    lm-sensors report the disks.
+
+No sensors
+    Verify that sensors works on the host and that
+    /run/host/etc/sensors3.conf is visible inside the sandbox.  The
+    vendored lm-sensors is patched to accept a tmpfs /sys mount; see
+    README.flatpak-deps.
+
+Icons or desktop file not found
+    The launcher looks for the exported desktop file under
+    $HOME/.local/share/flatpak/app and computes icon paths under
+    $HOME/.local/share/flatpak/exports.  Both paths are allowed by
+    ksensors6.yaml.  Icon copying in the launcher is commented out.
+
+No tray icon
+    The tray uses org.kde.StatusNotifierWatcher.  GNOME does not provide a
+    system tray by default.
+
+Wayland
+    ksensors6.yaml uses --socket=x11 and --nosocket=wayland.  The
+    application runs through X11 or XWayland.
+
+Configuration was replaced
+    The launcher moves an existing regular ~/.config/ksensors6rc to a
+    timestamped backup when it creates the Flatpak symlink.  Run with
+    SETUP to repeat the setup, and look for the backup file in ~/.config.
+
+
+SEE ALSO
+--------
+
+README
+    General information about ksensors6.
+
+README.source
+    Building, installing and debugging from source.
+
+README.flatpak-deps
+    Vendored lm-sensors and hddtemp modules, launcher scripts and sandbox
+    permissions.
+
+README.rpm
+    RPM packaging.

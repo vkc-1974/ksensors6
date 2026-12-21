@@ -1,0 +1,8 @@
+# Agent notes
+
+- This is a single CMake project; the application target is `ksensors6_bin` (output name `ksensors6`), defined in `src/CMakeLists.txt`, with `src/main.cpp` as its entry point. Use an out-of-source build (`cmake -S . -B build ...`), then `cmake --build build -j"$(nproc)"`.
+- Configuration requires Qt 6.6+, KDE Frameworks 6.5+, libsensors, **and an `hddtemp` executable on PATH** (`find_program(... REQUIRED)`), even if disk temperatures come from the `drivetemp` kernel module. Full dependency and run/debug commands are in `README.source`.
+- CMake requests C++20. The target also links an interface target that adds `-O0`; changing `CMAKE_BUILD_TYPE` alone does not remove that compile option.
+- There is no project unit-test suite. CTest's generated `appstreamtest` checks installed AppStream metadata, not application behavior; the RPM `%check` also validates the desktop file. Build and runtime smoke-test instructions are in `README.source`.
+- The default config is `ksensors6rc`; `ksensors5rc` settings are deliberately not migrated. `main.cpp` defaults `QT_QPA_PLATFORM` to `xcb` only when unset, so set it explicitly for offscreen or Wayland testing. The app uses a unique D-Bus instance; use `dbus-run-session` when an existing instance interferes with debugging.
+- `makepack.sh BUILD-FLATPAK` and `makepack.sh TAR` are packaging operations, not normal build shortcuts: they remove CMake/Flatpak build artifacts, and the Flatpak script pauses for input. Read `README.flatpak` before using them; vendored dependencies and sandbox/launcher behavior are documented in `README.flatpak-deps`.

@@ -7,56 +7,152 @@ author    Giuseppe Della Bianca <giusdbg@gmail.com>
 # INTRODUCTION
 
 Please read README file.
+For a source build see README.source.  For Flatpak see README.flatpak
+and README.flatpak-deps.
 
 
+# RUNTIME PACKAGES
 
-# install and configure lm_sensors and hddtemp packages from system's package manager
+Install and configure lm_sensors and hddtemp from the system's package
+manager before using ksensors6:
+
+    sudo dnf install lm_sensors hddtemp
 
 
-# WARNING, The rpm packages in the tar file may not be updated to the latest version,
-# and are only for a specific version of Fedora
+# PRE-BUILT RPM PACKAGES
+
+# WARNING: The rpm packages in the tar file may not be updated to the
+# latest version, and are only for a specific version of Fedora
 
 Original ksensors5 rpm packages are available from
 
 https://copr.fedorainfracloud.org/coprs/giusdbg/ksensors5/builds/
 
 
+# INSTALLING A BUILT RPM
 
-# RPM INSTALLATION
+Install the built binary RPM with dnf so that its runtime dependencies
+are resolved:
 
-# unpack the ksensors6 source
+    sudo dnf install ./package/rpm/ksensors6-0.0.4-1.fc44.x86_64.rpm
 
-tar -jxvf ksensors6-xxx.tar.bz2
+If the package was built manually, use the path under ~/rpmbuild:
 
-cd ksensors6
-
-
-# for qt 6 and kde 6
-
-rpm -ivh package/rpm/ksensors6-x.x.x-x.fcxx.x86_64.rpm
+    sudo dnf install \
+        ~/rpmbuild/RPMS/x86_64/ksensors6-0.0.4-1.fc44.x86_64.rpm
 
 
+# BUILDING ON FEDORA 44
+
+The following was verified on Fedora 44 (x86_64) with the Qt 6.11 and
+KF6 6.33 packages from the Fedora repositories.
+
+1. Install the packaging tools and create ~/rpmbuild:
+
+    sudo dnf install rpmdevtools rpm-build dnf-plugins-core
+    rpmdev-setuptree
+
+   The rpm-development-tools package group installs a larger set of
+   packaging tools if needed:
+
+    sudo dnf group install rpm-development-tools
+
+2. From the ksensors6 source directory, install the build dependencies
+   declared in ksensors6.spec:
+
+    cd /path/to/ksensors6
+    sudo dnf builddep ksensors6.spec
+
+   This installs cmake, extra-cmake-modules, gettext, gcc-c++, appstream,
+   desktop-file-utils, hddtemp, lm_sensors-devel and the Qt6/KF6
+   development packages.  dnf-plugins-core provides the builddep command.
+
+3. Build the RPM with makepack.sh:
+
+    ./makepack.sh BUILD-RPM
+
+   The script is interactive: it pauses three times and asks you to press
+   a key to continue.  It creates:
+
+    package/rpm/ksensors6-0.0.4-1.fc44.x86_64.rpm
+
+   The selected binary RPM is copied to package/rpm/.  The source RPM
+   remains in ~/rpmbuild/SRPMS/ and the debuginfo/debugsource RPMs remain
+   in ~/rpmbuild/RPMS/x86_64/.
+
+   Notes for makepack.sh:
+
+   - The checkout directory must be named ksensors6 and must be a sibling
+     of the target tarball location.  The script packages the directory
+     "../ksensors6".
+   - The script only excludes package/ when creating the source tarball.
+     Remove build directories first (for example build/ and build-debug/)
+     to keep the tarball small and clean.
+   - The script hardcodes version 0.0.4-1.  Keep progVers/progBuild in
+     makepack.sh, file_version in ksensors6.spec and the CMake version
+     in sync if the project version changes.
+   - The script copies from ~/rpmbuild/RPMS/x86_64.  On a non-x86_64 host,
+     use the manual build below and take the RPM from the matching
+     architecture directory.
+   - Before packaging, makepack.sh runs makechangelog.sh.  The script
+     generates ChangeLog from git log, grouped by git tags, and limits
+     each commit subject to 72 characters.  makepack.sh passes
+     ChangeLog to rpmbuild as Source1; it is also installed as
+     documentation.  Set CHANGELOG_MAX_LEN to change the subject limit.
+
+4. Manual build without makepack.sh:
+
+   From the ksensors6 source directory:
+
+    ./makechangelog.sh
+
+    tar --exclude=.git --exclude=package \
+        --exclude=build --exclude=build-debug \
+        -C .. -cjf ~/rpmbuild/SOURCES/ksensors6-0.0.4-1.tar.bz2 ksensors6
+
+    cp ChangeLog ~/rpmbuild/SOURCES/
+    cp ksensors6.spec ~/rpmbuild/SPECS/
+
+    rpmbuild -ba ~/rpmbuild/SPECS/ksensors6.spec
+
+   The source tarball name must match Source in ksensors6.spec, and its
+   top-level directory must be ksensors6 because %autosetup uses
+   -n %{name}.  ChangeLog must match Source1 in ksensors6.spec and be
+   present in ~/rpmbuild/SOURCES for %include and %doc.
+
+   Expected results on Fedora 44 x86_64:
+
+    ~/rpmbuild/RPMS/x86_64/ksensors6-0.0.4-1.fc44.x86_64.rpm
+    ~/rpmbuild/RPMS/x86_64/ksensors6-debuginfo-0.0.4-1.fc44.x86_64.rpm
+    ~/rpmbuild/RPMS/x86_64/ksensors6-debugsource-0.0.4-1.fc44.x86_64.rpm
+    ~/rpmbuild/SRPMS/ksensors6-0.0.4-1.fc44.src.rpm
+
+   The .fc44 suffix comes from the Fedora dist tag.  rpmbuild runs
+   desktop-file-validate during %check and fails the build if the
+   installed desktop file is invalid.
 
 
-# CREATING THE RPM PACKAGE
+# RPM BUILD TROUBLESHOOTING
 
-# install this packages from system's package manager
+rpmbuild: command not found
+    Install rpm-build.
 
-# see the package list in the same section of README.source
+~/rpmbuild/SOURCES does not exist
+    Run rpmdev-setuptree.
 
+Failed build dependencies
+    Run sudo dnf builddep ksensors6.spec from the source directory.
+    Make sure dnf-plugins-core is installed.
 
-# set up rpm build
+Bad source ...ksensors6-0.0.4-1.tar.bz2: No such file or directory
+    Create the tarball with the exact Source name expected by the spec,
+    or adjust makepack.sh if the version changed.
 
-dnf install fedora-packager rpmdevtools gcc
+%autosetup fails or ksensors6 directory not found
+    The tarball must contain a top-level ksensors6 directory.  Do not
+    rename that directory when creating the tarball.
 
-rpmdev-setuptree
-
-
-# unpack the ksensors6 source
-
-tar -jxvf ksensors6-xxx.tar.bz2
-
-
-# create the rpm package
-
-ksensors6/makepack.sh "BUILD-RPM"
+makepack.sh prints KO
+    Check which step failed.  Missing ~/rpmbuild, missing BuildRequires
+    and a checkout directory not named ksensors6 are the usual causes.
+    The manual build above makes each step explicit.

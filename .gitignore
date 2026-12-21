@@ -31,4 +31,5 @@ moc_*
 !/flatpak/lm-sensors/**
 
 /package
+/ChangeLog
 

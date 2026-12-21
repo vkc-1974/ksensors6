@@ -20,6 +20,26 @@ The Flatpak application ID is net.sourceforge.ksensors6.
 
 The original README for ksensors5 is preserved as README.ksensors5.
 
+DOCUMENTATION
+
+README.source
+    Building from source, installing into a custom prefix, running from
+    that prefix, and debugging.
+
+README.flatpak
+    Building the Flatpak bundle, installing the local bundle, running and
+    debugging the Flatpak application.
+
+README.flatpak-deps
+    The vendored lm-sensors and hddtemp components, the Flatpak launcher
+    scripts, and the sandbox permissions.
+
+README.rpm
+    RPM packaging.
+
+README.ksensors5
+    Original ksensors5 README, kept for reference.
+
 INFO
 
 Thanks to Giuseppe Della Bianca for the original ksensors5 project
